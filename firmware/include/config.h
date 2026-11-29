@@ -33,6 +33,26 @@
 #error "DCMT_PORT1_INPUT and DCMT_PORT2_INPUT take DCMT_INPUT_ENCODER, DCMT_INPUT_NONE or DCMT_INPUT_ANALOG"
 #endif
 
+// Encoder direction, per port (#124). 1 swaps the two pins handed to that
+// port's Encoder, so the count runs the other way: the same as swapping the
+// A and B wires at the header, for a harness that counts against the drive.
+// A build with either set says so on serial at boot and in READ.
+// Override with build flags: -DDCMT_PORT1_ENCODER_INVERT=1
+#ifndef DCMT_PORT1_ENCODER_INVERT
+#define DCMT_PORT1_ENCODER_INVERT 0
+#endif
+#ifndef DCMT_PORT2_ENCODER_INVERT
+#define DCMT_PORT2_ENCODER_INVERT 0
+#endif
+#if (DCMT_PORT1_ENCODER_INVERT != 0 && DCMT_PORT1_ENCODER_INVERT != 1) || \
+    (DCMT_PORT2_ENCODER_INVERT != 0 && DCMT_PORT2_ENCODER_INVERT != 1)
+#error "DCMT_PORT1_ENCODER_INVERT and DCMT_PORT2_ENCODER_INVERT take 0 or 1"
+#endif
+#if (DCMT_PORT1_ENCODER_INVERT && DCMT_PORT1_INPUT != DCMT_INPUT_ENCODER) || \
+    (DCMT_PORT2_ENCODER_INVERT && DCMT_PORT2_INPUT != DCMT_INPUT_ENCODER)
+#error "DCMT_PORTn_ENCODER_INVERT needs that port built as DCMT_INPUT_ENCODER"
+#endif
+
 // Built when either port is ANALOG: the analog reader, GET_INPUTS and
 // DCMT_CAP_INPUTS. Without it, GET_INPUTS has no reply handler.
 #define DCMT_HAS_ANALOG_INPUTS \

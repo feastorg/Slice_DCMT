@@ -8,6 +8,14 @@ This project did not use formal release tags through most of its history, so thi
 
 ### Added
 
+- **A build flag inverts each port's encoder direction** (#124).
+  `DCMT_PORT1_ENCODER_INVERT=1` or `DCMT_PORT2_ENCODER_INVERT=1` swaps
+  the two pins handed to that port's Encoder, so a harness that counts
+  against its motor's drive needs no rewiring. It's a build error on a port
+  not built as an encoder. Such a build prints `ENCn: inverted` at boot and
+  appends `ENCn:INV` to each `READ` line; nothing changes on I2C. The
+  default builds are unchanged.
+
 - **SET_SPEED_FF sets the speed loop's feedforward** (`DCMT_OP_SET_SPEED_FF`,
   `DCMT_CAP_SPEED_FEEDFORWARD`, bread-crumbs-contracts#75). Per motor: the
   static PWM, the output RPM per PWM step above it (x1000) and the bound on

@@ -61,7 +61,18 @@ void printSliceState(Print &out)
     out.print(F("/"));
     out.print(wdTrips);
     out.print(F(", FAULT:0x"));
+#if DCMT_PORT1_ENCODER_INVERT || DCMT_PORT2_ENCODER_INVERT
+    out.print(motorFaults, HEX);
+#if DCMT_PORT1_ENCODER_INVERT
+    out.print(F(", ENC1:INV"));
+#endif
+#if DCMT_PORT2_ENCODER_INVERT
+    out.print(F(", ENC2:INV"));
+#endif
+    out.println();
+#else
     out.println(motorFaults, HEX);
+#endif
 }
 
 void printSerialOutput()
