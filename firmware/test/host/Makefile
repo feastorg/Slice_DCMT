@@ -58,6 +58,13 @@ FLAGS_gen2_nano_analog1      := $(FLAGS_gen2_nano) $(ANALOG1)
 FLAGS_gen1_nanoevery_analog1 := $(FLAGS_gen1_nanoevery) $(ANALOG1)
 FLAGS_gen2_nanoevery_analog1 := $(FLAGS_gen2_nanoevery) $(ANALOG1)
 
+# The *_inv envs: one encoder port inverted each (#124), on each MCU. They
+# run test_encoder_invert and test_dispatch.
+INV_ENVS := gen1_nano_inv1 gen2_nanoevery_inv2
+FLAGS_gen1_nano_inv1      := $(FLAGS_gen1_nano) -DDCMT_PORT1_ENCODER_INVERT=1
+FLAGS_gen2_nanoevery_inv2 := $(FLAGS_gen2_nanoevery) -DDCMT_PORT2_ENCODER_INVERT=1
+INV_SINGLE := test_encoder_invert test_dispatch
+
 INCLUDES := -Istubs -I. -I$(FW)/include -I$(CRUMBS) -I$(CRUMBS)/crc -I$(CONTRACTS) -I$(CORE)
 FW_SRC   := $(wildcard $(FW)/src/*.cpp) $(wildcard $(CORE)/*.cpp)
 # Every firmware header, src/ included, so a change to one rebuilds the tests.
@@ -66,7 +73,7 @@ CRUMBS_SRC := $(CRUMBS)/core/crumbs_core.c $(CRUMBS)/crc/crumbs_crc.c $(CRUMBS)/
 CRUMBS_OBJ := $(OUT)/crumbs_core.o $(OUT)/crumbs_crc.o $(OUT)/crc8_nibble.o
 # test_status_led runs once per e-stop case (the test target); the others
 # run once.
-SINGLE   := test_dispatch test_mode_pwm test_applied_pwm test_serial_burst test_speed_ff test_estop_hold test_watchdog_trip test_serial_numbers test_setpoint_loop test_watchdog_lease test_stall_fault test_hold_brakes test_status_led_hold
+SINGLE   := test_dispatch test_mode_pwm test_applied_pwm test_serial_burst test_speed_ff test_estop_hold test_watchdog_trip test_serial_numbers test_setpoint_loop test_watchdog_lease test_stall_fault test_hold_brakes test_status_led_hold test_encoder_invert
 TESTS    := $(SINGLE) test_status_led
 NOENC_SINGLE := test_noenc test_dispatch test_speed_ff test_serial_burst test_estop_hold test_watchdog_trip test_watchdog_lease test_hold_brakes test_status_led_hold
 NOENC_TESTS  := $(NOENC_SINGLE) test_status_led
@@ -111,13 +118,15 @@ endef
 $(foreach e,$(ENVS),$(foreach t,$(TESTS),$(eval $(call TEST_template,$(e),$(t)))))
 $(foreach e,$(NOENC_ENVS),$(foreach t,$(NOENC_TESTS),$(eval $(call TEST_template,$(e),$(t)))))
 $(foreach e,$(ANALOG_ENVS),$(foreach t,$(ANALOG_TESTS),$(eval $(call TEST_template,$(e),$(t)))))
+$(foreach e,$(INV_ENVS),$(foreach t,$(INV_SINGLE),$(eval $(call TEST_template,$(e),$(t)))))
 
 BINS := $(foreach e,$(ENVS),$(foreach t,$(TESTS),$(OUT)/$(e)/$(t)))
 NOENC_BINS := $(foreach e,$(NOENC_ENVS),$(foreach t,$(NOENC_TESTS),$(OUT)/$(e)/$(t)))
 ANALOG_BINS := $(foreach e,$(ANALOG_ENVS),$(foreach t,$(ANALOG_TESTS),$(OUT)/$(e)/$(t)))
+INV_BINS := $(foreach e,$(INV_ENVS),$(foreach t,$(INV_SINGLE),$(OUT)/$(e)/$(t)))
 
 # Runs every binary, prints each result line, and fails if any test failed.
-test: $(BINS) $(NOENC_BINS) $(ANALOG_BINS)
+test: $(BINS) $(NOENC_BINS) $(ANALOG_BINS) $(INV_BINS)
 	@status=0; \
 	for e in $(ENVS); do \
 	  for t in $(SINGLE); do \
@@ -141,6 +150,11 @@ test: $(BINS) $(NOENC_BINS) $(ANALOG_BINS)
 	  done; \
 	  for line in released held; do \
 	    echo "== $$e: test_status_led $$line"; $(OUT)/$$e/test_status_led $$line || status=1; \
+	  done; \
+	done; \
+	for e in $(INV_ENVS); do \
+	  for t in $(INV_SINGLE); do \
+	    echo "== $$e: $$t"; $(OUT)/$$e/$$t || status=1; \
 	  done; \
 	done; \
 	exit $$status

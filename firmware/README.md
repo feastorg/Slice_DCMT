@@ -26,6 +26,18 @@ This firmware separates three concerns:
 - port 1 is motor 1, port 2 motor 2. Closed loop is built only when both
   ports carry an encoder, since one mode applies to both motors.
 
+5. Encoder direction (`DCMT_PORT1_ENCODER_INVERT`, `DCMT_PORT2_ENCODER_INVERT`)
+- 0 (the default) or 1. 1 swaps the two pins handed to that port's
+  Encoder, so its count runs the other way. That's the same as swapping the
+  A and B wires at the header. Use it when a motor's harness counts against
+  its drive (+PWM reads as negative RPM in an open-loop sweep); closed loop
+  runs away on the reversed sign.
+- Only on a port built `DCMT_INPUT_ENCODER`; anything else is a build error.
+- A build with either set says so: `ENC1: inverted` or `ENC2: inverted` on
+  serial at boot, and `ENC1:INV` or `ENC2:INV` at the end of each `READ`
+  line. Nothing is reported over I2C (bread-crumbs-contracts#83).
+- Example: `PLATFORMIO_BUILD_FLAGS=-DDCMT_PORT1_ENCODER_INVERT=1 pio run -e gen1_nano`.
+
 ## Environment Matrix
 
 - `gen1_nano`
