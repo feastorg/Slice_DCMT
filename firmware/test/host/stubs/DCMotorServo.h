@@ -20,6 +20,8 @@ inline long host_stall_timeout[2] = {-1, -1};
 inline long host_stall_min_counts[2] = {-1, -1};
 // The encoder count each servo's getActualPosition() returns; a test sets it.
 inline long host_servo_actual[2] = {0, 0};
+// The position gains each servo's setPIDTunings() last set (kp, ki, kd).
+inline double host_servo_tunings[2][3] = {{-1, -1, -1}, {-1, -1, -1}};
 
 class DCMotorServo;
 // Each servo by index, so a test can call the encoder callbacks the firmware
@@ -44,7 +46,12 @@ public:
     long getRequestedPosition() { return target; }
     bool setPWMSkip(uint8_t) { return true; }
     void setMaxPWM(uint8_t) {}
-    void setPIDTunings(double, double, double) {}
+    void setPIDTunings(double kp, double ki, double kd)
+    {
+        host_servo_tunings[index][0] = kp;
+        host_servo_tunings[index][1] = ki;
+        host_servo_tunings[index][2] = kd;
+    }
     void setAccuracy(unsigned int) {}
     void setCurrentPosition(long) {}
     void enableStallDetection(unsigned long timeout_ms, long min_counts = 4)

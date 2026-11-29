@@ -84,6 +84,7 @@ Encoder motor2Encoder(MOTOR2_ENCODER_PIN1, MOTOR2_ENCODER_PIN2);
 // Shared state
 DCMT_SLICE slice;
 Timing timing = {0};
+volatile uint8_t tuningsGen = 0;
 
 static ControlModes appliedMode = OPEN_LOOP;
 
@@ -98,6 +99,39 @@ static bool speedPidApplied = false;
 static SpeedFeedforward appliedSpeedFf1;
 static SpeedFeedforward appliedSpeedFf2;
 static bool speedFfApplied = false;
+#endif
+
+#if DCMT_HAS_POSITION_LOOP
+// The loop's copies of the tunings, refreshed in a masked window only when a
+// writer has bumped tuningsGen.
+static uint8_t tuningsSeen;
+static bool tuningsCached = false;
+static PIDTunings cachedPosPid1;
+static PIDTunings cachedPosPid2;
+#if DCMT_ENABLE_SPEED_LOOP
+static PIDTunings cachedSpeedPid1;
+static PIDTunings cachedSpeedPid2;
+static SpeedFeedforward cachedSpeedFf1;
+static SpeedFeedforward cachedSpeedFf2;
+#endif
+
+static void refresh_tunings_cache()
+{
+    if (tuningsCached && tuningsGen == tuningsSeen)
+        return;
+    noInterrupts();
+    tuningsSeen = tuningsGen;
+    cachedPosPid1 = slice.posPid1;
+    cachedPosPid2 = slice.posPid2;
+#if DCMT_ENABLE_SPEED_LOOP
+    cachedSpeedPid1 = slice.speedPid1;
+    cachedSpeedPid2 = slice.speedPid2;
+    cachedSpeedFf1 = slice.speedFf1;
+    cachedSpeedFf2 = slice.speedFf2;
+#endif
+    interrupts();
+    tuningsCached = true;
+}
 #endif
 
 static int16_t clamp_pwm(long v)
@@ -930,10 +964,9 @@ void motorControlLogic()
 #if DCMT_HAS_POSITION_LOOP
     if (local.mode == CLOSED_LOOP_POSITION)
     {
-        noInterrupts();
-        local.posPid1 = slice.posPid1;
-        local.posPid2 = slice.posPid2;
-        interrupts();
+        refresh_tunings_cache();
+        local.posPid1 = cachedPosPid1;
+        local.posPid2 = cachedPosPid2;
         apply_position_pid_if_needed(local);
 
         if (local.motor1Brake)
@@ -980,12 +1013,11 @@ void motorControlLogic()
 #if DCMT_ENABLE_SPEED_LOOP
     if (local.mode == CLOSED_LOOP_SPEED)
     {
-        noInterrupts();
-        local.speedPid1 = slice.speedPid1;
-        local.speedPid2 = slice.speedPid2;
-        local.speedFf1 = slice.speedFf1;
-        local.speedFf2 = slice.speedFf2;
-        interrupts();
+        refresh_tunings_cache();
+        local.speedPid1 = cachedSpeedPid1;
+        local.speedPid2 = cachedSpeedPid2;
+        local.speedFf1 = cachedSpeedFf1;
+        local.speedFf2 = cachedSpeedFf2;
         apply_speed_pid_if_needed(local);
         apply_speed_ff_if_needed(local);
 
