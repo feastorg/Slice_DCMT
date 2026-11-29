@@ -1,0 +1,18 @@
+12:30:23.007 start addr=21
+12:30:23.025 state mode=2 m1_pwm=166 m2_pwm=0 brakes=0b10
+12:30:23.042 wdog 0000000000
+12:30:27.198 fail FrameError('CRC 0xFF does not match 0x54') 02801402a90000002c0100ffffffffffffffffffffffffffffffffffffffff
+12:30:43.234 fail FrameError('CRC 0xFF does not match 0x56') 02800affffffffffffffffffffffffffffffffffffffffffffffffffffffff
+12:30:43.908 fail FrameError('the header declares 255 payload bytes, more than 27') 02c0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+12:30:56.573 fail FrameError('CRC 0xFF does not match 0x0D') 02801402aa00ffffffffffffffffffffffffffffffffffffffffffffffffff
+12:30:57.399 wdog read failed FrameError('CRC 0xFF does not match 0x02')
+12:30:59.135 fail FrameError('CRC 0xFF does not match 0xE6') 02801402a6000000ffffffffffffffffffffffffffffffffffffffffffffff
+12:30:59.962 wdog read failed FrameError('CRC 0xFF does not match 0xD3')
+12:31:10.596 fail FrameError('CRC 0xFF does not match 0xDA') 02801402ae0000002c010000ff7f00000fffffffffffffffffffffffffffff
+12:31:16.790 fail FrameError('CRC 0xFF does not match 0x55') 02801402a400ffffffffffffffffffffffffffffffffffffffffffffffffff
+12:32:02.628 fail FrameError('CRC 0xFF does not match 0x1A') 02801402ad0000002c010000ff7f0000ffffffffffffffffffffffffffffff
+12:32:15.158 fail FrameError('CRC 0xFF does not match 0xBA') 02801402a90000002c010000ff7f000013ffffffffffffffffffffffffffff
+12:32:50.206 fail FrameError('CRC 0xFF does not match 0x1F') 02801401ffffffffffffffffffffffffffffffffffffffffffffffffffffff
+12:33:16.646 wdog read failed FrameError('CRC 0xEE does not match 0xDC')
+12:33:22.292 fail FrameError('CRC 0xFF does not match 0xF2') 02801402b10000002c010000ffffffffffffffffffffffffffffffffffffff
+polls=1336 failed=11 max_gap_ms=135
