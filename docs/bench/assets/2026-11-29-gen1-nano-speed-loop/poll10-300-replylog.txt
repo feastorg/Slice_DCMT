@@ -1,0 +1,20 @@
+12:25:37.454 start addr=21
+12:25:37.472 state mode=0 m1_pwm=0 m2_pwm=0 brakes=0b11
+12:25:37.489 wdog 0000000000
+12:25:38.549 state mode=2 m1_pwm=0 m2_pwm=0 brakes=0b11
+12:25:39.228 state mode=2 m1_pwm=177 m2_pwm=0 brakes=0b10
+12:25:40.740 wdog read failed ReplyMismatch('expected type 0x02 opcode 0x7D, got type 0x02 opcode 0x80')
+12:25:41.144 wdog read failed ReplyMismatch('expected type 0x02 opcode 0x7D, got type 0x02 opcode 0x80')
+12:25:42.641 wdog read failed ReplyMismatch('expected type 0x02 opcode 0x7D, got type 0x02 opcode 0x80')
+12:25:43.046 wdog read failed ReplyMismatch('expected type 0x02 opcode 0x7D, got type 0x02 opcode 0x80')
+12:25:44.138 wdog read failed ReplyMismatch('expected type 0x02 opcode 0x7D, got type 0x02 opcode 0x80')
+12:25:44.543 wdog read failed ReplyMismatch('expected type 0x02 opcode 0x7D, got type 0x02 opcode 0x80')
+12:25:45.638 wdog read failed ReplyMismatch('expected type 0x02 opcode 0x7D, got type 0x02 opcode 0x80')
+12:25:46.043 wdog read failed ReplyMismatch('expected type 0x02 opcode 0x7D, got type 0x02 opcode 0x80')
+12:25:47.138 wdog read failed ReplyMismatch('expected type 0x02 opcode 0x7D, got type 0x02 opcode 0x80')
+12:25:47.543 wdog read failed ReplyMismatch('expected type 0x02 opcode 0x7D, got type 0x02 opcode 0x80')
+12:25:47.800 fail FrameError('CRC 0xFF does not match 0xD7') 02801402a40000002c010000c55500ffffffffffffffffffffffffffffffff
+12:25:48.637 wdog read failed ReplyMismatch('expected type 0x02 opcode 0x7D, got type 0x02 opcode 0x80')
+12:25:49.041 wdog read failed ReplyMismatch('expected type 0x02 opcode 0x7D, got type 0x02 opcode 0x80')
+12:25:49.445 wdog read failed ReplyMismatch('expected type 0x02 opcode 0x7D, got type 0x02 opcode 0x7A')
+polls=104 failed=1 max_gap_ms=141

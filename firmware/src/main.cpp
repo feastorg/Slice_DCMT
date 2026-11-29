@@ -65,11 +65,20 @@ LMD18200 motor2Driver(MOTOR2_PWM_PIN, MOTOR2_DIR_PIN, MOTOR2_BRAKE_PIN, MOTOR2_C
 // Encoders. A port built as DCMT_INPUT_NONE or DCMT_INPUT_ANALOG constructs
 // none: the Encoder constructor claims the pins (pull-ups, and interrupts on
 // the Nano Every) at static initialisation and has no way to release them.
+// DCMT_PORTn_ENCODER_INVERT swaps the pins, reversing the count (#124).
 #if DCMT_PORT1_INPUT == DCMT_INPUT_ENCODER
+#if DCMT_PORT1_ENCODER_INVERT
+Encoder motor1Encoder(MOTOR1_ENCODER_PIN2, MOTOR1_ENCODER_PIN1);
+#else
 Encoder motor1Encoder(MOTOR1_ENCODER_PIN1, MOTOR1_ENCODER_PIN2);
 #endif
+#endif
 #if DCMT_PORT2_INPUT == DCMT_INPUT_ENCODER
+#if DCMT_PORT2_ENCODER_INVERT
+Encoder motor2Encoder(MOTOR2_ENCODER_PIN2, MOTOR2_ENCODER_PIN1);
+#else
 Encoder motor2Encoder(MOTOR2_ENCODER_PIN1, MOTOR2_ENCODER_PIN2);
+#endif
 #endif
 
 // Shared state
@@ -552,6 +561,12 @@ void setupSlice()
 {
     int rc;
     Serial.begin(115200);
+#if DCMT_PORT1_ENCODER_INVERT
+    Serial.println(F("ENC1: inverted (DCMT_PORT1_ENCODER_INVERT)"));
+#endif
+#if DCMT_PORT2_ENCODER_INVERT
+    Serial.println(F("ENC2: inverted (DCMT_PORT2_ENCODER_INVERT)"));
+#endif
 
     // CRUMBS
     crumbs_arduino_init_peripheral(&ctx, I2C_ADR);
