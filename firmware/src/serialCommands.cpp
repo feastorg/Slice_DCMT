@@ -299,6 +299,7 @@ static void processCommand(char *cmd)
         noInterrupts();
         slice.posPid1 = {kp, ki, kd};
         slice.posPid2 = {kp, ki, kd};
+        tuningsGen++;
         interrupts();
         Serial.println(F("Position PID updated"));
     }
@@ -347,6 +348,7 @@ static void processCommand(char *cmd)
         noInterrupts();
         slice.speedPid1 = {kp, ki, kd};
         slice.speedPid2 = {kp, ki, kd};
+        tuningsGen++;
         interrupts();
         Serial.println(F("Speed PID updated"));
     }
@@ -362,6 +364,7 @@ static void processCommand(char *cmd)
         noInterrupts();
         slice.speedFf1 = f1;
         slice.speedFf2 = f2;
+        tuningsGen++;
         interrupts();
         Serial.println(F("Speed feedforward updated"));
     }

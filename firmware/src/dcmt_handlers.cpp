@@ -282,6 +282,7 @@ void handler_set_pid(crumbs_context_t *ctx, uint8_t opcode, const uint8_t *data,
     {
         slice.posPid1 = {kp1, ki1, kd1};
         slice.posPid2 = {kp2, ki2, kd2};
+        tuningsGen++;
     }
 #if DCMT_ENABLE_SPEED_LOOP
     else if (v.loop == DCMT_PID_LOOP_SPEED)
@@ -290,6 +291,7 @@ void handler_set_pid(crumbs_context_t *ctx, uint8_t opcode, const uint8_t *data,
         // stored but the speed loop (a PI) doesn't use it.
         slice.speedPid1 = {kp1, ki1, kd1};
         slice.speedPid2 = {kp2, ki2, kd2};
+        tuningsGen++;
     }
 #endif
     else
@@ -335,6 +337,7 @@ void handler_set_speed_ff(crumbs_context_t *ctx, uint8_t opcode, const uint8_t *
     slice.speedFf2.pwmStatic = v.static2;
     slice.speedFf2.rpmPerPwmX1000 = v.rpm_per_pwm2_x1000;
     slice.speedFf2.trim = v.trim2;
+    tuningsGen++;
 #else
     (void)crumbs_refuse(ctx, BREAD_REFUSE_NOT_BUILT);
 #endif

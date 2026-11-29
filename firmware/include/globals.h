@@ -72,6 +72,11 @@ struct Timing
 // ---- Extern globals (defined in main.cpp) ----
 extern DCMT_SLICE slice;
 extern Timing timing;
+// Bumped by every writer of slice.posPid*, speedPid* and speedFf*, after it
+// writes them: SET_PID, SET_SPEED_FF, serial PIDPOS=, PIDSPEED= and SPEEDFF=.
+// The motor loop copies those fields in a masked window only when this
+// changes, not on every pass: a masked window delays the I2C interrupt (#119).
+extern volatile uint8_t tuningsGen;
 
 // The e-stop input (pin ESTOP) and the command watchdog
 // (BREAD_OP_SET/GET_WATCHDOG), from bread-slice-core. Their state is what
