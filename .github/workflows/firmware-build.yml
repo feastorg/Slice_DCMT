@@ -35,6 +35,8 @@ jobs:
           - gen2_nano_analog1
           - gen1_nanoevery_analog1
           - gen2_nanoevery_analog1
+          - gen1_nano_speed
+          - gen2_nano_speed
     steps:
       - uses: actions/checkout@v7
 

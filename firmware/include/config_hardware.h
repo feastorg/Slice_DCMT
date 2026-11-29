@@ -75,6 +75,16 @@
 #ifndef DCMT_SERVO_MAX_PWM
 #define DCMT_SERVO_MAX_PWM 150
 #endif
+// The most PWM the speed loop may drive (#126). Both loops share one
+// DCMotorServo per motor, whose limit DCMotorTacho's drive is clamped to:
+// entering speed mode sets it to this, any other mode back to
+// DCMT_SERVO_MAX_PWM, which bounds position moves.
+#ifndef DCMT_SPEED_MAX_PWM
+#define DCMT_SPEED_MAX_PWM 255
+#endif
+#if DCMT_SPEED_MAX_PWM < 1 || DCMT_SPEED_MAX_PWM > 255
+#error "DCMT_SPEED_MAX_PWM is 1 to 255"
+#endif
 #ifndef DCMT_SERVO_ACCURACY
 #define DCMT_SERVO_ACCURACY 10
 #endif
