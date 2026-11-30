@@ -1,0 +1,7 @@
+16:43:15.882 state mode=0 m1_pwm=0 m2_pwm=0 flags=0x06 pos=40691,0 spd=-32768,-32768 brakes=0b11 estop=0 estop_count=0
+16:43:16.551 state mode=1 m1_pwm=150 m2_pwm=0 flags=0x00 pos=41055,0 spd=-32768,-32768 brakes=0b00 estop=0 estop_count=0
+16:43:31.591 state mode=1 m1_pwm=146 m2_pwm=0 flags=0x00 pos=99209,0 spd=-32768,-32768 brakes=0b00 estop=0 estop_count=0
+16:43:31.826 state mode=1 m1_pwm=43 m2_pwm=0 flags=0x00 pos=99736,0 spd=-32768,-32768 brakes=0b00 estop=0 estop_count=0
+16:43:32.061 state mode=1 m1_pwm=23 m2_pwm=0 flags=0x00 pos=99932,0 spd=-32768,-32768 brakes=0b00 estop=0 estop_count=0
+16:43:32.296 state mode=1 m1_pwm=0 m2_pwm=0 flags=0x06 pos=99996,0 spd=-32768,-32768 brakes=0b11 estop=0 estop_count=0
+16:43:40.992 wdog [armed][timeout_ms][tripped][trips] 0000000000

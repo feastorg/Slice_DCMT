@@ -63,7 +63,7 @@ int main()
     host_check("silence for the timeout trips the watchdog", w.armed == 1 && w.timeout_ms == 100 && w.tripped == 1 &&
                                                                  w.trip_count == 1);
     dcmt_state_t s = state();
-    host_check("a trip brakes both motors", s.brakes == 0x03 && s.m1_pwm == 0 && s.m2_pwm == 0);
+    host_check("a trip brakes both motors", host_brakes(s) == 0x03 && s.m1_pwm == 0 && s.m2_pwm == 0);
 
     // The hold is motorControlLogic()'s, on every pass while the trip is set,
     // and it outlasts a disarm (#38).
@@ -96,7 +96,7 @@ int main()
     host_check("the clear lifts the trip and keeps the count", w.tripped == 0 && w.trip_count == 1 && w.timeout_ms == 1000);
     loop();
     s = state();
-    host_check("the clear resumes nothing", s.brakes == 0x03 && s.m1_pwm == 0);
+    host_check("the clear resumes nothing", host_brakes(s) == 0x03 && s.m1_pwm == 0);
 
     return host_finish();
 }

@@ -143,6 +143,9 @@ static int16_t clamp_pwm(long v)
     return static_cast<int16_t>(v);
 }
 
+#if DCMT_ENABLE_SPEED_LOOP
+// The tacho's RPM into GET_STATE's i16 speed, -32768 being its sentinel.
+// Positions are 32-bit since module major 4 and are not clamped (bread-crumbs-contracts#73).
 static int16_t clamp_i16(long v)
 {
     if (v < -32767)
@@ -151,6 +154,7 @@ static int16_t clamp_i16(long v)
         return 32767;
     return static_cast<int16_t>(v);
 }
+#endif
 
 static bool pid_tunings_equal(const PIDTunings &a, const PIDTunings &b)
 {
@@ -629,6 +633,10 @@ void setupSlice()
     if (rc != 0)
         SLICE_DEBUG_PRINTLN(F("CRUMBS: Failed to register DCMT_OP_GET_STATE reply handler"));
 
+    rc = crumbs_register_reply_handler(&ctx, DCMT_OP_GET_SETPOINTS, reply_get_setpoints, nullptr);
+    if (rc != 0)
+        SLICE_DEBUG_PRINTLN(F("CRUMBS: Failed to register DCMT_OP_GET_SETPOINTS reply handler"));
+
     rc = crumbs_register_reply_handler(&ctx, BREAD_OP_GET_CAPS, reply_get_caps, nullptr);
     if (rc != 0)
         SLICE_DEBUG_PRINTLN(F("CRUMBS: Failed to register BREAD_OP_GET_CAPS reply handler"));
@@ -718,8 +726,8 @@ void setupDCMT()
     tacho2.setSpeedRPM(0);
 #endif
 
-    slice.motor1Position = clamp_i16(servo1.getActualPosition());
-    slice.motor2Position = clamp_i16(servo2.getActualPosition());
+    slice.motor1Position = static_cast<int32_t>(servo1.getActualPosition());
+    slice.motor2Position = static_cast<int32_t>(servo2.getActualPosition());
 
 #if DCMT_HAS_ANALOG_INPUTS
     analogInputsBegin();
@@ -761,8 +769,8 @@ void processEStop(bsc::EStop::Event e)
         // release moves nothing and a later brake release holds position.
         // Read the encoders outside the masked window (Encoder::read()
         // re-enables interrupts).
-        const int16_t pos1 = clamp_i16(servo1.getActualPosition());
-        const int16_t pos2 = clamp_i16(servo2.getActualPosition());
+        const int32_t pos1 = static_cast<int32_t>(servo1.getActualPosition());
+        const int32_t pos2 = static_cast<int32_t>(servo2.getActualPosition());
 
         // The handlers have refused actuating commands since the press was
         // asserted, so none can be stored after these fields are reset.
@@ -815,8 +823,8 @@ void watchdogLogic()
     // while the shafts coast during the hold). Read the encoders here,
     // outside the masked window (Encoder::read() re-enables interrupts), not
     // from slice.motorNPosition, which is one loop stale.
-    const int16_t pos1 = clamp_i16(servo1.getActualPosition());
-    const int16_t pos2 = clamp_i16(servo2.getActualPosition());
+    const int32_t pos1 = static_cast<int32_t>(servo1.getActualPosition());
+    const int32_t pos2 = static_cast<int32_t>(servo2.getActualPosition());
 
     // The handlers have refused actuating commands since the trip latched,
     // so none can be stored after these fields are reset.
@@ -844,7 +852,7 @@ void watchdogLogic()
 // so a setpoint the controller sends is never overwritten. The speed
 // setpoints need no follow: the hold zeroed them, and only a speed-loop
 // SET_SETPOINT or serial M1SPEED=/M2SPEED= sets them again.
-static void follow_held_setpoints(int16_t pos1, int16_t pos2)
+static void follow_held_setpoints(int32_t pos1, int32_t pos2)
 {
     if (slice.motor1Brake && (holdResyncMask & HOLD_RESYNC_M1))
         slice.motor1PositionSetpoint = pos1;
@@ -911,8 +919,8 @@ void motorControlLogic()
         // _PID_output (DCMotorServo 1.0.1 to 1.2.0). Without that, the
         // first run() after a release lunges on the stale output. Check it
         // again on a DCMotorServo bump.
-        const int16_t h1 = clamp_i16(servo1.getActualPosition());
-        const int16_t h2 = clamp_i16(servo2.getActualPosition());
+        const int32_t h1 = static_cast<int32_t>(servo1.getActualPosition());
+        const int32_t h2 = static_cast<int32_t>(servo2.getActualPosition());
         noInterrupts();
         if (commandWatchdog.tripped() || estopInput.asserted() || motorFaults != 0)
         {
@@ -947,8 +955,8 @@ void motorControlLogic()
             motor2_write(clamp_pwm(local.motor2PWM));
         }
 
-        local.motor1Position = clamp_i16(servo1.getActualPosition());
-        local.motor2Position = clamp_i16(servo2.getActualPosition());
+        local.motor1Position = static_cast<int32_t>(servo1.getActualPosition());
+        local.motor2Position = static_cast<int32_t>(servo2.getActualPosition());
         local.motor1Speed = 0;
         local.motor2Speed = 0;
 
@@ -1000,8 +1008,8 @@ void motorControlLogic()
             servo2.run();
         }
 
-        local.motor1Position = clamp_i16(servo1.getActualPosition());
-        local.motor2Position = clamp_i16(servo2.getActualPosition());
+        local.motor1Position = static_cast<int32_t>(servo1.getActualPosition());
+        local.motor2Position = static_cast<int32_t>(servo2.getActualPosition());
         local.motor1Speed = 0;
         local.motor2Speed = 0;
 
@@ -1055,8 +1063,8 @@ void motorControlLogic()
             local.motor2Speed = clamp_i16((long)tacho2.getMeasuredSpeedRPM());
         }
 
-        local.motor1Position = clamp_i16(servo1.getActualPosition());
-        local.motor2Position = clamp_i16(servo2.getActualPosition());
+        local.motor1Position = static_cast<int32_t>(servo1.getActualPosition());
+        local.motor2Position = static_cast<int32_t>(servo2.getActualPosition());
 
         noInterrupts();
         if (local.motor1Brake) slice.motor1PWM = 0;
@@ -1098,8 +1106,8 @@ static void latchFaults(uint8_t bits)
 
     // Read the encoders outside the masked window (Encoder::read()
     // re-enables interrupts).
-    const int16_t pos1 = clamp_i16(servo1.getActualPosition());
-    const int16_t pos2 = clamp_i16(servo2.getActualPosition());
+    const int32_t pos1 = static_cast<int32_t>(servo1.getActualPosition());
+    const int32_t pos2 = static_cast<int32_t>(servo2.getActualPosition());
 
     noInterrupts();
     slice.motor1PWM = 0;

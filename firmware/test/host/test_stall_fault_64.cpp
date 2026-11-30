@@ -37,11 +37,9 @@ static unsigned long run_until_latch(unsigned long limitMs)
     return 0;
 }
 
-static bool position_setpoint(int16_t p1, int16_t p2)
+static bool position_setpoint(int32_t p1, int32_t p2)
 {
-    const uint8_t p[4] = {(uint8_t)(p1 & 0xFF), (uint8_t)((uint16_t)p1 >> 8), (uint8_t)(p2 & 0xFF),
-                          (uint8_t)((uint16_t)p2 >> 8)};
-    host_send(DCMT_TYPE_ID, DCMT_OP_SET_SETPOINT, p, 4);
+    host_set_setpoint(DCMT_PID_LOOP_POSITION, p1, p2);
     return host_read_ack().status == CRUMBS_ACK_APPLIED;
 }
 

@@ -8,6 +8,12 @@ This project did not use formal release tags through most of its history, so thi
 
 ### Added
 
+- **GET_CAPS reports each motor's encoder** (`DCMT_CAP_ENCODER_M1` bit 15,
+  `DCMT_CAP_ENCODER_M2` bit 16, bread-crumbs-contracts#87). Each bit is set
+  when that port is built as an encoder, closed loop or not, so a build with
+  port 1 empty and port 2 an encoder advertises motor 2 only (`0x105E3`).
+  A NONE or ANALOG port's position reads 0.
+
 - **`gen1_nano_speed` and `gen2_nano_speed` build the speed loop on a
   classic Nano**, which the default classic-Nano builds leave out. A
   classic Nano polls its encoders, so speed mode keeps its counts (within
@@ -341,6 +347,29 @@ This project did not use formal release tags through most of its history, so thi
   `M2PWM=` still clamp to ±255; they are not the I2C contract.
 
 ### Changed
+
+- **Breaking: 32-bit positions (module major 4, bread-crumbs-contracts
+  0.14.0, bread-crumbs-contracts#73).** A controller built for major 3 refuses this firmware, and
+  one built for major 4 refuses major 3.
+  - **GET_STATE** is 19 bytes, with the full encoder counts (i32, wrapping
+    modulo 2^32) and a `flags` byte (`DCMT_FLAG_ESTOP`, `BRAKE1`, `BRAKE2`,
+    `FAULT`) in place of `brakes` and `estop`. The setpoints are gone from
+    it.
+  - **GET_SETPOINTS** (`0x83`) reports both loops' stored setpoints, whatever
+    the mode, including those a hold moves.
+  - **SET_SETPOINT** has one 9-byte form, `[loop][target1:i32][target2:i32]`,
+    with position targets to ±(2^24 − 1) counts and speed targets to ±32767
+    RPM. A target out of range refuses the whole frame. The 4- and 5-byte
+    forms are refused `MALFORMED`, and `DCMT_CAP_SETPOINT_LOOP` (bit 9) is no
+    longer advertised.
+  - **Serial `M1POS=`/`M2POS=`** take the same ±(2^24 − 1) range.
+  - **A hold past ±32767 counts now holds where the shaft is.** Under
+    major 3 every hold path stored the position clamped to i16 as the
+    setpoint, so a brake release after an e-stop or trip in position mode
+    drove the shaft back to 32767.
+  - **The host-test stubs hold positions as `int32_t`,** AVR's `long`.
+    `test_setpoint_loop`, `test_hold_past_i16` and the `_m2enc` env set
+    cover the range, the wrap and the hold.
 
 - **Breaking: the speed loop drives PWM directly (module major 3).**
   Requires DCMotorServo `^2.0.0` (feastorg/dcmotorservo#26) and

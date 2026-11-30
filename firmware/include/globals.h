@@ -45,10 +45,12 @@ struct DCMT_SLICE
     bool motor1Brake = false;
     bool motor2Brake = false;
 
-    int16_t motor1PositionSetpoint = 0;
-    int16_t motor2PositionSetpoint = 0;
-    int16_t motor1Position = 0;
-    int16_t motor2Position = 0;
+    // Encoder counts, 32-bit since module major 4 (bread-crumbs-contracts#73). Every main-loop
+    // write is in a masked window, so the I2C replies never read a torn value.
+    int32_t motor1PositionSetpoint = 0;
+    int32_t motor2PositionSetpoint = 0;
+    int32_t motor1Position = 0;
+    int32_t motor2Position = 0;
     int16_t motor1SpeedSetpoint = 0;
     int16_t motor2SpeedSetpoint = 0;
     int16_t motor1Speed = 0;
@@ -136,6 +138,7 @@ void handler_clear_watchdog_trip(crumbs_context_t *ctx, uint8_t opcode, const ui
 void handler_clear_faults(crumbs_context_t *ctx, uint8_t opcode, const uint8_t *data, uint8_t data_len, void *user_data);
 void reply_version(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_data);
 void reply_get_state(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_data);
+void reply_get_setpoints(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_data);
 void reply_get_caps(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_data);
 void reply_get_watchdog(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_data);
 void reply_get_faults(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_data);

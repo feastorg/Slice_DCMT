@@ -1,0 +1,6 @@
+16:43:16.345 sent 0x02 0101 -> ack Ack(counter=15, opcode=2, status=1, reason=0)
+16:43:16.374 sent 0x03 01 -> ack Ack(counter=16, opcode=3, status=1, reason=0)
+16:43:16.404 sent 0x04 01a086010000000000 -> ack Ack(counter=17, opcode=4, status=1, reason=0)
+16:43:16.432 sent 0x02 0000 -> ack Ack(counter=18, opcode=2, status=1, reason=0)
+16:43:32.248 sent 0x02 0101 -> ack Ack(counter=19, opcode=2, status=1, reason=0)
+16:43:32.248 home (100000, 0): reached after 15.8 s, pos 99993,0

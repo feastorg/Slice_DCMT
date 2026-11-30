@@ -60,6 +60,25 @@ bool host_query(uint8_t opcode, crumbs_message_t *reply)
     return n > 0 && crumbs_decode_message(out, n, reply, nullptr) == 0;
 }
 
+void host_set_setpoint(uint8_t loop, int32_t target1, int32_t target2)
+{
+    crumbs_message_t m;
+    dcmt_set_setpoint_t v;
+    v.loop = loop;
+    v.target1 = target1;
+    v.target2 = target2;
+    crumbs_msg_init(&m, DCMT_TYPE_ID, DCMT_OP_SET_SETPOINT);
+    (void)dcmt_set_setpoint_pack(&m, &v);
+    host_send(DCMT_TYPE_ID, DCMT_OP_SET_SETPOINT, m.data, m.data_len);
+}
+
+bool host_get_setpoints(dcmt_setpoints_t *out)
+{
+    crumbs_message_t reply;
+    return host_query(DCMT_OP_GET_SETPOINTS, &reply) &&
+           dcmt_parse_setpoints_payload(reply.data, reply.data_len, out) == 0;
+}
+
 crumbs_ack_t host_read_ack()
 {
     crumbs_message_t reply;

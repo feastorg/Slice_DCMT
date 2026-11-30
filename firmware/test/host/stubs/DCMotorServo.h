@@ -19,7 +19,8 @@ inline bool host_servo_stalled[2] = {false, false};
 inline long host_stall_timeout[2] = {-1, -1};
 inline long host_stall_min_counts[2] = {-1, -1};
 // The encoder count each servo's getActualPosition() returns; a test sets it.
-inline long host_servo_actual[2] = {0, 0};
+// int32_t, as long is on AVR, so the host sees the board's 32-bit range.
+inline int32_t host_servo_actual[2] = {0, 0};
 // The limit each servo's setMaxPWM() last set (-1 if never).
 inline int host_servo_max_pwm[2] = {-1, -1};
 // The position gains each servo's setPIDTunings() last set (kp, ki, kd).
@@ -43,9 +44,9 @@ public:
     void writeEncoder(long p) { writeEnc_(p); }
     void run() { write_(host_servo_output[index]); }
     void stop() { brake_(); }
-    void moveTo(long p) { target = p; }
-    long getActualPosition() { return host_servo_actual[index]; }
-    long getRequestedPosition() { return target; }
+    void moveTo(int32_t p) { target = p; }
+    int32_t getActualPosition() { return host_servo_actual[index]; }
+    int32_t getRequestedPosition() { return target; }
     bool setPWMSkip(uint8_t) { return true; }
     void setMaxPWM(uint8_t m) { host_servo_max_pwm[index] = m; }
     void setPIDTunings(double kp, double ki, double kd)
@@ -65,7 +66,7 @@ public:
     void clearStall() { host_servo_stalled[index] = false; }
 
     const int index;
-    long target = 0;
+    int32_t target = 0;
 
 private:
     static int &count() { static int n = 0; return n; }

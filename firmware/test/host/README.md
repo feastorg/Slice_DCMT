@@ -48,8 +48,15 @@ tests that don't use a closed loop (`NOENC_SINGLE` in the Makefile). The
 four `_analog1` envs, port 1 analog and port 2 empty, run `test_analog` and
 the same stub tests (`ANALOG_SINGLE`). The two `_inv` envs, `gen1_nano_inv1`
 (port 1 inverted) and `gen2_nanoevery_inv2` (port 2 inverted), run
-`test_encoder_invert` and `test_dispatch` (`INV_SINGLE`). `make` exits
-non-zero if any check fails.
+`test_encoder_invert`, `test_dispatch` and `test_encoder_caps` (`INV_SINGLE`).
+The two `_m2enc` envs, `gen1_nano_m2enc` and `gen2_nanoevery_m2enc` (port 1
+empty, port 2 an encoder, as the dcmt0 build), run `test_encoder_caps` and
+the open-loop stub tests (`M2ENC_SINGLE`). `make` exits non-zero if any
+check fails.
+
+The servo and Encoder stubs hold positions as `int32_t`, the width `long`
+has on AVR, so the host sees the board's 32-bit range; the host's own
+`long` and `double` are 64-bit and would hide the wrap.
 
 ## Tests
 
@@ -66,7 +73,9 @@ non-zero if any check fails.
 | `test_estop_hold.cpp` | An e-stop press during open-loop drive: GET_STATE reports it and its count, both motors brake, a SET is refused `ESTOP`, the release is debounced and resumes nothing, and a second press counts (`DCMT_CAP_ESTOP_HOLD`) |
 | `test_watchdog_trip.cpp` | A command-watchdog trip: GET_WATCHDOG reports it, both motors brake, a SET is refused `WATCHDOG_TRIP`, a re-arm leaves it latched, and `CLEAR_WATCHDOG_TRIP` lifts it, keeps the count and resumes nothing |
 | `test_serial_numbers.cpp` | Serial numbers are parsed strictly: each row of #60 (trailing junk, empty, NaN, inf, out of range, wrong field count) is refused with no change, and in-range values still apply (#60) |
-| `test_setpoint_loop.cpp` | SET_SETPOINT names its loop: the 4-byte form writes the position setpoints only and the 5-byte form the named loop's; other lengths are refused `MALFORMED`, an undefined loop `UNDEFINED_VALUE`, and loop SPEED without the speed loop `NOT_BUILT`. Speed mode after a position target requests 0, and after a speed target that target; a speed target keeps the post-hold position follow, a position target ends it; GET_CAPS sets `DCMT_CAP_SETPOINT_LOOP` (#57) |
+| `test_setpoint_loop.cpp` | The module-major-4 SET_SETPOINT (bread-crumbs-contracts#73): the 9-byte form writes the named loop's setpoints only; targets past i16 and the position range's ends (±(2^24 − 1)) are applied, and one target out of range refuses the whole frame `UNDEFINED_VALUE` with nothing stored; speed targets stop at ±32767; the old 4- and 5-byte forms and a 10-byte one are refused `MALFORMED`, an undefined loop `UNDEFINED_VALUE`, and loop SPEED without the speed loop `NOT_BUILT`. GET_SETPOINTS reads both loops back; GET_STATE carries counts past i16 and the i32 extremes unclamped; GET_VERSION reports major 4 and GET_CAPS no longer sets bit 9. Speed mode after a position target requests 0, and after a speed target that target; a speed target keeps the post-hold position follow, a position target ends it (#57) |
+| `test_hold_past_i16.cpp` | A hold past ±32767 counts (bread-crumbs-contracts#73): an e-stop press in position mode moves the position setpoints to the full 32-bit counts, they follow the encoders while held, and the brake release after the e-stop holds where the shafts are, not at 32767, as GET_SETPOINTS reports |
+| `test_encoder_caps.cpp` | `DCMT_CAP_ENCODER_M1`/`M2` (contracts#87): each bit is set exactly when that port is built as an encoder, in every env set; a NONE or ANALOG port's encoder callback reads 0 while the other counts (the `_m2enc` envs advertise motor 2 only) |
 | `test_watchdog_lease.cpp` | The commands-only lease: polls, SET_PID and serial lines no longer refresh the watchdog while SET_MODE, SET_BRAKE and a re-sent SET_WATCHDOG do; the 2-byte form and serial `WDOG=` end the lease; an undefined flag is refused and arms nothing; GET_CAPS sets `DCMT_CAP_WATCHDOG_LEASE` (bread-crumbs-contracts#63) |
 | `test_stall_fault.cpp` | Stall faults with the servo stub's stall latch standing in for the library's: setup() enables detection at `DCMT_STALL_TIMEOUT_MS`/`DCMT_STALL_MIN_COUNTS`; a stall latches `DCMT_FAULT_M1_STALL`/`_M2_STALL`, brakes both motors and leaves no motion pending; SET_OPEN_LOOP, SET_SETPOINT, SET_MODE and a brake release are refused `FAULT` (an e-stop's reason wins); GET_FAULTS, CLEAR_FAULTS (a payload is `MALFORMED`) and serial `FAULTCLEAR` clear and resume nothing; GET_STATE stays 20 bytes; GET_CAPS sets `DCMT_CAP_FAULTS` (#64) |
 | `test_hold_brakes.cpp` | `motorControlLogic()`'s hold: with an e-stop, a watchdog trip or a stall fault each alone, both motors are braked on every pass and no PWM is written, even with the brake flags cleared and a PWM stored |

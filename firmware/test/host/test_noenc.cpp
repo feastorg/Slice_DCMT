@@ -46,19 +46,7 @@ static void brake(uint8_t b1, uint8_t b2)
     host_send(DCMT_TYPE_ID, DCMT_OP_SET_BRAKE, p, 2);
 }
 
-static void setpoint4(int16_t t1, int16_t t2)
-{
-    const uint8_t p[4] = {(uint8_t)(t1 & 0xFF), (uint8_t)((uint16_t)t1 >> 8), (uint8_t)(t2 & 0xFF),
-                          (uint8_t)((uint16_t)t2 >> 8)};
-    host_send(DCMT_TYPE_ID, DCMT_OP_SET_SETPOINT, p, 4);
-}
-
-static void setpoint5(uint8_t loop_id, int16_t t1, int16_t t2)
-{
-    const uint8_t p[5] = {loop_id, (uint8_t)(t1 & 0xFF), (uint8_t)((uint16_t)t1 >> 8), (uint8_t)(t2 & 0xFF),
-                          (uint8_t)((uint16_t)t2 >> 8)};
-    host_send(DCMT_TYPE_ID, DCMT_OP_SET_SETPOINT, p, 5);
-}
+static void setpoint(uint8_t loop_id, int32_t t1, int32_t t2) { host_set_setpoint(loop_id, t1, t2); }
 
 static void set_pid(uint8_t loop_id)
 {
@@ -131,18 +119,14 @@ int main()
     host_check("the mode stays open loop", slice.mode == OPEN_LOOP);
 
     // Setpoints and gains: no loop takes them.
-    setpoint4(500, 600);
-    host_check("SET_SETPOINT (4 bytes) is refused NOT_BUILT and stores nothing",
-               refused(BREAD_REFUSE_NOT_BUILT) && slice.motor1PositionSetpoint == 0 &&
-                   slice.motor2PositionSetpoint == 0);
-    setpoint5(DCMT_PID_LOOP_POSITION, 500, 600);
+    setpoint(DCMT_PID_LOOP_POSITION, 500, 600);
     host_check("SET_SETPOINT position is refused NOT_BUILT and stores nothing",
                refused(BREAD_REFUSE_NOT_BUILT) && slice.motor1PositionSetpoint == 0 &&
                    slice.motor2PositionSetpoint == 0);
-    setpoint5(DCMT_PID_LOOP_SPEED, 50, 60);
+    setpoint(DCMT_PID_LOOP_SPEED, 50, 60);
     host_check("SET_SETPOINT speed is refused NOT_BUILT and stores nothing",
                refused(BREAD_REFUSE_NOT_BUILT) && slice.motor1SpeedSetpoint == 0 && slice.motor2SpeedSetpoint == 0);
-    setpoint5(0x03, 1, 2);
+    setpoint(0x03, 1, 2);
     host_check("SET_SETPOINT loop 3 is refused UNDEFINED_VALUE", refused(BREAD_REFUSE_UNDEFINED_VALUE));
     const uint8_t three[3] = {1, 2, 3};
     host_send(DCMT_TYPE_ID, DCMT_OP_SET_SETPOINT, three, 3);
