@@ -1,4 +1,4 @@
-// SET_SETPOINT, module major 4 (#73): one 9-byte form [loop][t1:i32][t2:i32]
+// SET_SETPOINT, module major 4 (bread-crumbs-contracts#73): one 9-byte form [loop][t1:i32][t2:i32]
 // that writes the named loop's setpoints only (#57). Position targets reach
 // +-DCMT_POSITION_TARGET_MAX (2^24 - 1) and speed targets
 // +-DCMT_SPEED_TARGET_MAX; a target out of range, an undefined loop or any

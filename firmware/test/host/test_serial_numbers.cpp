@@ -55,7 +55,7 @@ int main()
         host_check(what, refused() && pos_gains_are(0.5f, 0.25f, 0.125f));
     }
 
-    // Positions: SET_SETPOINT's range, +-(2^24 - 1) counts (#73).
+    // Positions: SET_SETPOINT's range, +-(2^24 - 1) counts (bread-crumbs-contracts#73).
     serial("MODE=POS");
     serial("M1POS=1234");
     host_check("M1POS=1234 is applied", !refused() && slice.motor1PositionSetpoint == 1234);

@@ -257,7 +257,7 @@ static void processCommand(char *cmd)
 #if DCMT_HAS_POSITION_LOOP
     else if (starts_with_P(cmd, PSTR("M1POS=")))
     {
-        // SET_SETPOINT's position range (#73): where the float position
+        // SET_SETPOINT's position range (bread-crumbs-contracts#73): where the float position
         // loop is exact.
         long v;
         if (!parse_arg(after_prefix_P(cmd, PSTR("M1POS=")), -(long)DCMT_POSITION_TARGET_MAX,
@@ -274,7 +274,7 @@ static void processCommand(char *cmd)
     }
     else if (starts_with_P(cmd, PSTR("M2POS=")))
     {
-        // SET_SETPOINT's position range (#73): where the float position
+        // SET_SETPOINT's position range (bread-crumbs-contracts#73): where the float position
         // loop is exact.
         long v;
         if (!parse_arg(after_prefix_P(cmd, PSTR("M2POS=")), -(long)DCMT_POSITION_TARGET_MAX,
@@ -312,7 +312,7 @@ static void processCommand(char *cmd)
 #if DCMT_ENABLE_SPEED_LOOP
     else if (starts_with_P(cmd, PSTR("M1SPEED=")))
     {
-        // SET_SETPOINT's speed range (#73).
+        // SET_SETPOINT's speed range (bread-crumbs-contracts#73).
         long v;
         if (!parse_arg(after_prefix_P(cmd, PSTR("M1SPEED=")), -(long)DCMT_SPEED_TARGET_MAX,
                        (long)DCMT_SPEED_TARGET_MAX, v))
@@ -328,7 +328,7 @@ static void processCommand(char *cmd)
     }
     else if (starts_with_P(cmd, PSTR("M2SPEED=")))
     {
-        // SET_SETPOINT's speed range (#73).
+        // SET_SETPOINT's speed range (bread-crumbs-contracts#73).
         long v;
         if (!parse_arg(after_prefix_P(cmd, PSTR("M2SPEED=")), -(long)DCMT_SPEED_TARGET_MAX,
                        (long)DCMT_SPEED_TARGET_MAX, v))

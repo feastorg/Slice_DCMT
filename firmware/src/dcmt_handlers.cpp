@@ -174,7 +174,7 @@ static bool target_in_range(int32_t t, int32_t max)
 }
 #endif
 
-// SET_SETPOINT, module major 4 (#73): one 9-byte form,
+// SET_SETPOINT, module major 4 (bread-crumbs-contracts#73): one 9-byte form,
 // [loop:u8][target1:i32][target2:i32], writing the setpoints of the loop
 // named by loop (DCMT_PID_LOOP_*). Setpoints persist across modes so a
 // controller can load both before the mode. A target out of the loop's
@@ -450,7 +450,7 @@ void reply_get_state(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_
 
     // Fixed payload layout across all modes, declared once in dcmt_ops.h
     // (dcmt_state): [mode][flags][m1_pwm][m2_pwm][pos1][pos2][spd1][spd2]
-    // [estop_count]. The positions are the full encoder counts (#73).
+    // [estop_count]. The positions are the full encoder counts (bread-crumbs-contracts#73).
     dcmt_state_t st;
     st.mode = static_cast<uint8_t>(slice.mode);
     st.flags = flags;
@@ -466,7 +466,7 @@ void reply_get_state(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_
     (void)dcmt_state_pack(reply, &st);
 }
 
-// GET_SETPOINTS (#73): both loops' stored setpoints, whatever the mode,
+// GET_SETPOINTS (bread-crumbs-contracts#73): both loops' stored setpoints, whatever the mode,
 // including those the firmware moved itself in a hold. Runs in the I2C
 // interrupt, and every main-loop write to them is in a masked window, so
 // the 32-bit values cannot tear.

@@ -45,7 +45,7 @@ struct DCMT_SLICE
     bool motor1Brake = false;
     bool motor2Brake = false;
 
-    // Encoder counts, 32-bit since module major 4 (#73). Every main-loop
+    // Encoder counts, 32-bit since module major 4 (bread-crumbs-contracts#73). Every main-loop
     // write is in a masked window, so the I2C replies never read a torn value.
     int32_t motor1PositionSetpoint = 0;
     int32_t motor2PositionSetpoint = 0;

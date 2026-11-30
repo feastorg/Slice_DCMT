@@ -231,7 +231,7 @@ the `_analog1` envs report `0x15E3`.
 
 ## Setpoints
 
-Since module major 4 (bread-crumbs-contracts 0.14.0, #73), `SET_SETPOINT`
+Since module major 4 (bread-crumbs-contracts 0.14.0, bread-crumbs-contracts#73), `SET_SETPOINT`
 has one 9-byte form, `[loop:u8][target1:i32][target2:i32]`, which writes
 the setpoints of `loop`: `DCMT_PID_LOOP_POSITION` (encoder counts) or
 `DCMT_PID_LOOP_SPEED` (RPM), as `SET_PID` names its loop.

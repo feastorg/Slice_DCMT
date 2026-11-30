@@ -1,4 +1,4 @@
-// A hold past +-32767 counts holds where the shaft is (#73). Under module
+// A hold past +-32767 counts holds where the shaft is (bread-crumbs-contracts#73). Under module
 // major 3 every hold path stored the position clamped to i16 as the
 // setpoint, so past 32767 counts a brake release after an e-stop in
 // position mode drove the shaft back to 32767. Now the setpoint is the full

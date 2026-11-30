@@ -349,7 +349,7 @@ This project did not use formal release tags through most of its history, so thi
 ### Changed
 
 - **Breaking: 32-bit positions (module major 4, bread-crumbs-contracts
-  0.14.0, #73).** A controller built for major 3 refuses this firmware, and
+  0.14.0, bread-crumbs-contracts#73).** A controller built for major 3 refuses this firmware, and
   one built for major 4 refuses major 3.
   - **GET_STATE** is 19 bytes, with the full encoder counts (i32, wrapping
     modulo 2^32) and a `flags` byte (`DCMT_FLAG_ESTOP`, `BRAKE1`, `BRAKE2`,

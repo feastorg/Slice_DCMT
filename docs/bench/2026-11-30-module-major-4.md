@@ -5,7 +5,7 @@ parent: Bench Records
 
 # 2026-11-30: module major 4, 32-bit positions
 
-**Status: pass.** On a gen1 DCMT with a classic Nano, the module-major-4 firmware (bread-crumbs-contracts 0.14.0, #73, #87):
+**Status: pass.** On a gen1 DCMT with a classic Nano, the module-major-4 firmware (bread-crumbs-contracts 0.14.0, bread-crumbs-contracts#73, bread-crumbs-contracts#87):
 
 - carries encoder positions past ±32767 counts in both directions, in open loop, speed mode and position mode;
 - takes the 9-byte `SET_SETPOINT` and refuses every out-of-range, undefined-loop and old-form frame as the contract states;
@@ -14,14 +14,14 @@ parent: Bench Records
 
 One finding, unscoped: with nothing on port 2's header, its count moved by 2 while motor 1 ran (Notes). On the rig, dcmt0 has its encoder connected there.
 
-**Verifies:** #73 (bread-crumbs-contracts#85, #87) on hardware, before the 0.14.0 tag.
+**Verifies:** bread-crumbs-contracts#73 (bread-crumbs-contracts#85, bread-crumbs-contracts#87) on hardware, before the 0.14.0 tag.
 **By:** @CameronBrooks11
 
 ## Setup
 
 | | |
 | --- | --- |
-| Firmware A | Slice_DCMT `0bf5b2e` (feat/dcmt-major-4-73, main merged in), env `gen1_nano_speed` with `-DDCMT_PORT1_ENCODER_INVERT=1`. 30100 B flash (98.0 %), 1303 B RAM, hex md5 `2242dd6e…`. bread-crumbs-contracts 0.14.0 from its release branch (`0977071`, #85 and #87; not yet tagged), CRUMBS 0.17.0, DCMotorServo 2.0.1, LMD18200 0.1.5, bread-slice-core 0.2.0 |
+| Firmware A | Slice_DCMT `0bf5b2e` (feat/dcmt-major-4-73, main merged in), env `gen1_nano_speed` with `-DDCMT_PORT1_ENCODER_INVERT=1`. 30100 B flash (98.0 %), 1303 B RAM, hex md5 `2242dd6e…`. bread-crumbs-contracts 0.14.0 from its release branch (`0977071`, #85 and bread-crumbs-contracts#87; not yet tagged), CRUMBS 0.17.0, DCMotorServo 2.0.1, LMD18200 0.1.5, bread-slice-core 0.2.0 |
 | Firmware B | Firmware A's commit, env `gen1_nano` with `-DDCMT_PORT1_INPUT=DCMT_INPUT_NONE -DDCMT_PORT2_INPUT=DCMT_INPUT_ENCODER` (the port-2-only configuration of the dcmt0 build, at I2C address 21). 18384 B flash. Step K only |
 | Flashing | over the Nano's USB from a workstation, avrdude `-p m328p -c arduino -b 115200`, written and verified |
 | Board | gen1 DCMT on a classic Nano, I2C address 21, the board from the 11-29 record |

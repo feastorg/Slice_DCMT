@@ -145,7 +145,7 @@ static int16_t clamp_pwm(long v)
 
 #if DCMT_ENABLE_SPEED_LOOP
 // The tacho's RPM into GET_STATE's i16 speed, -32768 being its sentinel.
-// Positions are 32-bit since module major 4 and are not clamped (#73).
+// Positions are 32-bit since module major 4 and are not clamped (bread-crumbs-contracts#73).
 static int16_t clamp_i16(long v)
 {
     if (v < -32767)
