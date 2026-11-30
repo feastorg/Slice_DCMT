@@ -12,7 +12,7 @@ parent: Bench Records
 - holds where the shaft is after a watchdog trip at 99996 counts, where major 3 drove it back toward 32767;
 - advertises each motor's encoder in `GET_CAPS`, including a build with port 1 empty.
 
-One observation: with nothing on port 2's header, its count moved by 2 while motor 1 ran (Notes).
+One finding, unscoped: with nothing on port 2's header, its count moved by 2 while motor 1 ran (Notes). On the rig, dcmt0 has its encoder connected there.
 
 **Verifies:** #73 (bread-crumbs-contracts#85, #87) on hardware, before the 0.14.0 tag.
 **By:** @CameronBrooks11
@@ -67,7 +67,7 @@ No step latched a fault.
 
 | Step | Expected | Observed | Result |
 | --- | --- | --- | --- |
-| K `version`, `caps`, `state`; `brake 0 1`, `open 100 0`, `watch 3`; `mode 1` | caps level 1 with motor 2's encoder bit only; motor 1 driven with its position reading 0; position mode refused | `major=4`; caps `0101e3050100` (level 1, flags `0x105E3`: bit 16 set, bit 15 clear). m1_pwm 100 for about 3.5 s with pos1 0 throughout. `mode 1` refused, reason 5 (`NOT_BUILT`) | pass; pos2 moved 0 → 2 (Notes) |
+| K `version`, `caps`, `state`; `brake 0 1`, `open 100 0`, `watch 3`; `mode 1` | caps level 1 with motor 2's encoder bit only; motor 1 driven with its position reading 0; position mode refused | `major=4`; caps `0101e3050100` (level 1, flags `0x105E3`: bit 16 set, bit 15 clear). m1_pwm 100 for about 3.5 s with pos1 0 throughout. `mode 1` refused, reason 5 (`NOT_BUILT`) | pass for the caps, pos1 and the refusal; **finding:** pos2 moved 0 → 2 with nothing on port 2, unscoped noise, not a pass (Notes) |
 
 Firmware A was flashed back afterwards: major 4, caps `0103ffad0100`.
 
