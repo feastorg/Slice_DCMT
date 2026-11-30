@@ -57,18 +57,9 @@ static void brake(uint8_t b1, uint8_t b2)
     host_send(DCMT_TYPE_ID, DCMT_OP_SET_BRAKE, p, 2);
 }
 static void mode(uint8_t m) { host_send(DCMT_TYPE_ID, DCMT_OP_SET_MODE, &m, 1); }
-static void setpoint4(int16_t a, int16_t b)
-{
-    const uint8_t p[4] = {(uint8_t)(a & 0xFF), (uint8_t)((uint16_t)a >> 8), (uint8_t)(b & 0xFF),
-                          (uint8_t)((uint16_t)b >> 8)};
-    host_send(DCMT_TYPE_ID, DCMT_OP_SET_SETPOINT, p, 4);
-}
-static void setpoint5(uint8_t loop, int16_t a, int16_t b)
-{
-    const uint8_t p[5] = {loop, (uint8_t)(a & 0xFF), (uint8_t)((uint16_t)a >> 8), (uint8_t)(b & 0xFF),
-                          (uint8_t)((uint16_t)b >> 8)};
-    host_send(DCMT_TYPE_ID, DCMT_OP_SET_SETPOINT, p, 5);
-}
+// Position setpoints, and either loop's: the 9-byte SET_SETPOINT.
+static void setpoint4(int32_t a, int32_t b) { host_set_setpoint(DCMT_PID_LOOP_POSITION, a, b); }
+static void setpoint5(uint8_t loop, int32_t a, int32_t b) { host_set_setpoint(loop, a, b); }
 static void clear_faults() { host_send(DCMT_TYPE_ID, BREAD_OP_CLEAR_FAULTS, nullptr, 0); }
 
 static bool braked() { return motor1Driver.braked && motor2Driver.braked; }
@@ -88,8 +79,9 @@ int main()
                    host_stall_min_counts[0] == DCMT_STALL_MIN_COUNTS &&
                    host_stall_min_counts[1] == DCMT_STALL_MIN_COUNTS);
     host_check("no fault at boot", faults() == 0);
-    host_check("GET_STATE stays 20 bytes",
-               host_query(DCMT_OP_GET_STATE, &reply) && reply.data_len == 20);
+    host_check("GET_STATE is the module-major-4 19 bytes",
+               host_query(DCMT_OP_GET_STATE, &reply) && reply.data_len == DCMT_STATE_FIXED_LEN &&
+                   DCMT_STATE_FIXED_LEN == 19);
 
     // Closed-loop position, both motors driven.
 #if DCMT_ENABLE_SPEED_LOOP
@@ -104,7 +96,7 @@ int main()
     host_servo_output[1] = 80;
     loop();
     dcmt_state_t s = state();
-    host_check("both motors drive before the stall", s.m1_pwm == 100 && s.m2_pwm == 80 && s.brakes == 0);
+    host_check("both motors drive before the stall", s.m1_pwm == 100 && s.m2_pwm == 80 && host_brakes(s) == 0);
 
     // The library latches a stall on motor 1.
     host_servo_stalled[0] = true;
@@ -112,7 +104,7 @@ int main()
     host_check("a library stall on motor 1 latches DCMT_FAULT_M1_STALL", faults() == DCMT_FAULT_M1_STALL);
     host_check("and clears the library's own latch", !host_servo_stalled[0]);
     s = state();
-    host_check("the stall brakes both motors", braked() && s.brakes == 0x03 && s.m1_pwm == 0 && s.m2_pwm == 0);
+    host_check("the stall brakes both motors", braked() && host_brakes(s) == 0x03 && s.m1_pwm == 0 && s.m2_pwm == 0);
     host_check("and leaves no motion pending: PWM commands 0, position setpoints on the encoders",
                slice.motor1PWM == 0 && slice.motor2PWM == 0 && slice.motor1PositionSetpoint == 0 &&
                    slice.motor2PositionSetpoint == 0);
@@ -176,7 +168,7 @@ int main()
         loop();
     s = state();
     host_check("the clear resumes nothing: both brakes stay engaged, PWM 0",
-               braked() && s.brakes == 0x03 && s.m1_pwm == 0 && s.m2_pwm == 0);
+               braked() && host_brakes(s) == 0x03 && s.m1_pwm == 0 && s.m2_pwm == 0);
 
     // Resume, step by step, as after a cleared trip.
     brake(0, 0);
@@ -185,7 +177,7 @@ int main()
     host_check("and SET_SETPOINT", applied());
     loop();
     s = state();
-    host_check("and the servo runs again", s.m1_pwm == 100 && s.brakes == 0);
+    host_check("and the servo runs again", s.m1_pwm == 100 && host_brakes(s) == 0);
 
     // Serial: refused while latched, FAULTCLEAR clears.
     host_servo_stalled[0] = true;
@@ -205,7 +197,7 @@ int main()
     host_check("serial FAULTCLEAR clears the fault",
                faults() == 0 && Serial.out.find("Faults cleared") != std::string::npos);
     loop();
-    host_check("and resumes nothing", braked() && state().brakes == 0x03);
+    host_check("and resumes nothing", braked() && host_brakes(state()) == 0x03);
 
     return host_finish();
 }

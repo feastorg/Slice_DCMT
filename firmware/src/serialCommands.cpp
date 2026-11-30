@@ -2,6 +2,7 @@
 #include <Arduino.h>
 #include <string.h>
 #include <stdlib.h>
+#include <bread/dcmt_ops.h>
 #include "globals.h"
 
 // Static receive buffer — no heap allocation.
@@ -256,11 +257,13 @@ static void processCommand(char *cmd)
 #if DCMT_HAS_POSITION_LOOP
     else if (starts_with_P(cmd, PSTR("M1POS=")))
     {
-        // -32768 is GET_STATE's invalid sentinel.
+        // SET_SETPOINT's position range (#73): where the float position
+        // loop is exact.
         long v;
-        if (!parse_arg(after_prefix_P(cmd, PSTR("M1POS=")), -32767, 32767, v))
+        if (!parse_arg(after_prefix_P(cmd, PSTR("M1POS=")), -(long)DCMT_POSITION_TARGET_MAX,
+                       (long)DCMT_POSITION_TARGET_MAX, v))
             return;
-        const int16_t sp = (int16_t)v;
+        const int32_t sp = (int32_t)v;
         // A new setpoint ends this motor's post-hold follow.
         noInterrupts();
         slice.motor1PositionSetpoint = sp;
@@ -271,11 +274,13 @@ static void processCommand(char *cmd)
     }
     else if (starts_with_P(cmd, PSTR("M2POS=")))
     {
-        // -32768 is GET_STATE's invalid sentinel.
+        // SET_SETPOINT's position range (#73): where the float position
+        // loop is exact.
         long v;
-        if (!parse_arg(after_prefix_P(cmd, PSTR("M2POS=")), -32767, 32767, v))
+        if (!parse_arg(after_prefix_P(cmd, PSTR("M2POS=")), -(long)DCMT_POSITION_TARGET_MAX,
+                       (long)DCMT_POSITION_TARGET_MAX, v))
             return;
-        const int16_t sp = (int16_t)v;
+        const int32_t sp = (int32_t)v;
         // A new setpoint ends this motor's post-hold follow.
         noInterrupts();
         slice.motor2PositionSetpoint = sp;
@@ -307,9 +312,10 @@ static void processCommand(char *cmd)
 #if DCMT_ENABLE_SPEED_LOOP
     else if (starts_with_P(cmd, PSTR("M1SPEED=")))
     {
-        // -32768 is GET_STATE's invalid sentinel.
+        // SET_SETPOINT's speed range (#73).
         long v;
-        if (!parse_arg(after_prefix_P(cmd, PSTR("M1SPEED=")), -32767, 32767, v))
+        if (!parse_arg(after_prefix_P(cmd, PSTR("M1SPEED=")), -(long)DCMT_SPEED_TARGET_MAX,
+                       (long)DCMT_SPEED_TARGET_MAX, v))
             return;
         const int16_t sp = (int16_t)v;
         // A new setpoint ends this motor's post-hold follow.
@@ -322,9 +328,10 @@ static void processCommand(char *cmd)
     }
     else if (starts_with_P(cmd, PSTR("M2SPEED=")))
     {
-        // -32768 is GET_STATE's invalid sentinel.
+        // SET_SETPOINT's speed range (#73).
         long v;
-        if (!parse_arg(after_prefix_P(cmd, PSTR("M2SPEED=")), -32767, 32767, v))
+        if (!parse_arg(after_prefix_P(cmd, PSTR("M2SPEED=")), -(long)DCMT_SPEED_TARGET_MAX,
+                       (long)DCMT_SPEED_TARGET_MAX, v))
             return;
         const int16_t sp = (int16_t)v;
         // A new setpoint ends this motor's post-hold follow.

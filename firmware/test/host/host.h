@@ -3,6 +3,7 @@
 // and pass/fail reporting.
 #pragma once
 #include <crumbs.h>
+#include <bread/dcmt_ops.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -28,6 +29,20 @@ bool host_query(uint8_t opcode, crumbs_message_t *reply);
 
 // Reads GET_ACK for the last command, the way a controller does.
 crumbs_ack_t host_read_ack();
+
+// Sends the 9-byte SET_SETPOINT (module major 4): [loop][target1:i32][target2:i32].
+void host_set_setpoint(uint8_t loop, int32_t target1, int32_t target2);
+
+// GET_SETPOINTS through the reply path. False if no valid reply came back.
+bool host_get_setpoints(dcmt_setpoints_t *out);
+
+// GET_STATE's flags read back as the old fields: brakes 0b(brake2)(brake1),
+// estop 0/1.
+inline unsigned host_brakes(const dcmt_state_t &s)
+{
+    return ((s.flags & DCMT_FLAG_BRAKE1) ? 1u : 0u) | ((s.flags & DCMT_FLAG_BRAKE2) ? 2u : 0u);
+}
+inline unsigned host_estop(const dcmt_state_t &s) { return (s.flags & DCMT_FLAG_ESTOP) ? 1u : 0u; }
 
 // Prints one result line and counts failures. host_finish() prints the
 // total and returns the process exit code.

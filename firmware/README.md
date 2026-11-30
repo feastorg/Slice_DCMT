@@ -17,9 +17,9 @@ This firmware separates three concerns:
 4. What each encoder header carries (`DCMT_PORT1_INPUT`, `DCMT_PORT2_INPUT`)
 - `DCMT_INPUT_ENCODER` (the default): a quadrature encoder.
 - `DCMT_INPUT_NONE`: nothing; no Encoder is built on that port's pins and
-  the motor's position reads 0. That 0 is not a position: GET_STATE has no
-  sentinel for it yet (bread-crumbs-contracts#73), so the missing
-  closed-loop flags in GET_CAPS are what say it means nothing.
+  the motor's position reads 0. That 0 is not a position: GET_CAPS leaves
+  that motor's `DCMT_CAP_ENCODER_M1`/`M2` bit clear (bread-crumbs-contracts#87),
+  which is what says it means nothing.
 - `DCMT_INPUT_ANALOG`: no Encoder either, and the port's two pins are read
   as analog inputs, reported by GET_INPUTS (see Analog Inputs). The motor's
   position reads 0, as with `NONE`.
@@ -201,28 +201,47 @@ Controllers should gate behavior by capability flags, not by generation labels.
 All levels also advertise `DCMT_CAP_CMD_WATCHDOG`,
 `DCMT_CAP_CLEAR_WATCHDOG_TRIP`, `DCMT_CAP_ESTOP_HOLD`, `DCMT_CAP_REFUSES`
 and `DCMT_CAP_WATCHDOG_LEASE`. Levels 2 and 3 also advertise
-`DCMT_CAP_SETPOINT_LOOP` and `DCMT_CAP_FAULTS`. Level 1's flags are
-`0x5E3`: its only fault is a stall, which needs closed loop, so it doesn't
-advertise faults, though GET_FAULTS (always 0) and CLEAR_FAULTS are still
-answered.
+`DCMT_CAP_FAULTS`. Level 1's flags are `0x5E3`: its only fault is a stall,
+which needs closed loop, so it doesn't advertise faults, though GET_FAULTS
+(always 0) and CLEAR_FAULTS are still answered. Bit 9 is no longer set: it
+was `DCMT_CAP_SETPOINT_LOOP` until module major 3.
+
+Each motor whose header is built as an encoder sets its bit,
+`DCMT_CAP_ENCODER_M1` (bit 15) or `DCMT_CAP_ENCODER_M2` (bit 16), closed loop
+or not (bread-crumbs-contracts#87). A build with port 1 empty and port 2 an
+encoder (`-DDCMT_PORT1_INPUT=DCMT_INPUT_NONE`) reports `0x105E3`: level 1
+with motor 2's encoder only.
 
 A build with an analog port also advertises `DCMT_CAP_INPUTS` (bit 12):
 the `_analog1` envs report `0x15E3`.
 
 ## Setpoints
 
-`SET_SETPOINT` names its loop (`DCMT_CAP_SETPOINT_LOOP`, #57):
+Since module major 4 (bread-crumbs-contracts 0.14.0, #73), `SET_SETPOINT`
+has one 9-byte form, `[loop:u8][target1:i32][target2:i32]`, which writes
+the setpoints of `loop`: `DCMT_PID_LOOP_POSITION` (encoder counts) or
+`DCMT_PID_LOOP_SPEED` (RPM), as `SET_PID` names its loop.
 
-- 4 bytes, `[target1:i16][target2:i16]`: the position setpoints, in counts;
-- 5 bytes, `[loop:u8][target1:i16][target2:i16]`: the setpoints of `loop`,
-  `DCMT_PID_LOOP_POSITION` (counts) or `DCMT_PID_LOOP_SPEED` (RPM), as
-  `SET_PID` names its loop.
+- Position targets are ±`DCMT_POSITION_TARGET_MAX` (2^24 − 1) counts.
+  DCMotorServo computes the position error in `double`, which is a 32-bit
+  float on AVR and exact only up to 2^24.
+- Speed targets are ±`DCMT_SPEED_TARGET_MAX` (32767) RPM.
+- A target out of range, or an undefined loop, refuses the whole frame
+  `BREAD_REFUSE_UNDEFINED_VALUE`, and any other length
+  `BREAD_REFUSE_MALFORMED`. Nothing is stored for either motor.
 
 Each loop keeps its own setpoints across mode changes, so a controller can
 load both before the mode. A switch to closed-loop speed requests the speed
 setpoint, which only a speed-loop `SET_SETPOINT` or serial `M1SPEED=`/`M2SPEED=`
-sets; a position target never becomes a speed request. Before, the 4-byte
-form wrote both loops.
+sets; a position target never becomes a speed request. `GET_SETPOINTS`
+(`0x83`) reads both loops back, `[pos_sp1:i32][pos_sp2:i32][spd_sp1:i16][spd_sp2:i16]`,
+including the setpoints a hold moves.
+
+`GET_STATE` is 19 bytes,
+`[mode][flags][m1_pwm][m2_pwm][pos1:i32][pos2:i32][spd1][spd2][estop_count]`.
+`flags` is `DCMT_FLAG_ESTOP`, `DCMT_FLAG_BRAKE1`, `DCMT_FLAG_BRAKE2` and
+`DCMT_FLAG_FAULT`, and the positions are the full encoder counts, wrapping
+modulo 2^32.
 
 ## Refused Commands
 
@@ -232,11 +251,11 @@ bread-crumbs-contracts `bread_refuse.h`:
 
 | Reason | When |
 | --- | --- |
-| `BREAD_REFUSE_MALFORMED` | the payload does not unpack; SET_PID is not 13 bytes; SET_SPEED_FF is not 8 bytes; SET_SETPOINT is not 4 or 5 bytes; SET_WATCHDOG lacks its u16; CLEAR_WATCHDOG_TRIP or CLEAR_FAULTS carries a payload |
+| `BREAD_REFUSE_MALFORMED` | the payload does not unpack; SET_PID is not 13 bytes; SET_SPEED_FF is not 8 bytes; SET_SETPOINT is not 9 bytes; SET_WATCHDOG lacks its u16; CLEAR_WATCHDOG_TRIP or CLEAR_FAULTS carries a payload |
 | `BREAD_REFUSE_ESTOP` | SET_OPEN_LOOP, SET_MODE or SET_SETPOINT while the hardware e-stop is held, or a SET_BRAKE that asks for a release then; this reason wins when a watchdog trip is held too |
 | `BREAD_REFUSE_WATCHDOG_TRIP` | SET_OPEN_LOOP, SET_MODE or SET_SETPOINT while a trip is held, or a SET_BRAKE that asks for a release then; this reason wins over a latched fault |
 | `BREAD_REFUSE_FAULT` | SET_OPEN_LOOP, SET_MODE or SET_SETPOINT while a stall fault is latched, or a SET_BRAKE that asks for a release then |
-| `BREAD_REFUSE_UNDEFINED_VALUE` | a SET_MODE, SET_PID or SET_SETPOINT loop the contract does not define; a SET_WATCHDOG flag other than `BREAD_WATCHDOG_FLAG_COMMANDS_ONLY`; a SET_OPEN_LOOP PWM outside `-DCMT_PWM_MAX` to `DCMT_PWM_MAX` (255) |
+| `BREAD_REFUSE_UNDEFINED_VALUE` | a SET_MODE, SET_PID or SET_SETPOINT loop the contract does not define; a SET_SETPOINT target out of its loop's range; a SET_WATCHDOG flag other than `BREAD_WATCHDOG_FLAG_COMMANDS_ONLY`; a SET_OPEN_LOOP PWM outside `-DCMT_PWM_MAX` to `DCMT_PWM_MAX` (255) |
 | `BREAD_REFUSE_NOT_BUILT` | closed-loop speed (SET_MODE, or a SET_PID or SET_SETPOINT loop SPEED) and SET_SPEED_FF when the speed loop is not built |
 | `BREAD_REFUSE_WRONG_MODE` | SET_OPEN_LOOP outside open loop |
 | `BREAD_REFUSE_UNKNOWN_OP` | an opcode with no registered command handler, including a GET opcode sent as a command frame instead of through SET_REPLY |
@@ -308,12 +327,12 @@ moves. To resume:
    closed-loop speed runs at the stored speed setpoint (0 after a hold, until
    a speed-loop `SET_SETPOINT` sets one).
 
-Positions are `int16` on the wire, so closed-loop position works only while
-the encoder count stays within ±32767. Beyond that the stored setpoint is
-clamped to ±32767, including the one a trip or an e-stop press writes, and
-releasing the brakes
-in position mode drives the motor toward the clamp value. Keep position-mode
-travel inside that range.
+Positions are 32-bit since module major 4, so a hold past ±32767 counts
+holds where the shaft is; under major 3 the stored setpoint was clamped to
+±32767 and a brake release drove the motor toward the clamp. A position
+target is still limited to ±(2^24 − 1) counts, so once an encoder count is
+past that, position mode cannot reach the shaft until the board resets;
+keep position-mode travel inside it.
 
 Serial commands (115200 baud, newline-terminated):
 
@@ -337,7 +356,7 @@ flags are set, and each position setpoint follows its encoder until that
 motor's brake is released or a new setpoint for it arrives. While the
 e-stop is held, the I2C commands the watchdog section lists are refused
 with `BREAD_REFUSE_ESTOP`, which wins when a trip is held too, and the
-serial ones are ignored with a message. `GET_STATE` shows `estop` 1 and
+serial ones are ignored with a message. `GET_STATE` shows `DCMT_FLAG_ESTOP` and
 the shafts' positions, and `estop_count` counts the press.
 
 Releasing the e-stop moves nothing. Resume as after a cleared trip: release
@@ -373,7 +392,7 @@ latched, the I2C commands the watchdog section lists are refused with
 its own reason), and the serial ones are ignored with a message.
 
 `BREAD_OP_GET_FAULTS` (`0x7A`) replies `[faults:u8]`, the `DCMT_FAULT_*`
-bits. GET_STATE is unchanged at 20 bytes. A fault is cleared only by:
+bits, and GET_STATE sets `DCMT_FLAG_FAULT` while one is latched. A fault is cleared only by:
 
 - `BREAD_OP_CLEAR_FAULTS` (`0x7B`, empty payload) over the bus; a frame with
   a payload is refused `BREAD_REFUSE_MALFORMED` and the faults stay;

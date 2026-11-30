@@ -118,9 +118,7 @@ bool sim_open_loop(int16_t pwm1, int16_t pwm2)
 
 bool sim_speed_setpoint(int16_t rpm1, int16_t rpm2)
 {
-    const uint8_t p[5] = {DCMT_PID_LOOP_SPEED, (uint8_t)(rpm1 & 0xFF), (uint8_t)((uint16_t)rpm1 >> 8),
-                          (uint8_t)(rpm2 & 0xFF), (uint8_t)((uint16_t)rpm2 >> 8)};
-    host_send(DCMT_TYPE_ID, DCMT_OP_SET_SETPOINT, p, 5);
+    host_set_setpoint(DCMT_PID_LOOP_SPEED, rpm1, rpm2);
     return applied();
 }
 

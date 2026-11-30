@@ -167,45 +167,27 @@ void handler_set_mode(crumbs_context_t *ctx, uint8_t opcode, const uint8_t *data
     }
 }
 
-// DCMT_CAP_SETPOINT_LOOP (#57). Two lengths, told apart by data_len:
-//   4 bytes, [target1:i16][target2:i16]: the position setpoints;
-//   5 bytes, [loop:u8][target1:i16][target2:i16]: the setpoints of the loop
-//     named by loop (DCMT_PID_LOOP_*), as SET_PID names its loop.
-// Before, the 4-byte form wrote both loops, so a position target in counts
-// became an RPM request at the next switch to speed. Setpoints persist
-// across modes so a controller can load both before the mode.
+#if DCMT_HAS_POSITION_LOOP
+static bool target_in_range(int32_t t, int32_t max)
+{
+    return t >= -max && t <= max;
+}
+#endif
+
+// SET_SETPOINT, module major 4 (#73): one 9-byte form,
+// [loop:u8][target1:i32][target2:i32], writing the setpoints of the loop
+// named by loop (DCMT_PID_LOOP_*). Setpoints persist across modes so a
+// controller can load both before the mode. A target out of the loop's
+// range refuses the whole frame: position targets stop at
+// DCMT_POSITION_TARGET_MAX, where DCMotorServo's float error is exact, and
+// speed targets at DCMT_SPEED_TARGET_MAX, the i16 speed setpoints.
 void handler_set_setpoint(crumbs_context_t *ctx, uint8_t opcode, const uint8_t *data, uint8_t data_len, void *user_data)
 {
-    uint8_t loop = DCMT_PID_LOOP_POSITION;
-    int16_t target1 = 0;
-    int16_t target2 = 0;
+    dcmt_set_setpoint_t v;
     (void)opcode;
     (void)user_data;
 
-    if (data_len == DCMT_SET_SETPOINT_PAYLOAD_LEN)
-    {
-        dcmt_set_setpoint_t v;
-        if (dcmt_set_setpoint_unpack(data, data_len, &v) != 0)
-        {
-            (void)crumbs_refuse(ctx, BREAD_REFUSE_MALFORMED);
-            return;
-        }
-        target1 = v.target1;
-        target2 = v.target2;
-    }
-    else if (data_len == DCMT_SET_SETPOINT_LOOP_PAYLOAD_LEN)
-    {
-        dcmt_set_setpoint_loop_t v;
-        if (dcmt_set_setpoint_loop_unpack(data, data_len, &v) != 0)
-        {
-            (void)crumbs_refuse(ctx, BREAD_REFUSE_MALFORMED);
-            return;
-        }
-        loop = v.loop;
-        target1 = v.target1;
-        target2 = v.target2;
-    }
-    else
+    if (dcmt_parse_set_setpoint_payload(data, data_len, &v) != 0)
     {
         (void)crumbs_refuse(ctx, BREAD_REFUSE_MALFORMED);
         return;
@@ -219,33 +201,43 @@ void handler_set_setpoint(crumbs_context_t *ctx, uint8_t opcode, const uint8_t *
     }
 
 #if DCMT_HAS_POSITION_LOOP
-    if (loop == DCMT_PID_LOOP_POSITION)
+    if (v.loop == DCMT_PID_LOOP_POSITION)
     {
+        if (!target_in_range(v.target1, DCMT_POSITION_TARGET_MAX) ||
+            !target_in_range(v.target2, DCMT_POSITION_TARGET_MAX))
+        {
+            (void)crumbs_refuse(ctx, BREAD_REFUSE_UNDEFINED_VALUE);
+            return;
+        }
         // A new position setpoint ends the post-hold follow for both motors,
         // so the controller's target stands as sent.
-        slice.motor1PositionSetpoint = target1;
-        slice.motor2PositionSetpoint = target2;
+        slice.motor1PositionSetpoint = v.target1;
+        slice.motor2PositionSetpoint = v.target2;
         holdResyncMask = 0;
     }
 #if DCMT_ENABLE_SPEED_LOOP
-    else if (loop == DCMT_PID_LOOP_SPEED)
+    else if (v.loop == DCMT_PID_LOOP_SPEED)
     {
+        if (!target_in_range(v.target1, DCMT_SPEED_TARGET_MAX) ||
+            !target_in_range(v.target2, DCMT_SPEED_TARGET_MAX))
+        {
+            (void)crumbs_refuse(ctx, BREAD_REFUSE_UNDEFINED_VALUE);
+            return;
+        }
         // The follow keeps the position setpoints on the encoder; a speed
         // target leaves it running.
-        slice.motor1SpeedSetpoint = target1;
-        slice.motor2SpeedSetpoint = target2;
+        slice.motor1SpeedSetpoint = (int16_t)v.target1;
+        slice.motor2SpeedSetpoint = (int16_t)v.target2;
     }
 #endif
     else
     {
-        (void)crumbs_refuse(ctx, loop == DCMT_PID_LOOP_SPEED ? BREAD_REFUSE_NOT_BUILT : BREAD_REFUSE_UNDEFINED_VALUE);
+        (void)crumbs_refuse(ctx, v.loop == DCMT_PID_LOOP_SPEED ? BREAD_REFUSE_NOT_BUILT : BREAD_REFUSE_UNDEFINED_VALUE);
         return;
     }
 #else
     // Open loop only (DCMT_PORTn_INPUT): no loop here takes a setpoint.
-    (void)target1;
-    (void)target2;
-    (void)crumbs_refuse(ctx, (loop == DCMT_PID_LOOP_POSITION || loop == DCMT_PID_LOOP_SPEED)
+    (void)crumbs_refuse(ctx, (v.loop == DCMT_PID_LOOP_POSITION || v.loop == DCMT_PID_LOOP_SPEED)
                                  ? BREAD_REFUSE_NOT_BUILT
                                  : BREAD_REFUSE_UNDEFINED_VALUE);
 #endif
@@ -431,34 +423,21 @@ void reply_version(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_da
 
 void reply_get_state(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_data)
 {
-    uint8_t brakes = 0;
+    uint8_t flags = 0;
     (void)ctx;
     (void)user_data;
 
     // The controller's periodic state poll is the primary liveness signal.
     livenessStamp();
 
+    if (estopInput.asserted())
+        flags |= DCMT_FLAG_ESTOP;
     if (slice.motor1Brake)
-        brakes |= 0x01;
+        flags |= DCMT_FLAG_BRAKE1;
     if (slice.motor2Brake)
-        brakes |= 0x02;
-
-    // sp1/sp2: no setpoint concept in open-loop — emit BREAD_INVALID_I16.
-    // In closed-loop modes, emit the setpoint for the active loop type.
-    int16_t sp1 = BREAD_INVALID_I16;
-    int16_t sp2 = BREAD_INVALID_I16;
-    if (slice.mode == CLOSED_LOOP_POSITION)
-    {
-        sp1 = slice.motor1PositionSetpoint;
-        sp2 = slice.motor2PositionSetpoint;
-    }
-#if DCMT_ENABLE_SPEED_LOOP
-    else if (slice.mode == CLOSED_LOOP_SPEED)
-    {
-        sp1 = slice.motor1SpeedSetpoint;
-        sp2 = slice.motor2SpeedSetpoint;
-    }
-#endif
+        flags |= DCMT_FLAG_BRAKE2;
+    if (motorFaults != 0)
+        flags |= DCMT_FLAG_FAULT;
 
     // spd1/spd2: tachometer only runs in CLOSED_LOOP_SPEED — BREAD_INVALID_I16 otherwise.
 #if DCMT_ENABLE_SPEED_LOOP
@@ -470,24 +449,42 @@ void reply_get_state(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_
 #endif
 
     // Fixed payload layout across all modes, declared once in dcmt_ops.h
-    // (dcmt_state): [mode][m1_pwm][m2_pwm][sp1][sp2][pos1][pos2][spd1][spd2]
-    // [brakes][estop][estop_count].
+    // (dcmt_state): [mode][flags][m1_pwm][m2_pwm][pos1][pos2][spd1][spd2]
+    // [estop_count]. The positions are the full encoder counts (#73).
     dcmt_state_t st;
     st.mode = static_cast<uint8_t>(slice.mode);
+    st.flags = flags;
     st.m1_pwm = motor1AppliedPWM;
     st.m2_pwm = motor2AppliedPWM;
-    st.sp1 = sp1;
-    st.sp2 = sp2;
     st.pos1 = slice.motor1Position;
     st.pos2 = slice.motor2Position;
     st.spd1 = spd1;
     st.spd2 = spd2;
-    st.brakes = brakes;
-    st.estop = estopInput.asserted() ? 1 : 0;
     st.estop_count = estopInput.count();
 
     crumbs_msg_init(reply, DCMT_TYPE_ID, DCMT_OP_GET_STATE);
     (void)dcmt_state_pack(reply, &st);
+}
+
+// GET_SETPOINTS (#73): both loops' stored setpoints, whatever the mode,
+// including those the firmware moved itself in a hold. Runs in the I2C
+// interrupt, and every main-loop write to them is in a masked window, so
+// the 32-bit values cannot tear.
+void reply_get_setpoints(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_data)
+{
+    (void)ctx;
+    (void)user_data;
+
+    livenessStamp();
+
+    dcmt_setpoints_t sp;
+    sp.pos_sp1 = slice.motor1PositionSetpoint;
+    sp.pos_sp2 = slice.motor2PositionSetpoint;
+    sp.spd_sp1 = slice.motor1SpeedSetpoint;
+    sp.spd_sp2 = slice.motor2SpeedSetpoint;
+
+    crumbs_msg_init(reply, DCMT_TYPE_ID, DCMT_OP_GET_SETPOINTS);
+    (void)dcmt_setpoints_pack(reply, &sp);
 }
 
 void reply_get_caps(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_data)
@@ -496,8 +493,7 @@ void reply_get_caps(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_d
     uint8_t level = DCMT_CAP_LEVEL_2;
     uint32_t flags = DCMT_CAP_BASELINE_FLAGS | DCMT_CAP_CLOSED_LOOP_POSITION | DCMT_CAP_PID_TUNING |
                      DCMT_CAP_CMD_WATCHDOG | DCMT_CAP_CLEAR_WATCHDOG_TRIP | DCMT_CAP_ESTOP_HOLD |
-                     DCMT_CAP_REFUSES | DCMT_CAP_SETPOINT_LOOP |
-                     DCMT_CAP_WATCHDOG_LEASE | DCMT_CAP_FAULTS;
+                     DCMT_CAP_REFUSES | DCMT_CAP_WATCHDOG_LEASE | DCMT_CAP_FAULTS;
 #else
     // Open loop only (DCMT_PORTn_INPUT): none of the closed-loop flags, and
     // not DCMT_CAP_FAULTS, whose only fault is a stall, which needs closed
@@ -517,6 +513,14 @@ void reply_get_caps(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_d
 #endif
 #if DCMT_HAS_ANALOG_INPUTS
     flags |= DCMT_CAP_INPUTS;
+#endif
+    // Each motor whose header is built as an encoder (contracts#87), closed
+    // loop or not: a NONE or ANALOG port's position reads 0.
+#if DCMT_PORT1_INPUT == DCMT_INPUT_ENCODER
+    flags |= DCMT_CAP_ENCODER_M1;
+#endif
+#if DCMT_PORT2_INPUT == DCMT_INPUT_ENCODER
+    flags |= DCMT_CAP_ENCODER_M2;
 #endif
 
     (void)bread_caps_build_reply(reply, DCMT_TYPE_ID, level, flags);

@@ -158,8 +158,7 @@ int main()
     set_mode(DCMT_MODE_CLOSED_SPEED);
     host_check("SET_MODE speed is refused NOT_BUILT", refused(BREAD_REFUSE_NOT_BUILT));
     host_check("the mode stays open loop", slice.mode == OPEN_LOOP);
-    const uint8_t sp[4] = {1, 0, 2, 0};
-    host_send(DCMT_TYPE_ID, DCMT_OP_SET_SETPOINT, sp, 4);
+    host_set_setpoint(DCMT_PID_LOOP_POSITION, 1, 2);
     host_check("SET_SETPOINT is refused NOT_BUILT", refused(BREAD_REFUSE_NOT_BUILT));
     host_check("serial MODE=POS lists only OPEN",
                serial("MODE=POS\n").find("MODE options: OPEN (no encoders") != std::string::npos);

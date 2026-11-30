@@ -35,13 +35,13 @@ int main()
     open_loop(60, 0);
     loop();
     dcmt_state_t s = state();
-    host_check("open loop drives before the press", s.m1_pwm == 60 && s.estop == 0 && s.estop_count == 0);
+    host_check("open loop drives before the press", s.m1_pwm == 60 && host_estop(s) == 0 && s.estop_count == 0);
 
     host_estop_level = LOW;
     loop();
     s = state();
-    host_check("a press is reported in GET_STATE", s.estop == 1 && s.estop_count == 1);
-    host_check("a press brakes both motors", s.brakes == 0x03 && s.m1_pwm == 0 && s.m2_pwm == 0);
+    host_check("a press is reported in GET_STATE", host_estop(s) == 1 && s.estop_count == 1);
+    host_check("a press brakes both motors", host_brakes(s) == 0x03 && s.m1_pwm == 0 && s.m2_pwm == 0);
 
     open_loop(60, 0);
     const crumbs_ack_t a = host_read_ack();
@@ -55,12 +55,12 @@ int main()
     // Release: the first high sample starts the 25 ms debounce.
     host_estop_level = HIGH;
     loop();
-    host_check("the release is debounced", state().estop == 1);
+    host_check("the release is debounced", host_estop(state()) == 1);
     host_now += 30;
     loop();
     s = state();
-    host_check("the release is reported", s.estop == 0);
-    host_check("the release resumes nothing", s.brakes == 0x03 && s.m1_pwm == 0);
+    host_check("the release is reported", host_estop(s) == 0);
+    host_check("the release resumes nothing", host_brakes(s) == 0x03 && s.m1_pwm == 0);
 
     host_estop_level = LOW;
     loop();

@@ -55,14 +55,17 @@ int main()
         host_check(what, refused() && pos_gains_are(0.5f, 0.25f, 0.125f));
     }
 
-    // Positions: an int16, but not -32768, GET_STATE's invalid sentinel.
+    // Positions: SET_SETPOINT's range, +-(2^24 - 1) counts (#73).
     serial("MODE=POS");
     serial("M1POS=1234");
     host_check("M1POS=1234 is applied", !refused() && slice.motor1PositionSetpoint == 1234);
-    for (const char *line : {"M1POS=40000", "M1POS=32768", "M1POS=-32768", "M1POS=abc", "M1POS=", "M1POS=12x"})
-        refuses(line, slice.motor1PositionSetpoint == 1234);
-    serial("M2POS=-32767");
-    host_check("M2POS=-32767 is applied", !refused() && slice.motor2PositionSetpoint == -32767);
+    serial("M1POS=40000");
+    host_check("M1POS=40000, past i16, is applied", !refused() && slice.motor1PositionSetpoint == 40000);
+    for (const char *line : {"M1POS=16777216", "M1POS=-16777216", "M1POS=99999999999", "M1POS=abc", "M1POS=",
+                             "M1POS=12x"})
+        refuses(line, slice.motor1PositionSetpoint == 40000);
+    serial("M2POS=-16777215");
+    host_check("M2POS=-16777215 is applied", !refused() && slice.motor2PositionSetpoint == -16777215);
 
     // Open-loop PWM: refused outside -255 to 255, as SET_OPEN_LOOP refuses it,
     // where it used to clamp.

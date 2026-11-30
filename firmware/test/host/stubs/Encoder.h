@@ -9,10 +9,10 @@ class Encoder
 {
 public:
     Encoder(uint8_t p1, uint8_t p2) : pin1(p1), pin2(p2) { constructed++; }
-    long read() { return count; }
-    void write(long n) { count = n; }
+    int32_t read() { return count; }
+    void write(int32_t n) { count = n; }
 
     uint8_t pin1, pin2;
-    long count = 0;
+    int32_t count = 0;
     static inline int constructed = 0;
 };
