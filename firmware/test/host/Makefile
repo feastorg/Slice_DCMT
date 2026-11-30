@@ -34,11 +34,13 @@ CXXFLAGS := -std=c++17 -O1 -g -DARDUINO=100 -DCRUMBS_MAX_HANDLERS=12 -DBSC_HOST_
 
 # One build per PlatformIO env: the same DCMT_HW_GEN and MCU macros, so the
 # pin map, LED and speed-loop selection follow the same #if paths.
-ENVS := gen1_nano gen2_nano gen1_nanoevery gen2_nanoevery
+ENVS := gen1_nano gen2_nano gen1_nanoevery gen2_nanoevery gen1_nano_speed gen2_nano_speed
 FLAGS_gen1_nano      := -DDCMT_HW_GEN=1 -D__AVR_ATmega328P__
 FLAGS_gen2_nano      := -DDCMT_HW_GEN=2 -D__AVR_ATmega328P__
 FLAGS_gen1_nanoevery := -DDCMT_HW_GEN=1 -D__AVR_ATmega4809__ -DARDUINO_ARCH_MEGAAVR
 FLAGS_gen2_nanoevery := -DDCMT_HW_GEN=2 -D__AVR_ATmega4809__ -DARDUINO_ARCH_MEGAAVR
+FLAGS_gen1_nano_speed := $(FLAGS_gen1_nano) -DDCMT_ENABLE_SPEED_LOOP=1
+FLAGS_gen2_nano_speed := $(FLAGS_gen2_nano) -DDCMT_ENABLE_SPEED_LOOP=1
 
 # The *_noenc envs: no encoder on either port, so open loop only. They run
 # test_noenc and the stub tests that don't use a closed loop.
@@ -73,7 +75,7 @@ CRUMBS_SRC := $(CRUMBS)/core/crumbs_core.c $(CRUMBS)/crc/crumbs_crc.c $(CRUMBS)/
 CRUMBS_OBJ := $(OUT)/crumbs_core.o $(OUT)/crumbs_crc.o $(OUT)/crc8_nibble.o
 # test_status_led runs once per e-stop case (the test target); the others
 # run once.
-SINGLE   := test_dispatch test_mode_pwm test_applied_pwm test_serial_burst test_speed_ff test_tunings_change test_estop_hold test_watchdog_trip test_serial_numbers test_setpoint_loop test_watchdog_lease test_stall_fault test_hold_brakes test_status_led_hold test_encoder_invert
+SINGLE   := test_dispatch test_mode_pwm test_applied_pwm test_serial_burst test_speed_ff test_tunings_change test_estop_hold test_watchdog_trip test_serial_numbers test_setpoint_loop test_watchdog_lease test_stall_fault test_hold_brakes test_status_led_hold test_encoder_invert test_speed_max_pwm
 TESTS    := $(SINGLE) test_status_led
 NOENC_SINGLE := test_noenc test_dispatch test_speed_ff test_serial_burst test_estop_hold test_watchdog_trip test_watchdog_lease test_hold_brakes test_status_led_hold
 NOENC_TESTS  := $(NOENC_SINGLE) test_status_led

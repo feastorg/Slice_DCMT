@@ -8,6 +8,12 @@ This project did not use formal release tags through most of its history, so thi
 
 ### Added
 
+- **`gen1_nano_speed` and `gen2_nano_speed` build the speed loop on a
+  classic Nano**, which the default classic-Nano builds leave out. A
+  classic Nano polls its encoders, so speed mode keeps its counts (within
+  1-2 %) only up to about 4200 counts/s at the encoder
+  (`docs/bench/2026-11-29-gen1-nano-speed-loop.md`).
+
 - **A build flag inverts each port's encoder direction** (#124).
   `DCMT_PORT1_ENCODER_INVERT=1` or `DCMT_PORT2_ENCODER_INVERT=1` swaps
   the two pins handed to that port's Encoder, so a harness that counts
@@ -139,6 +145,14 @@ This project did not use formal release tags through most of its history, so thi
   still to do.
 
 ### Fixed
+
+- **The speed loop is no longer capped at the position servo's PWM limit**
+  (#126). `DCMotorTacho` drives through the servo's limit, which was
+  `DCMT_SERVO_MAX_PWM` (150) in every mode, so speed mode couldn't drive
+  above PWM 150 (`docs/bench/2026-11-29-gen1-nano-speed-loop.md`, S2).
+  Entering speed mode now sets the limit to
+  `DCMT_SPEED_MAX_PWM` (default 255); any other mode restores
+  `DCMT_SERVO_MAX_PWM`.
 
 - **A long position move no longer stops past the target.** DCMotorServo
   moves to `^2.0.1` (feastorg/dcmotorservo#30). On 2.0.0 the position
