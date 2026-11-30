@@ -62,6 +62,20 @@ The closed-loop modes, setpoints and gains are refused
 `M2POS=` and `PIDPOS=` don't exist, as the speed commands don't on a build
 without the speed loop.
 
+The `_speed` envs (`gen1_nano_speed`, `gen2_nano_speed`) build the speed
+loop on a classic Nano, which leaves it out by default. A classic Nano polls
+its encoders rather than counting them in interrupts, so in speed mode it
+keeps its counts only up to an encoder rate set by the loop's pass time.
+The limit is in encoder counts per second at the encoder, so a motor's
+gearbox and counts per output turn decide what output speed that is. On the
+2026-11-29 bench it read within 1-2 % at about 4200 counts/s and about 5 %
+low at 4900 (`docs/bench/2026-11-29-gen1-nano-speed-loop.md`, which names
+the motor). A Nano Every counts in pin interrupts and has no such limit.
+
+The speed loop drives up to `DCMT_SPEED_MAX_PWM` (default 255); position
+moves keep `DCMT_SERVO_MAX_PWM` (default 150). Both apply per mode: entering
+speed mode sets the motors' limit to the first, any other mode to the second.
+
 The `_analog1` envs (`gen1_nano_analog1`, `gen2_nano_analog1`,
 `gen1_nanoevery_analog1`, `gen2_nanoevery_analog1`) set port 1
 `DCMT_INPUT_ANALOG` and port 2 `DCMT_INPUT_NONE`, for a board that reads an

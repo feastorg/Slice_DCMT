@@ -21,6 +21,8 @@ inline long host_stall_min_counts[2] = {-1, -1};
 // The encoder count each servo's getActualPosition() returns; a test sets it.
 // int32_t, as long is on AVR, so the host sees the board's 32-bit range.
 inline int32_t host_servo_actual[2] = {0, 0};
+// The limit each servo's setMaxPWM() last set (-1 if never).
+inline int host_servo_max_pwm[2] = {-1, -1};
 // The position gains each servo's setPIDTunings() last set (kp, ki, kd).
 inline double host_servo_tunings[2][3] = {{-1, -1, -1}, {-1, -1, -1}};
 
@@ -46,7 +48,7 @@ public:
     int32_t getActualPosition() { return host_servo_actual[index]; }
     int32_t getRequestedPosition() { return target; }
     bool setPWMSkip(uint8_t) { return true; }
-    void setMaxPWM(uint8_t) {}
+    void setMaxPWM(uint8_t m) { host_servo_max_pwm[index] = m; }
     void setPIDTunings(double kp, double ki, double kd)
     {
         host_servo_tunings[index][0] = kp;

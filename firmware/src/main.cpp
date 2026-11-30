@@ -345,6 +345,14 @@ static void apply_mode_transition(const DCMT_SLICE &s)
 
     stop_control_loops();
 
+#if DCMT_ENABLE_SPEED_LOOP
+    // The speed loop drives up to DCMT_SPEED_MAX_PWM; every other mode keeps
+    // the position servo's DCMT_SERVO_MAX_PWM (#126).
+    const uint8_t maxPwm = (s.mode == CLOSED_LOOP_SPEED) ? DCMT_SPEED_MAX_PWM : DCMT_SERVO_MAX_PWM;
+    servo1.setMaxPWM(maxPwm);
+    servo2.setMaxPWM(maxPwm);
+#endif
+
     if (s.mode == CLOSED_LOOP_POSITION)
     {
         // Preserve controller-provided setpoints across mode transitions.
