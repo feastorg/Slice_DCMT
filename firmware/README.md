@@ -62,6 +62,15 @@ The closed-loop modes, setpoints and gains are refused
 `M2POS=` and `PIDPOS=` don't exist, as the speed commands don't on a build
 without the speed loop.
 
+Each motor has its own control mode (module major 5,
+bread-crumbs-contracts#88). A motor can run closed loop only when its port is built as
+an encoder, so on a board with one encoder that motor runs closed loop while
+the other stays open loop. `gen1_nano_m1enc_speed` is that build on a classic
+Nano: port 1 an encoder with the speed loop, port 2 empty. A closed mode for
+a motor without an encoder is refused `BREAD_REFUSE_NOT_BUILT` and changes
+neither motor. Over serial, `MODE=<m>` sets both motors and
+`MODE=<m1>,<m2>` each, for example `MODE=SPEED,OPEN`.
+
 The `_speed` envs (`gen1_nano_speed`, `gen2_nano_speed`) build the speed
 loop on a classic Nano, which leaves it out by default. A classic Nano polls
 its encoders rather than counting them in interrupts, so in speed mode it
@@ -265,13 +274,13 @@ bread-crumbs-contracts `bread_refuse.h`:
 
 | Reason | When |
 | --- | --- |
-| `BREAD_REFUSE_MALFORMED` | the payload does not unpack; SET_PID is not 13 bytes; SET_SPEED_FF is not 8 bytes; SET_SETPOINT is not 9 bytes; SET_WATCHDOG lacks its u16; CLEAR_WATCHDOG_TRIP or CLEAR_FAULTS carries a payload |
+| `BREAD_REFUSE_MALFORMED` | the payload does not unpack; SET_MODE is not 2 bytes; SET_PID is not 13 bytes; SET_SPEED_FF is not 8 bytes; SET_SETPOINT is not 9 bytes; SET_WATCHDOG lacks its u16; CLEAR_WATCHDOG_TRIP or CLEAR_FAULTS carries a payload |
 | `BREAD_REFUSE_ESTOP` | SET_OPEN_LOOP, SET_MODE or SET_SETPOINT while the hardware e-stop is held, or a SET_BRAKE that asks for a release then; this reason wins when a watchdog trip is held too |
 | `BREAD_REFUSE_WATCHDOG_TRIP` | SET_OPEN_LOOP, SET_MODE or SET_SETPOINT while a trip is held, or a SET_BRAKE that asks for a release then; this reason wins over a latched fault |
 | `BREAD_REFUSE_FAULT` | SET_OPEN_LOOP, SET_MODE or SET_SETPOINT while a stall fault is latched, or a SET_BRAKE that asks for a release then |
 | `BREAD_REFUSE_UNDEFINED_VALUE` | a SET_MODE, SET_PID or SET_SETPOINT loop the contract does not define; a SET_SETPOINT target out of its loop's range; a SET_WATCHDOG flag other than `BREAD_WATCHDOG_FLAG_COMMANDS_ONLY`; a SET_OPEN_LOOP PWM outside `-DCMT_PWM_MAX` to `DCMT_PWM_MAX` (255) |
-| `BREAD_REFUSE_NOT_BUILT` | closed-loop speed (SET_MODE, or a SET_PID or SET_SETPOINT loop SPEED) and SET_SPEED_FF when the speed loop is not built |
-| `BREAD_REFUSE_WRONG_MODE` | SET_OPEN_LOOP outside open loop |
+| `BREAD_REFUSE_NOT_BUILT` | a SET_MODE closed mode for a motor whose port is not an encoder; closed-loop speed (SET_MODE, or a SET_PID or SET_SETPOINT loop SPEED) and SET_SPEED_FF when the speed loop is not built |
+| `BREAD_REFUSE_WRONG_MODE` | SET_OPEN_LOOP with a nonzero PWM for a motor in a closed mode; neither motor's PWM is applied |
 | `BREAD_REFUSE_UNKNOWN_OP` | an opcode with no registered command handler, including a GET opcode sent as a command frame instead of through SET_REPLY |
 
 A SET_BRAKE that asks for a release while tripped, e-stopped or faulted still engages

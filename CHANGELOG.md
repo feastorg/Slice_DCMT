@@ -8,6 +8,25 @@ This project did not use formal release tags through most of its history, so thi
 
 ### Added
 
+- **Per-motor control modes (module major 5, bread-crumbs-contracts 0.15.0,
+  bread-crumbs-contracts#88).** Breaking: a controller built for major 4 refuses this
+  firmware.
+  - `SET_MODE` is `[mode1][mode2]`. A motor runs closed loop only when its
+    port is built as an encoder. A closed mode for a motor without one is
+    refused `NOT_BUILT`, and a refused frame changes neither motor.
+  - GET_STATE reports `mode1` and `mode2`, and `spdN` only for a motor in
+    closed-loop speed.
+  - `SET_OPEN_LOOP` drives each open-loop motor. A nonzero PWM for a motor
+    in a closed mode is refused `WRONG_MODE`, with neither PWM applied.
+  - Closed loop is built when either port is an encoder, not only both.
+    `gen1_nano_m1enc_speed` builds port 1 as an encoder with the speed loop
+    and port 2 empty, on a classic Nano.
+  - Serial `MODE=<m1>,<m2>` sets each motor; `MODE=<m>` still sets both.
+  - Holds and faults stay board-wide: an e-stop, a watchdog trip or a stall
+    on the closed-loop motor brakes both motors.
+  - `test_per_motor_modes` runs on every env set, including the new
+    `_m1enc` envs.
+
 - **GET_CAPS reports each motor's encoder** (`DCMT_CAP_ENCODER_M1` bit 15,
   `DCMT_CAP_ENCODER_M2` bit 16, bread-crumbs-contracts#87). Each bit is set
   when that port is built as an encoder, closed loop or not, so a build with

@@ -16,7 +16,7 @@
 void setup();
 void loop();
 
-static void set_mode(uint8_t mode) { host_send(DCMT_TYPE_ID, DCMT_OP_SET_MODE, &mode, 1); }
+static void set_mode(uint8_t mode) { host_set_modes(mode, mode); }
 
 static void brake(uint8_t b1, uint8_t b2)
 {

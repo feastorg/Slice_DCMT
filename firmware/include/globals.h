@@ -39,7 +39,9 @@ struct SpeedFeedforward
 // ---- Shared state structs ----
 struct DCMT_SLICE
 {
-    ControlModes mode = OPEN_LOOP;
+    // Each motor's mode (module major 5, bread-crumbs-contracts#88).
+    ControlModes mode1 = OPEN_LOOP;
+    ControlModes mode2 = OPEN_LOOP;
     int16_t motor1PWM = 0;
     int16_t motor2PWM = 0;
     bool motor1Brake = false;
@@ -124,6 +126,7 @@ void watchdogLogic();
 void motorControlLogic();
 void checkMotorFaults();
 void printSliceState(Print &out);
+void printModes(Print &out);
 void printStarveRecord();
 void printSerialOutput();
 void serialCommands();
@@ -138,6 +141,7 @@ void handler_clear_watchdog_trip(crumbs_context_t *ctx, uint8_t opcode, const ui
 void handler_clear_faults(crumbs_context_t *ctx, uint8_t opcode, const uint8_t *data, uint8_t data_len, void *user_data);
 void reply_version(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_data);
 void reply_get_state(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_data);
+uint8_t dcmt_mode_refuse_reason(uint8_t mode, uint8_t motor);
 void reply_get_setpoints(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_data);
 void reply_get_caps(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_data);
 void reply_get_watchdog(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_data);

@@ -162,56 +162,55 @@ static void processCommand(char *cmd)
 
     if (starts_with_P(cmd, PSTR("MODE=")))
     {
-        char *mode = (char *)after_prefix_P(cmd, PSTR("MODE="));
-        while (*mode == ' ')
-            ++mode;
-        strupper(mode);
+        // MODE=<m> sets both motors; MODE=<m1>,<m2> sets each (module major
+        // 5, bread-crumbs-contracts#88). Both or neither, as SET_MODE does.
+        char *arg = (char *)after_prefix_P(cmd, PSTR("MODE="));
+        while (*arg == ' ')
+            ++arg;
+        strupper(arg);
+        char *second = strchr(arg, ',');
+        if (second)
+            *second++ = '\0';
 
-        ControlModes next;
-        if (strcmp_P(mode, PSTR("OPEN")) == 0)
-            next = OPEN_LOOP;
-#if DCMT_HAS_POSITION_LOOP
-        else if (strcmp_P(mode, PSTR("POS")) == 0)
-            next = CLOSED_LOOP_POSITION;
-#endif
-#if DCMT_ENABLE_SPEED_LOOP
-        else if (strcmp_P(mode, PSTR("SPEED")) == 0)
-            next = CLOSED_LOOP_SPEED;
-#endif
-        else
+        ControlModes next[2];
+        const char *names[2] = {arg, second ? second : arg};
+        for (uint8_t i = 0; i < 2; i++)
         {
+            if (strcmp_P(names[i], PSTR("OPEN")) == 0)
+                next[i] = OPEN_LOOP;
+            else if (strcmp_P(names[i], PSTR("POS")) == 0)
+                next[i] = CLOSED_LOOP_POSITION;
+            else if (strcmp_P(names[i], PSTR("SPEED")) == 0)
+                next[i] = CLOSED_LOOP_SPEED;
+            else
+                next[i] = (ControlModes)0xFF;
+            if (dcmt_mode_refuse_reason(next[i], i + 1) != 0)
+            {
 #if DCMT_ENABLE_SPEED_LOOP
-            Serial.println(F("MODE options: OPEN | POS | SPEED"));
+                Serial.println(F("MODE options: OPEN | POS | SPEED, or <m1>,<m2>; closed needs that motor's encoder"));
 #elif DCMT_HAS_POSITION_LOOP
-            Serial.println(F("MODE options: OPEN | POS"));
+                Serial.println(F("MODE options: OPEN | POS, or <m1>,<m2>; POS needs that motor's encoder"));
 #else
-            Serial.println(F("MODE options: OPEN (no encoders in this build)"));
+                Serial.println(F("MODE options: OPEN (no encoders in this build)"));
 #endif
-            return;
+                return;
+            }
         }
 
-        // As SET_MODE does (dcmt_handlers.cpp): leaving open loop clears the
-        // open-loop PWM, so a later return to open loop starts from 0.
+        // As SET_MODE does (dcmt_handlers.cpp): leaving open loop clears that
+        // motor's open-loop PWM, so a later return to open loop starts from 0.
         noInterrupts();
-        slice.mode = next;
-        if (next != OPEN_LOOP)
-        {
+        slice.mode1 = next[0];
+        slice.mode2 = next[1];
+        if (next[0] != OPEN_LOOP)
             slice.motor1PWM = 0;
+        if (next[1] != OPEN_LOOP)
             slice.motor2PWM = 0;
-        }
         interrupts();
 
         Serial.print(F("Mode-> "));
-        if (slice.mode == OPEN_LOOP)
-            Serial.println(F("OPEN_LOOP"));
-#if DCMT_HAS_POSITION_LOOP
-        else if (slice.mode == CLOSED_LOOP_POSITION)
-            Serial.println(F("CLOSED_LOOP_POSITION"));
-#endif
-#if DCMT_ENABLE_SPEED_LOOP
-        else
-            Serial.println(F("CLOSED_LOOP_SPEED"));
-#endif
+        printModes(Serial);
+        Serial.println();
     }
     else if (starts_with_P(cmd, PSTR("M1PWM=")))
     {
@@ -223,13 +222,13 @@ static void processCommand(char *cmd)
         // SET_MODE between them would zero the PWM, then this would store
         // one in closed loop. The I2C handlers write the same field.
         noInterrupts();
-        const bool open = slice.mode == OPEN_LOOP;
+        const bool open = slice.mode1 == OPEN_LOOP;
         if (open)
             slice.motor1PWM = (int16_t)v;
         interrupts();
         if (!open)
         {
-            Serial.println(F("M1PWM only valid in OPEN mode"));
+            Serial.println(F("M1PWM only valid with motor 1 in OPEN mode"));
             return;
         }
         Serial.print(F("M1PWM-> "));
@@ -242,13 +241,13 @@ static void processCommand(char *cmd)
             return;
 
         noInterrupts();
-        const bool open = slice.mode == OPEN_LOOP;
+        const bool open = slice.mode2 == OPEN_LOOP;
         if (open)
             slice.motor2PWM = (int16_t)v;
         interrupts();
         if (!open)
         {
-            Serial.println(F("M2PWM only valid in OPEN mode"));
+            Serial.println(F("M2PWM only valid with motor 2 in OPEN mode"));
             return;
         }
         Serial.print(F("M2PWM-> "));

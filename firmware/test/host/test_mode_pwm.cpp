@@ -26,7 +26,7 @@ static bool state(dcmt_state_t *s)
 
 static void set_mode(uint8_t mode)
 {
-    host_send(DCMT_TYPE_ID, DCMT_OP_SET_MODE, &mode, 1);
+    host_set_modes(mode, mode);
 }
 
 int main()

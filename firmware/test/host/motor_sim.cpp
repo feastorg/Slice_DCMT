@@ -124,7 +124,7 @@ bool sim_speed_setpoint(int16_t rpm1, int16_t rpm2)
 
 bool sim_mode(uint8_t mode)
 {
-    host_send(DCMT_TYPE_ID, DCMT_OP_SET_MODE, &mode, 1);
+    host_set_modes(mode, mode);
     return applied();
 }
 
@@ -160,7 +160,7 @@ unsigned long sim_speed_run(int16_t rpm, unsigned long durationMs, unsigned long
 {
     const unsigned long t0 = host_now;
     host_check("SET_SETPOINT speed is applied", sim_speed_setpoint(rpm, 0));
-    if (slice.mode != CLOSED_LOOP_SPEED)
+    if (slice.mode1 != CLOSED_LOOP_SPEED)
         host_check("SET_MODE speed is applied", sim_mode(DCMT_MODE_CLOSED_SPEED));
     if (holdToMs > holdFromMs && holdToMs <= durationMs)
     {

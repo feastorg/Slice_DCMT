@@ -29,7 +29,7 @@ static bool refused(uint8_t reason)
     return a.status == CRUMBS_ACK_REFUSED && a.reason == reason;
 }
 
-static void set_mode(uint8_t mode) { host_send(DCMT_TYPE_ID, DCMT_OP_SET_MODE, &mode, 1); }
+static void set_mode(uint8_t mode) { host_set_modes(mode, mode); }
 
 static bool get_inputs(dcmt_inputs_t *v)
 {
@@ -157,7 +157,7 @@ int main()
     host_check("SET_MODE position is refused NOT_BUILT", refused(BREAD_REFUSE_NOT_BUILT));
     set_mode(DCMT_MODE_CLOSED_SPEED);
     host_check("SET_MODE speed is refused NOT_BUILT", refused(BREAD_REFUSE_NOT_BUILT));
-    host_check("the mode stays open loop", slice.mode == OPEN_LOOP);
+    host_check("the mode stays open loop", slice.mode1 == OPEN_LOOP && slice.mode2 == OPEN_LOOP);
     host_set_setpoint(DCMT_PID_LOOP_POSITION, 1, 2);
     host_check("SET_SETPOINT is refused NOT_BUILT", refused(BREAD_REFUSE_NOT_BUILT));
     host_check("serial MODE=POS lists only OPEN",

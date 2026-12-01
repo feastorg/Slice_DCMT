@@ -50,7 +50,7 @@ static void set_pid(uint8_t which, uint16_t kp, uint16_t ki, uint16_t kd)
 
 static void set_mode(uint8_t mode)
 {
-    host_send(DCMT_TYPE_ID, DCMT_OP_SET_MODE, &mode, 1);
+    host_set_modes(mode, mode);
     (void)host_read_ack();
 }
 

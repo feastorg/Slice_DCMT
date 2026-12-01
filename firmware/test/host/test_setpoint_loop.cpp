@@ -15,7 +15,7 @@
 void setup();
 void loop();
 
-static void set_mode(uint8_t mode) { host_send(DCMT_TYPE_ID, DCMT_OP_SET_MODE, &mode, 1); }
+static void set_mode(uint8_t mode) { host_set_modes(mode, mode); }
 
 static bool applied() { return host_read_ack().status == CRUMBS_ACK_APPLIED; }
 
@@ -59,10 +59,10 @@ int main()
                host_query(BREAD_OP_GET_CAPS, &reply) && bread_caps_parse_payload(reply.data, reply.data_len, &caps) == 0 &&
                    (caps.flags & ((uint32_t)1u << 9)) == 0);
     uint8_t major = 0;
-    host_check("GET_VERSION reports module major 4",
+    host_check("GET_VERSION reports module major 5",
                host_query(0x00, &reply) &&
                    bread_parse_version(reply.data, reply.data_len, nullptr, &major, nullptr, nullptr) == 0 &&
-                   major == 4);
+                   major == 5);
 
     host_set_setpoint(DCMT_PID_LOOP_POSITION, 100000, -200000);
     host_check("a position target past i16 is applied", applied());

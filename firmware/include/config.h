@@ -58,18 +58,19 @@
 #define DCMT_HAS_ANALOG_INPUTS \
     (DCMT_PORT1_INPUT == DCMT_INPUT_ANALOG || DCMT_PORT2_INPUT == DCMT_INPUT_ANALOG)
 
-// The control mode applies to both motors, so closed loop is built only when
-// both ports carry an encoder. Otherwise (NONE or ANALOG on either port) the
-// build is open loop only:
-// GET_CAPS reports level 1, and the closed-loop modes, setpoints and gains
-// are refused BREAD_REFUSE_NOT_BUILT.
-#define DCMT_HAS_POSITION_LOOP \
-    (DCMT_PORT1_INPUT == DCMT_INPUT_ENCODER && DCMT_PORT2_INPUT == DCMT_INPUT_ENCODER)
+// Each motor has its own control mode (module major 5, bread-crumbs-contracts#88),
+// and a motor can run closed loop only when its port carries an encoder.
+// Closed loop is built when either port does. A build with no encoder is
+// open loop only: GET_CAPS reports level 1, and the closed-loop modes,
+// setpoints and gains are refused BREAD_REFUSE_NOT_BUILT.
+#define DCMT_M1_HAS_ENCODER (DCMT_PORT1_INPUT == DCMT_INPUT_ENCODER)
+#define DCMT_M2_HAS_ENCODER (DCMT_PORT2_INPUT == DCMT_INPUT_ENCODER)
+#define DCMT_HAS_POSITION_LOOP (DCMT_M1_HAS_ENCODER || DCMT_M2_HAS_ENCODER)
 
 // Speed-loop default is based on MCU family:
 // - classic Nano (AVR) -> disabled by default
 // - Nano Every (megaAVR) -> enabled by default
-// and on both ports carrying an encoder.
+// and on at least one port carrying an encoder.
 // Override with build flag: -DDCMT_ENABLE_SPEED_LOOP=0/1
 #ifndef DCMT_ENABLE_SPEED_LOOP
 #if DCMT_HAS_POSITION_LOOP && (defined(ARDUINO_ARCH_MEGAAVR) || defined(ARDUINO_AVR_NANO_EVERY))
@@ -79,7 +80,7 @@
 #endif
 #endif
 #if DCMT_ENABLE_SPEED_LOOP && !DCMT_HAS_POSITION_LOOP
-#error "DCMT_ENABLE_SPEED_LOOP needs an encoder on both ports"
+#error "DCMT_ENABLE_SPEED_LOOP needs an encoder on at least one port"
 #endif
 
 // Bus address is independent of hardware generation.

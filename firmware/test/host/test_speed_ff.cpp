@@ -84,7 +84,7 @@ int main()
     crumbs_message_t reply;
     const bool got_version = host_query(0x00, &reply) && reply.data_len >= 5;
     printf("     GET_VERSION: %u.%u.%u\n", reply.data[2], reply.data[3], reply.data[4]);
-    host_check("GET_VERSION reports module major 4", got_version && reply.data[2] == 4 && DCMT_MODULE_VER_MAJOR == 4);
+    host_check("GET_VERSION reports module major 5", got_version && reply.data[2] == 5 && DCMT_MODULE_VER_MAJOR == 5);
 
     bread_caps_result_t caps = {};
     const bool got_caps =
@@ -130,7 +130,7 @@ int main()
 
     host_set_setpoint(DCMT_PID_LOOP_SPEED, 60, 60);
     const uint8_t mode = DCMT_MODE_CLOSED_SPEED;
-    host_send(DCMT_TYPE_ID, DCMT_OP_SET_MODE, &mode, 1);
+    host_set_modes(mode, mode);
     host_check("speed mode is applied", host_read_ack().status == CRUMBS_ACK_APPLIED);
     passes(5);
 

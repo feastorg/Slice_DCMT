@@ -56,7 +56,7 @@ static void brake(uint8_t b1, uint8_t b2)
     const uint8_t p[2] = {b1, b2};
     host_send(DCMT_TYPE_ID, DCMT_OP_SET_BRAKE, p, 2);
 }
-static void mode(uint8_t m) { host_send(DCMT_TYPE_ID, DCMT_OP_SET_MODE, &m, 1); }
+static void mode(uint8_t m) { host_set_modes(m, m); }
 // Position setpoints, and either loop's: the 9-byte SET_SETPOINT.
 static void setpoint4(int32_t a, int32_t b) { host_set_setpoint(DCMT_PID_LOOP_POSITION, a, b); }
 static void setpoint5(uint8_t loop, int32_t a, int32_t b) { host_set_setpoint(loop, a, b); }
@@ -79,9 +79,9 @@ int main()
                    host_stall_min_counts[0] == DCMT_STALL_MIN_COUNTS &&
                    host_stall_min_counts[1] == DCMT_STALL_MIN_COUNTS);
     host_check("no fault at boot", faults() == 0);
-    host_check("GET_STATE is the module-major-4 19 bytes",
+    host_check("GET_STATE is the module-major-5 20 bytes",
                host_query(DCMT_OP_GET_STATE, &reply) && reply.data_len == DCMT_STATE_FIXED_LEN &&
-                   DCMT_STATE_FIXED_LEN == 19);
+                   DCMT_STATE_FIXED_LEN == 20);
 
     // Closed-loop position, both motors driven.
 #if DCMT_ENABLE_SPEED_LOOP
@@ -111,7 +111,7 @@ int main()
 #if DCMT_ENABLE_SPEED_LOOP
     host_check("and the speed setpoints 0", slice.motor1SpeedSetpoint == 0 && slice.motor2SpeedSetpoint == 0);
 #endif
-    host_check("the mode is kept", s.mode == DCMT_MODE_CLOSED_POSITION);
+    host_check("the mode is kept", s.mode1 == DCMT_MODE_CLOSED_POSITION && s.mode2 == DCMT_MODE_CLOSED_POSITION);
 
     const unsigned w1 = motor1Driver.writes, w2 = motor2Driver.writes;
     for (int i = 0; i < 50; i++)
@@ -135,7 +135,7 @@ int main()
     brake(1, 1);
     host_check("SET_BRAKE(1,1) is applied", applied());
     host_check("nothing refused was stored",
-               slice.mode == CLOSED_LOOP_POSITION && slice.motor1PositionSetpoint == 0 && slice.motor1Brake &&
+               slice.mode1 == CLOSED_LOOP_POSITION && slice.motor1PositionSetpoint == 0 && slice.motor1Brake &&
                    slice.motor2Brake);
 
     // Precedence: an e-stop wins over a fault.

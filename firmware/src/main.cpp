@@ -86,7 +86,8 @@ DCMT_SLICE slice;
 Timing timing = {0};
 volatile uint8_t tuningsGen = 0;
 
-static ControlModes appliedMode = OPEN_LOOP;
+static ControlModes appliedMode1 = OPEN_LOOP;
+static ControlModes appliedMode2 = OPEN_LOOP;
 
 static PIDTunings appliedPosPid1;
 static PIDTunings appliedPosPid2;
@@ -338,37 +339,100 @@ static void apply_speed_ff_if_needed(const DCMT_SLICE &s)
 }
 #endif
 
-static void apply_mode_transition(const DCMT_SLICE &s)
+// One motor's mode transition (module major 5): stop that motor's loops,
+// give its servo the PWM cap of the new mode, and start the new loop from
+// the stored setpoint. The other motor is left alone.
+#if DCMT_ENABLE_SPEED_LOOP
+static void apply_motor_mode(ControlModes mode, ControlModes &applied, DCMotorServo &servo, DCMotorTacho &tacho,
+                             int32_t posSp, int16_t spdSp)
+#else
+static void apply_motor_mode(ControlModes mode, ControlModes &applied, DCMotorServo &servo, int32_t posSp)
+#endif
 {
-    if (s.mode == appliedMode)
+    if (mode == applied)
         return;
 
-    stop_control_loops();
-
+    servo.stop();
 #if DCMT_ENABLE_SPEED_LOOP
+    tacho.stop();
     // The speed loop drives up to DCMT_SPEED_MAX_PWM; every other mode keeps
     // the position servo's DCMT_SERVO_MAX_PWM (#126).
-    const uint8_t maxPwm = (s.mode == CLOSED_LOOP_SPEED) ? DCMT_SPEED_MAX_PWM : DCMT_SERVO_MAX_PWM;
-    servo1.setMaxPWM(maxPwm);
-    servo2.setMaxPWM(maxPwm);
+    servo.setMaxPWM(mode == CLOSED_LOOP_SPEED ? DCMT_SPEED_MAX_PWM : DCMT_SERVO_MAX_PWM);
 #endif
 
-    if (s.mode == CLOSED_LOOP_POSITION)
-    {
-        // Preserve controller-provided setpoints across mode transitions.
-        servo1.moveTo(s.motor1PositionSetpoint);
-        servo2.moveTo(s.motor2PositionSetpoint);
-    }
+    // Preserve controller-provided setpoints across mode transitions.
+    if (mode == CLOSED_LOOP_POSITION)
+        servo.moveTo(posSp);
 #if DCMT_ENABLE_SPEED_LOOP
-    else if (s.mode == CLOSED_LOOP_SPEED)
-    {
-        // Preserve controller-provided speed setpoints across mode transitions.
-        tacho1.setSpeedRPM(s.motor1SpeedSetpoint);
-        tacho2.setSpeedRPM(s.motor2SpeedSetpoint);
-    }
+    else if (mode == CLOSED_LOOP_SPEED)
+        tacho.setSpeedRPM(spdSp);
 #endif
 
-    appliedMode = s.mode;
+    applied = mode;
+}
+
+static void apply_mode_transition(const DCMT_SLICE &s)
+{
+#if DCMT_ENABLE_SPEED_LOOP
+    apply_motor_mode(s.mode1, appliedMode1, servo1, tacho1, s.motor1PositionSetpoint, s.motor1SpeedSetpoint);
+    apply_motor_mode(s.mode2, appliedMode2, servo2, tacho2, s.motor2PositionSetpoint, s.motor2SpeedSetpoint);
+#else
+    apply_motor_mode(s.mode1, appliedMode1, servo1, s.motor1PositionSetpoint);
+    apply_motor_mode(s.mode2, appliedMode2, servo2, s.motor2PositionSetpoint);
+#endif
+}
+
+// One motor's pass in its own mode: an open-loop write, the position servo
+// or the speed loop, or the brake. Returns the motor's measured speed in
+// RPM, 0 outside closed-loop speed.
+#if DCMT_ENABLE_SPEED_LOOP
+static int16_t run_motor(ControlModes mode, bool brake, int16_t pwm, int32_t posSp, int16_t spdSp,
+                         DCMotorServo &servo, DCMotorTacho &tacho, void (*write)(int16_t), void (*brakeFn)(void))
+#else
+static int16_t run_motor(ControlModes mode, bool brake, int16_t pwm, int32_t posSp, DCMotorServo &servo,
+                         void (*write)(int16_t), void (*brakeFn)(void))
+#endif
+{
+    if (mode == OPEN_LOOP)
+    {
+        if (brake)
+            brakeFn();
+        else
+            write(clamp_pwm(pwm));
+        return 0;
+    }
+#if DCMT_HAS_POSITION_LOOP
+    if (mode == CLOSED_LOOP_POSITION)
+    {
+        if (brake)
+        {
+            servo.stop();
+            brakeFn();
+        }
+        else
+        {
+            // DCMotorServo::moveTo() is idempotent for same-value calls (setpoint assign only).
+            servo.moveTo(posSp);
+            servo.run();
+        }
+        return 0;
+    }
+#endif
+#if DCMT_ENABLE_SPEED_LOOP
+    if (brake)
+    {
+        tacho.stop();
+        brakeFn();
+        return 0;
+    }
+    tacho.setSpeedRPM(spdSp);
+    tacho.run();
+    return clamp_i16((long)tacho.getMeasuredSpeedRPM());
+#else
+    (void)servo;
+    (void)posSp;
+    return 0;
+#endif
 }
 
 // ---- Interrupt starvation guard (#101) ----
@@ -734,7 +798,8 @@ void setupDCMT()
 #endif
 
     timing.lastSerialPrint = millis();
-    appliedMode = slice.mode;
+    appliedMode1 = slice.mode1;
+    appliedMode2 = slice.mode2;
 }
 
 // Red while the e-stop is held, amber while a command-watchdog trip or a
@@ -874,7 +939,8 @@ void motorControlLogic()
     // A latched motor fault (#64) holds as a watchdog trip does.
     const bool held = estopInput.asserted() || commandWatchdog.tripped() || motorFaults != 0;
     noInterrupts();
-    local.mode = slice.mode;
+    local.mode1 = slice.mode1;
+    local.mode2 = slice.mode2;
     local.motor1Brake = slice.motor1Brake;
     local.motor2Brake = slice.motor2Brake;
     local.motor1PWM = slice.motor1PWM;
@@ -933,159 +999,70 @@ void motorControlLogic()
         return;
     }
 
-    apply_mode_transition(local);
-
-    if (local.mode == OPEN_LOOP)
+    // A mode a motor can't run (no encoder, a loop this build leaves out, an
+    // undefined value) gets past the refusals only by a direct write; fail
+    // safe to open loop with both motors braked.
+    if (dcmt_mode_refuse_reason(local.mode1, 1) != 0 || dcmt_mode_refuse_reason(local.mode2, 2) != 0)
     {
-        if (local.motor1Brake)
-        {
-            motor1_brake();
-        }
-        else
-        {
-            motor1_write(clamp_pwm(local.motor1PWM));
-        }
-
-        if (local.motor2Brake)
-        {
-            motor2_brake();
-        }
-        else
-        {
-            motor2_write(clamp_pwm(local.motor2PWM));
-        }
-
-        local.motor1Position = static_cast<int32_t>(servo1.getActualPosition());
-        local.motor2Position = static_cast<int32_t>(servo2.getActualPosition());
-        local.motor1Speed = 0;
-        local.motor2Speed = 0;
-
-        // Commit outputs atomically (reply_get_state reads from slice in ISR).
-        // motor1PWM/motor2PWM are handler-owned inputs — only zero them when braking.
         noInterrupts();
-        if (local.motor1Brake) slice.motor1PWM = 0;
-        if (local.motor2Brake) slice.motor2PWM = 0;
-        follow_held_setpoints(local.motor1Position, local.motor2Position);
-        slice.motor1Position = local.motor1Position;
-        slice.motor2Position = local.motor2Position;
-        slice.motor1Speed = local.motor1Speed;
-        slice.motor2Speed = local.motor2Speed;
+        slice.mode1 = OPEN_LOOP;
+        slice.mode2 = OPEN_LOOP;
+        slice.motor1Brake = true;
+        slice.motor2Brake = true;
         interrupts();
+        SLICE_DEBUG_PRINTLN(F("ERROR: Unknown mode, forcing OPEN_LOOP with brakes."));
         return;
     }
 
-    // Without an encoder on both ports the position branch is not built: a
-    // mode value that gets past the refusals falls through to the
-    // unknown-mode fallback below, which brakes both motors.
+    apply_mode_transition(local);
+
 #if DCMT_HAS_POSITION_LOOP
-    if (local.mode == CLOSED_LOOP_POSITION)
-    {
+    // Each motor runs its own mode (bread-crumbs-contracts#88). The tunings are fetched only
+    // when a motor runs a loop that uses them.
+    if (local.mode1 != OPEN_LOOP || local.mode2 != OPEN_LOOP)
         refresh_tunings_cache();
+    if (local.mode1 == CLOSED_LOOP_POSITION || local.mode2 == CLOSED_LOOP_POSITION)
+    {
         local.posPid1 = cachedPosPid1;
         local.posPid2 = cachedPosPid2;
         apply_position_pid_if_needed(local);
-
-        if (local.motor1Brake)
-        {
-            servo1.stop();
-            motor1_brake();
-        }
-        else
-        {
-            // DCMotorServo::moveTo() is idempotent for same-value calls (setpoint assign only).
-            servo1.moveTo(local.motor1PositionSetpoint);
-            servo1.run();
-        }
-
-        if (local.motor2Brake)
-        {
-            servo2.stop();
-            motor2_brake();
-        }
-        else
-        {
-            servo2.moveTo(local.motor2PositionSetpoint);
-            servo2.run();
-        }
-
-        local.motor1Position = static_cast<int32_t>(servo1.getActualPosition());
-        local.motor2Position = static_cast<int32_t>(servo2.getActualPosition());
-        local.motor1Speed = 0;
-        local.motor2Speed = 0;
-
-        noInterrupts();
-        if (local.motor1Brake) slice.motor1PWM = 0;
-        if (local.motor2Brake) slice.motor2PWM = 0;
-        follow_held_setpoints(local.motor1Position, local.motor2Position);
-        slice.motor1Position = local.motor1Position;
-        slice.motor2Position = local.motor2Position;
-        slice.motor1Speed = local.motor1Speed;
-        slice.motor2Speed = local.motor2Speed;
-        interrupts();
-        return;
     }
 #endif
-
 #if DCMT_ENABLE_SPEED_LOOP
-    if (local.mode == CLOSED_LOOP_SPEED)
+    if (local.mode1 == CLOSED_LOOP_SPEED || local.mode2 == CLOSED_LOOP_SPEED)
     {
-        refresh_tunings_cache();
         local.speedPid1 = cachedSpeedPid1;
         local.speedPid2 = cachedSpeedPid2;
         local.speedFf1 = cachedSpeedFf1;
         local.speedFf2 = cachedSpeedFf2;
         apply_speed_pid_if_needed(local);
         apply_speed_ff_if_needed(local);
-
-        if (local.motor1Brake)
-        {
-            tacho1.stop();
-            motor1_brake();
-            local.motor1Speed = 0;
-        }
-        else
-        {
-            tacho1.setSpeedRPM(local.motor1SpeedSetpoint);
-            tacho1.run();
-            local.motor1Speed = clamp_i16((long)tacho1.getMeasuredSpeedRPM());
-        }
-
-        if (local.motor2Brake)
-        {
-            tacho2.stop();
-            motor2_brake();
-            local.motor2Speed = 0;
-        }
-        else
-        {
-            tacho2.setSpeedRPM(local.motor2SpeedSetpoint);
-            tacho2.run();
-            local.motor2Speed = clamp_i16((long)tacho2.getMeasuredSpeedRPM());
-        }
-
-        local.motor1Position = static_cast<int32_t>(servo1.getActualPosition());
-        local.motor2Position = static_cast<int32_t>(servo2.getActualPosition());
-
-        noInterrupts();
-        if (local.motor1Brake) slice.motor1PWM = 0;
-        if (local.motor2Brake) slice.motor2PWM = 0;
-        follow_held_setpoints(local.motor1Position, local.motor2Position);
-        slice.motor1Position = local.motor1Position;
-        slice.motor2Position = local.motor2Position;
-        slice.motor1Speed = local.motor1Speed;
-        slice.motor2Speed = local.motor2Speed;
-        interrupts();
-        return;
     }
+    local.motor1Speed = run_motor(local.mode1, local.motor1Brake, local.motor1PWM, local.motor1PositionSetpoint,
+                                  local.motor1SpeedSetpoint, servo1, tacho1, motor1_write, motor1_brake);
+    local.motor2Speed = run_motor(local.mode2, local.motor2Brake, local.motor2PWM, local.motor2PositionSetpoint,
+                                  local.motor2SpeedSetpoint, servo2, tacho2, motor2_write, motor2_brake);
+#else
+    local.motor1Speed = run_motor(local.mode1, local.motor1Brake, local.motor1PWM, local.motor1PositionSetpoint,
+                                  servo1, motor1_write, motor1_brake);
+    local.motor2Speed = run_motor(local.mode2, local.motor2Brake, local.motor2PWM, local.motor2PositionSetpoint,
+                                  servo2, motor2_write, motor2_brake);
 #endif
 
-    // Unknown mode: fail safe to open-loop with brakes.
+    local.motor1Position = static_cast<int32_t>(servo1.getActualPosition());
+    local.motor2Position = static_cast<int32_t>(servo2.getActualPosition());
+
+    // Commit outputs atomically (reply_get_state reads from slice in ISR).
+    // motor1PWM/motor2PWM are handler-owned inputs — only zero them when braking.
     noInterrupts();
-    slice.mode = OPEN_LOOP;
-    slice.motor1Brake = true;
-    slice.motor2Brake = true;
+    if (local.motor1Brake) slice.motor1PWM = 0;
+    if (local.motor2Brake) slice.motor2PWM = 0;
+    follow_held_setpoints(local.motor1Position, local.motor2Position);
+    slice.motor1Position = local.motor1Position;
+    slice.motor2Position = local.motor2Position;
+    slice.motor1Speed = local.motor1Speed;
+    slice.motor2Speed = local.motor2Speed;
     interrupts();
-    SLICE_DEBUG_PRINTLN(F("ERROR: Unknown mode, forcing OPEN_LOOP with brakes."));
 }
 
 // Latch fault bits and hold the safe state a watchdog trip holds (#64,
