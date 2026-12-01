@@ -75,12 +75,12 @@ V was read from the commands' own output; it is quoted in the table.
 ## Not Checked
 
 - A second motor on port 2: motor 2's PWM was read from GET_STATE, with nothing connected.
-- dcmt0's own build (`-DI2C_ADR=20 -DMOTOR1_CPR=672`, no invert, 30464 B) and its impeller; that is the rig check after the swap.
+- dcmt0's own build and its impeller. The [rig bring-up record](2026-12-01-rig-bring-up.md) checked them the same day, with `-DI2C_ADR=20`, the default `MOTOR1_CPR` 848 and no invert (30450 B). The `-DMOTOR1_CPR=672` build first planned for dcmt0 was never flashed.
 - Position mode on motor 1 with motor 2 open.
 - A hardware e-stop, and a stall in speed mode.
 - The gen2 Nano Every.
 
 ## Notes
 
-- **Flash.** `gen1_nano_m1enc_speed` is 30520 B with port 1 inverted (200 B free) and 30464 B as dcmt0 builds it (256 B free).
+- **Flash.** `gen1_nano_m1enc_speed` is 30520 B with port 1 inverted (200 B free) and 30450 B as dcmt0 builds it (270 B free).
 - **Why one encoder counts further.** On the classic Nano the encoder pins are polled once per loop pass. With port 2 built as none, the loop no longer reads a second encoder or runs a second servo and tacho, so each pass is shorter and fewer steps are missed. This is inferred from the PWM held against the open-loop fit, as on 11-29; the loop pass time was not measured.
