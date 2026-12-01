@@ -1,0 +1,4 @@
+16:47:10.670 inputs valid=0x03 bits=10 p1a=888(4.336V) p1b=895(4.370V) p2a=- p2b=-
+16:47:11.188 inputs valid=0x03 bits=10 p1a=888(4.336V) p1b=895(4.370V) p2a=- p2b=-
+16:47:11.705 inputs valid=0x03 bits=10 p1a=888(4.336V) p1b=895(4.370V) p2a=- p2b=-
+16:47:12.223 inputs valid=0x03 bits=10 p1a=888(4.336V) p1b=895(4.370V) p2a=- p2b=-
