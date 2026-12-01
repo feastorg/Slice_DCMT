@@ -1,20 +1,30 @@
 #include "globals.h"
 #include "config.h"
 
+static void printMode(Print &out, ControlModes m)
+{
+    if (m == OPEN_LOOP)
+        out.print(F("OPEN"));
+    else if (m == CLOSED_LOOP_POSITION)
+        out.print(F("POS"));
+    else if (m == CLOSED_LOOP_SPEED)
+        out.print(F("SPEED"));
+    else
+        out.print(F("UNKNOWN"));
+}
+
+// "<m1>,<m2>", the form MODE= takes.
+void printModes(Print &out)
+{
+    printMode(out, slice.mode1);
+    out.print(',');
+    printMode(out, slice.mode2);
+}
+
 void printSliceState(Print &out)
 {
     out.print(F("Mode:"));
-    if (slice.mode == OPEN_LOOP)
-        out.print(F("OPEN"));
-    else if (slice.mode == CLOSED_LOOP_POSITION)
-        out.print(F("POS"));
-#if DCMT_ENABLE_SPEED_LOOP
-    else
-        out.print(F("SPEED"));
-#else
-    else
-        out.print(F("UNKNOWN"));
-#endif
+    printModes(out);
 
     out.print(F(", M1PWM:"));
     out.print(slice.motor1PWM);

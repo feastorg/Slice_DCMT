@@ -23,25 +23,23 @@
 // rather than applied; GET_CAPS advertises DCMT_CAP_REFUSES. A frame acted on
 // in part applies what it can before refusing.
 
-// 0 if this build runs mode, else the reason to refuse it with.
-static uint8_t mode_refuse_reason(uint8_t mode)
+// 0 if motor (1 or 2) can run mode in this build, else the reason to refuse
+// it with. A closed mode needs the loop built and an encoder on that motor's
+// port (module major 5, bread-crumbs-contracts#88).
+uint8_t dcmt_mode_refuse_reason(uint8_t mode, uint8_t motor)
 {
-#if DCMT_HAS_POSITION_LOOP
-    if (mode == OPEN_LOOP || mode == CLOSED_LOOP_POSITION)
-        return 0;
-#else
     if (mode == OPEN_LOOP)
         return 0;
-    if (mode == CLOSED_LOOP_POSITION)
+    if (mode != CLOSED_LOOP_POSITION && mode != CLOSED_LOOP_SPEED)
+        return BREAD_REFUSE_UNDEFINED_VALUE;
+    const bool encoder = (motor == 1) ? DCMT_M1_HAS_ENCODER : DCMT_M2_HAS_ENCODER;
+    if (!encoder)
         return BREAD_REFUSE_NOT_BUILT;
-#endif
-    if (mode == CLOSED_LOOP_SPEED)
 #if DCMT_ENABLE_SPEED_LOOP
-        return 0;
+    return 0;
 #else
-        return BREAD_REFUSE_NOT_BUILT;
+    return (mode == CLOSED_LOOP_SPEED) ? BREAD_REFUSE_NOT_BUILT : 0;
 #endif
-    return BREAD_REFUSE_UNDEFINED_VALUE;
 }
 
 // 0 if no hold is in force, else the reason to refuse an actuating command
@@ -76,7 +74,10 @@ void handler_set_open_loop(crumbs_context_t *ctx, uint8_t opcode, const uint8_t 
         return;
     }
 
-    if (slice.mode != OPEN_LOOP)
+    // Each motor takes its PWM only in open loop. A motor in a closed mode
+    // must be sent 0: anything else refuses the frame and applies neither
+    // (module major 5, bread-crumbs-contracts#88).
+    if ((slice.mode1 != OPEN_LOOP && v.m1_pwm != 0) || (slice.mode2 != OPEN_LOOP && v.m2_pwm != 0))
     {
         (void)crumbs_refuse(ctx, BREAD_REFUSE_WRONG_MODE);
         return;
@@ -87,9 +88,9 @@ void handler_set_open_loop(crumbs_context_t *ctx, uint8_t opcode, const uint8_t 
     // the frame is refused.
     const bool m1_ok = (v.m1_pwm >= -DCMT_PWM_MAX && v.m1_pwm <= DCMT_PWM_MAX);
     const bool m2_ok = (v.m2_pwm >= -DCMT_PWM_MAX && v.m2_pwm <= DCMT_PWM_MAX);
-    if (m1_ok)
+    if (m1_ok && slice.mode1 == OPEN_LOOP)
         slice.motor1PWM = v.m1_pwm;
-    if (m2_ok)
+    if (m2_ok && slice.mode2 == OPEN_LOOP)
         slice.motor2PWM = v.m2_pwm;
     if (!m1_ok || !m2_ok)
         (void)crumbs_refuse(ctx, BREAD_REFUSE_UNDEFINED_VALUE);
@@ -141,7 +142,7 @@ void handler_set_mode(crumbs_context_t *ctx, uint8_t opcode, const uint8_t *data
     (void)opcode;
     (void)user_data;
 
-    if (dcmt_set_mode_unpack(data, data_len, &v) != 0)
+    if (dcmt_parse_set_mode_payload(data, data_len, &v) != 0)
     {
         (void)crumbs_refuse(ctx, BREAD_REFUSE_MALFORMED);
         return;
@@ -153,18 +154,24 @@ void handler_set_mode(crumbs_context_t *ctx, uint8_t opcode, const uint8_t *data
         return;
     }
 
-    const uint8_t reason = mode_refuse_reason(v.mode);
+    // Both motors or neither: a motor that can't run its mode refuses the
+    // frame, motor 1's reason first.
+    uint8_t reason = dcmt_mode_refuse_reason(v.mode1, 1);
+    if (reason == 0)
+        reason = dcmt_mode_refuse_reason(v.mode2, 2);
     if (reason != 0)
     {
         (void)crumbs_refuse(ctx, reason);
         return;
     }
-    slice.mode = static_cast<ControlModes>(v.mode);
-    if (slice.mode != OPEN_LOOP)
-    {
+    // Leaving open loop clears that motor's open-loop PWM, so a later return
+    // to open loop starts from 0.
+    slice.mode1 = static_cast<ControlModes>(v.mode1);
+    slice.mode2 = static_cast<ControlModes>(v.mode2);
+    if (slice.mode1 != OPEN_LOOP)
         slice.motor1PWM = 0;
+    if (slice.mode2 != OPEN_LOOP)
         slice.motor2PWM = 0;
-    }
 }
 
 #if DCMT_HAS_POSITION_LOOP
@@ -441,18 +448,19 @@ void reply_get_state(crumbs_context_t *ctx, crumbs_message_t *reply, void *user_
 
     // spd1/spd2: tachometer only runs in CLOSED_LOOP_SPEED — BREAD_INVALID_I16 otherwise.
 #if DCMT_ENABLE_SPEED_LOOP
-    int16_t spd1 = (slice.mode == CLOSED_LOOP_SPEED) ? slice.motor1Speed : BREAD_INVALID_I16;
-    int16_t spd2 = (slice.mode == CLOSED_LOOP_SPEED) ? slice.motor2Speed : BREAD_INVALID_I16;
+    int16_t spd1 = (slice.mode1 == CLOSED_LOOP_SPEED) ? slice.motor1Speed : BREAD_INVALID_I16;
+    int16_t spd2 = (slice.mode2 == CLOSED_LOOP_SPEED) ? slice.motor2Speed : BREAD_INVALID_I16;
 #else
     int16_t spd1 = BREAD_INVALID_I16;
     int16_t spd2 = BREAD_INVALID_I16;
 #endif
 
     // Fixed payload layout across all modes, declared once in dcmt_ops.h
-    // (dcmt_state): [mode][flags][m1_pwm][m2_pwm][pos1][pos2][spd1][spd2]
+    // (dcmt_state): [mode1][mode2][flags][m1_pwm][m2_pwm][pos1][pos2][spd1][spd2]
     // [estop_count]. The positions are the full encoder counts (bread-crumbs-contracts#73).
     dcmt_state_t st;
-    st.mode = static_cast<uint8_t>(slice.mode);
+    st.mode1 = static_cast<uint8_t>(slice.mode1);
+    st.mode2 = static_cast<uint8_t>(slice.mode2);
     st.flags = flags;
     st.m1_pwm = motor1AppliedPWM;
     st.m2_pwm = motor2AppliedPWM;

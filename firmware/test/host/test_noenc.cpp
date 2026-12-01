@@ -31,7 +31,7 @@ static bool refused(uint8_t reason)
     return a.status == CRUMBS_ACK_REFUSED && a.reason == reason;
 }
 
-static void set_mode(uint8_t mode) { host_send(DCMT_TYPE_ID, DCMT_OP_SET_MODE, &mode, 1); }
+static void set_mode(uint8_t mode) { host_set_modes(mode, mode); }
 
 static void open_loop(int16_t m1, int16_t m2)
 {
@@ -116,7 +116,7 @@ int main()
     host_check("SET_MODE 3 is refused UNDEFINED_VALUE", refused(BREAD_REFUSE_UNDEFINED_VALUE));
     set_mode(DCMT_MODE_OPEN_LOOP);
     host_check("SET_MODE open loop is applied", applied());
-    host_check("the mode stays open loop", slice.mode == OPEN_LOOP);
+    host_check("the mode stays open loop", slice.mode1 == OPEN_LOOP && slice.mode2 == OPEN_LOOP);
 
     // Setpoints and gains: no loop takes them.
     setpoint(DCMT_PID_LOOP_POSITION, 500, 600);
@@ -156,22 +156,22 @@ int main()
                                                    !motor2Driver.braked && motor2Driver.lastWrite == -80);
     dcmt_state_t s = {};
     host_check("GET_STATE reports open loop, the PWMs and positions 0",
-               get_state(&s) && s.mode == DCMT_MODE_OPEN_LOOP && s.m1_pwm == 120 && s.m2_pwm == -80 &&
+               get_state(&s) && s.mode1 == DCMT_MODE_OPEN_LOOP && s.mode2 == DCMT_MODE_OPEN_LOOP && s.m1_pwm == 120 && s.m2_pwm == -80 &&
                    s.pos1 == 0 && s.pos2 == 0);
 
     // A closed-loop mode that gets past the refusals has no branch to run:
     // the unknown-mode fallback forces open loop and brakes both motors.
-    slice.mode = CLOSED_LOOP_POSITION;
+    slice.mode1 = CLOSED_LOOP_POSITION;
     loop();
     host_check("a smuggled position mode falls back to open loop with both brake flags set",
-               slice.mode == OPEN_LOOP && slice.motor1Brake && slice.motor2Brake);
+               slice.mode1 == OPEN_LOOP && slice.mode2 == OPEN_LOOP && slice.motor1Brake && slice.motor2Brake);
     loop();
     host_check("and the next pass brakes both motors", motor1Driver.braked && motor2Driver.braked);
 
     // Serial: the position and gain commands are absent, as the speed
     // commands are on a build without the speed loop.
     host_check("serial MODE=POS lists only OPEN and keeps open loop",
-               has(serial("MODE=POS\n"), "MODE options: OPEN (no encoders") && slice.mode == OPEN_LOOP);
+               has(serial("MODE=POS\n"), "MODE options: OPEN (no encoders") && slice.mode1 == OPEN_LOOP);
     host_check("serial M1POS= is an invalid command", has(serial("M1POS=100\n"), "Invalid command."));
     host_check("serial PIDPOS= is an invalid command", has(serial("PIDPOS=1,0,0\n"), "Invalid command."));
     host_check("serial M1PWM= still works", has(serial("M1PWM=30\n"), "M1PWM-> 30"));

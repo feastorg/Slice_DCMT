@@ -89,7 +89,7 @@ int main()
     const uint8_t open = DCMT_MODE_OPEN_LOOP;
     run_for(1500, [&] {
         poll_state();
-        host_send(DCMT_TYPE_ID, DCMT_OP_SET_MODE, &open, 1);
+        host_set_modes(open, open);
     });
     host_check("SET_MODE refreshes a commands-only lease", !commandWatchdog.tripped());
 

@@ -102,3 +102,9 @@ int host_finish()
     printf("%d failed\n", fails);
     return fails ? 1 : 0;
 }
+
+void host_set_modes(uint8_t mode1, uint8_t mode2)
+{
+    const uint8_t p[2] = {mode1, mode2};
+    host_send(DCMT_TYPE_ID, DCMT_OP_SET_MODE, p, 2);
+}

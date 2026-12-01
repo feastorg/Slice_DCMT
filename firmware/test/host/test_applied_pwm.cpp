@@ -35,7 +35,7 @@ static void brakes(uint8_t m1, uint8_t m2)
 
 static void mode(uint8_t md)
 {
-    host_send(DCMT_TYPE_ID, DCMT_OP_SET_MODE, &md, 1);
+    host_set_modes(md, md);
 }
 
 static bool pwm_is(int16_t m1, int16_t m2, const char *what)

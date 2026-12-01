@@ -27,6 +27,9 @@ void host_send(uint8_t type_id, uint8_t opcode, const uint8_t *data, uint8_t len
 // interrupt would, and decodes it. Returns false if no valid frame came back.
 bool host_query(uint8_t opcode, crumbs_message_t *reply);
 
+// Sends the 2-byte SET_MODE (module major 5): [mode1][mode2].
+void host_set_modes(uint8_t mode1, uint8_t mode2);
+
 // Reads GET_ACK for the last command, the way a controller does.
 crumbs_ack_t host_read_ack();
 
