@@ -42,8 +42,9 @@ Times are the controller's clock.
 | 4 `ffsweep 1 30 60 90 120 150`, `MOTOR_CPR=848` | the impeller's open-loop speed against PWM, both directions | table below; 0 bad replies | pass |
 | 5 `SET_SPEED_FF` raw `00d6051400000014`; `mode 2 0`; `brake 0 1`; `sp5 2 100 0`, 10 s; `sp5 2 200 0`, 10 s | the impeller holds each target; the pump stays braked open loop | table below; `mode=2,0` during the run, `m2_pwm` 0 | pass |
 | 6 as step 5 at 30, 50 and 70 RPM, 10 s each, run twice | the impeller holds each low target without stalling | table below; Cam missed the first run and saw the second run smooth at all three | pass |
+| 7 `ffsweep 1 180 210 255`, `MOTOR_CPR=848` | the impeller's top speed in the vessel | table below; 0 bad replies, no faults; Cam saw nothing wrong in the vessel | pass |
 
-Cam limited the impeller to PWM 150 in the vessel for step 4.
+Cam limited the impeller to PWM 150 in the vessel for step 4, and lifted the limit for step 7 while watching.
 
 #### Impeller open-loop sweep (step 4)
 
@@ -82,6 +83,18 @@ The same settings as step 5, through [`speed_low_d0.sh`](assets/2026-12-01-rig-b
 
 No fault latched in either run. Each ended with `mode=0,0` and both brakes on.
 
+#### Impeller top speed (step 7)
+
+The same method as step 4, through [`sweep_high_d0.sh`](assets/2026-12-01-rig-bring-up/sweep_high_d0.sh).
+
+| PWM | Forward RPM | Reverse RPM |
+| --- | --- | --- |
+| 180 | 248.0 | 258.1 |
+| 210 | 280.7 | 291.4 |
+| 255 | 326.3 | 337.1 |
+
+Full drive gives about 326 RPM forward and 337 RPM reverse in the vessel. Cam judged the speeds above PWM 150 too much for run 1, which runs the impeller at 200 RPM.
+
 ### dcmt1 (address 21)
 
 | Step | Expected | Observed | Result |
@@ -103,15 +116,16 @@ All in [`assets/2026-12-01-rig-bring-up/`](assets/2026-12-01-rig-bring-up/):
 - dcmt0 sweep: `sweep-d0.out` and `d0-ffsweep.txt` (step 4).
 - dcmt0 speed: `speed-d0.out`, `d0-speed-100.txt` and `d0-speed-200.txt` (step 5).
 - dcmt0 low speed: `speed-low-d0-run1.out`, `speed-low-d0-run2.out`, and `d0-speed-{30,50,70}-run{1,2}.txt` (step 6).
+- dcmt0 top speed: `sweep-high-d0.out` and `d0-ffsweep-high.txt` (step 7).
 - dcmt1 mapping: `map-d1m1.out`, `map-d1m1b.out` (step 1), `map-d1m1c.out` (step 1b), `map-d1m2.out` (step 2).
 - dcmt1 turbidity: `turb-d1.out`, `d1-turb-rest-m5.txt`, `d1-turb-60pct-m5.txt` (step 3) and `d1-turb-fixed-m5.txt` (step 4).
-- `map.sh`, `sweep_d0.sh`, `speed_d0.sh`, `speed_low_d0.sh` and `turb_d1.sh`: what ran. The scripts wrote the logs as `.log`; they are stored here as `.txt`.
+- `map.sh`, `sweep_d0.sh`, `speed_d0.sh`, `speed_low_d0.sh`, `sweep_high_d0.sh` and `turb_d1.sh`: what ran. The scripts wrote the logs as `.log`; they are stored here as `.txt`.
 
 The V rows were read from the commands' own output; they are quoted in the tables.
 
 ## Not Checked
 
-- Speeds below 30 or above 200 RPM in closed loop, or above PWM 150 open loop, on the impeller.
+- Speeds below 30 or above 200 RPM in closed loop on the impeller.
 - The impeller under a stall, and a hardware e-stop.
 - The rig's runtime driving the boards. It runs on the released bread-crumbs-contracts 0.15.0 after this check.
 - The turbidity head's clear-water level against culture, and a faster input logger.
@@ -119,7 +133,8 @@ The V rows were read from the commands' own output; they are quoted in the table
 ## Notes
 
 - **Feedforward is not stored.** `SET_SPEED_FF` lives in RAM, so the controller must send it after each dcmt0 reset, before it sets speed mode.
-- **The impeller's open-loop curve bends down with speed:** 1.58 RPM/PWM from PWM 30 to 60, 1.29 from 120 to 150, forward. This is the vessel's drag; the same motor with a free shaft gave 1.9–2.0 RPM/PWM on the bench (11-29 record). The loop held both targets with a 20-PWM trim, so the linear fit was close enough at 100 and 200 RPM.
+- **The impeller's open-loop curve bends down with speed:** 1.58 RPM/PWM from PWM 30 to 60, 1.29 from 120 to 150, forward. This is the vessel's drag; the same motor with a free shaft gave 1.9–2.0 RPM/PWM on the bench (11-29 record). The loop held both targets with a 20-PWM trim, so the linear fit was close enough at 100 and 200 RPM. Above PWM 180 each PWM step adds only about 1.0 RPM (step 7).
+- **The feedforward limits closed-loop speed to about 250 RPM.** The speed loop's output is the feedforward plus a PI trim bounded to ±20 PWM (`globals.h`, `main.cpp`). The feedforward here assumes 1.494 RPM/PWM, so at 300 RPM it gives about PWM 201 and the loop can reach 221, short of the about 229 that 300 RPM needs (step 7). 250 RPM needs about PWM 182 against a limit of about 187. Above about 250 RPM, the feedforward needs refitting over the full range, or a wider trim. 350 and 400 RPM are out of reach on this motor at 12 V.
 - **Pump and sampler duty.** The pumps are run at 0 or 255. The sampler's crank needs about 50 % duty to start: at PWM 60 it only whined.
 - **Reading the turbidity input.** With the sampler running, `p1b` shows three levels: about 895 counts (4.37 V) with liquid in the beam, dips to 0.05–0.4 V as the meniscus crosses, and about 503 (2.46 V) with air. The air level comes from runs earlier the same day on Slice_DCMT `705abf7`; step 3 here never stopped on it. The clear-water level of 895–898 is above the 850–880 a head is usually tuned to for clear water, but about 125 counts below the ADC's ceiling, so it is not saturated. Culture should read lower.
 - **`p1a` tracks `p1b`.** Terminal A is unconnected. The firmware alternates its conversions between A2 and A3, so the floating A2 most likely keeps the charge A3 left. Its readings are not a signal.
