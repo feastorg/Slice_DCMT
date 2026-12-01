@@ -1,0 +1,14 @@
+17:17:06.867 sent 0x06 00d6051400000014 -> ack Ack(counter=63, opcode=6, status=1, reason=0)
+17:17:07.189 sent 0x03 0200 -> ack Ack(counter=64, opcode=3, status=1, reason=0)
+17:17:07.510 sent 0x02 0001 -> ack Ack(counter=65, opcode=2, status=1, reason=0)
+T=30 mean=30.0 within5%=t=0.22 pwm=[22 25 ] 0 failed
+T=50 mean=50.0 within5%=t=0.22 pwm=[33 35 ] 0 failed
+T=70 mean=69.9 within5%=t=0.22 pwm=[44 47 ] 0 failed
+17:17:39.880 state mode=2,0 m1_pwm=46 m2_pwm=0 flags=0x04 pos=77561,0 spd=69,-32768 brakes=0b10 estop=0 estop_count=0
+17:17:40.204 sent 0x04 020000000000000000 -> ack Ack(counter=69, opcode=4, status=1, reason=0)
+17:17:40.527 sent 0x01 00000000 -> ack Ack(counter=70, opcode=1, status=1, reason=0)
+17:17:40.848 sent 0x02 0101 -> ack Ack(counter=71, opcode=2, status=1, reason=0)
+17:17:41.176 sent 0x03 0000 -> ack Ack(counter=72, opcode=3, status=1, reason=0)
+17:17:41.487 state mode=0,0 m1_pwm=0 m2_pwm=0 flags=0x06 pos=77888,0 spd=-32768,-32768 brakes=0b11 estop=0 estop_count=0
+17:17:41.795 faults 0x00 none
+DONE
