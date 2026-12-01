@@ -1,0 +1,59 @@
+== step 2: motor 1 SPEED 300, motor 2 OPEN at PWM 60
+02:58:05.970 sent 0x06 07d2071400000014 -> ack Ack(counter=14, opcode=6, status=1, reason=0)
+02:58:06.302 sent 0x03 0200 -> ack Ack(counter=15, opcode=3, status=1, reason=0)
+02:58:06.635 sent 0x04 022c01000000000000 -> ack Ack(counter=16, opcode=4, status=1, reason=0)
+02:58:06.968 sent 0x02 0000 -> ack Ack(counter=17, opcode=2, status=1, reason=0)
+02:58:07.300 sent 0x01 00003c00 -> ack Ack(counter=18, opcode=1, status=1, reason=0)
+02:58:07.620 state mode=2,0 m1_pwm=164 m2_pwm=60 flags=0x00 pos=170116,0 spd=302,-32768 brakes=0b00 estop=0 estop_count=0
+02:58:15.987 summary: 80 polls, 0 failed
+  first within 5 % of 300 (200 ms RPM): t=0.22 s
+  first within 5 % of 300 (1 s RPM): t=1.02 s
+  mean over the last 5 s: 299.5 RPM (2.92 to 7.92 s)
+159 177 (motor 1 PWM range)
+02:58:16.350 state mode=2,0 m1_pwm=165 m2_pwm=60 flags=0x00 pos=207062,0 spd=302,-32768 brakes=0b00 estop=0 estop_count=0
+== step 3: SET_OPEN_LOOP(50,60) while motor 1 is in SPEED
+02:58:16.682 sent 0x01 32003c00 -> ack Ack(counter=19, opcode=1, status=2, reason=6)
+02:58:17.003 state mode=2,0 m1_pwm=166 m2_pwm=60 flags=0x00 pos=209817,0 spd=301,-32768 brakes=0b00 estop=0 estop_count=0
+== step 4: [SPEED][SPEED] and [POS][POS]
+02:58:17.335 sent 0x03 0202 -> ack Ack(counter=20, opcode=3, status=2, reason=5)
+02:58:17.655 state mode=2,0 m1_pwm=167 m2_pwm=60 flags=0x00 pos=212589,0 spd=298,-32768 brakes=0b00 estop=0 estop_count=0
+02:58:17.986 sent 0x03 0101 -> ack Ack(counter=21, opcode=3, status=2, reason=5)
+02:58:18.307 state mode=2,0 m1_pwm=164 m2_pwm=60 flags=0x00 pos=215349,0 spd=307,-32768 brakes=0b00 estop=0 estop_count=0
+== step 5: lease trip during speed
+02:58:18.640 sent 0x7E e80300 -> ack Ack(counter=22, opcode=126, status=1, reason=0)
+02:58:20.563 wdog [armed][timeout_ms][tripped][trips] 01e8030101
+02:58:20.884 state mode=2,0 m1_pwm=0 m2_pwm=0 flags=0x06 pos=221030,0 spd=0,-32768 brakes=0b11 estop=0 estop_count=0
+02:58:21.239 setpoints pos=221030,0 spd=0,0
+02:58:21.571 sent 0x7C  -> ack Ack(counter=23, opcode=124, status=1, reason=0)
+02:58:21.903 sent 0x7E 0000 -> ack Ack(counter=24, opcode=126, status=1, reason=0)
+02:58:22.224 state mode=2,0 m1_pwm=0 m2_pwm=0 flags=0x06 pos=221030,0 spd=0,-32768 brakes=0b11 estop=0 estop_count=0
+== step 6: back to speed, then [OPEN][OPEN] in one frame
+02:58:22.556 sent 0x04 022c01000000000000 -> ack Ack(counter=25, opcode=4, status=1, reason=0)
+02:58:22.896 sent 0x02 0001 -> ack Ack(counter=26, opcode=2, status=1, reason=0)
+02:58:23.235 state mode=2,0 m1_pwm=164 m2_pwm=0 flags=0x04 pos=222351,0 spd=298,-32768 brakes=0b10 estop=0 estop_count=0
+02:58:23.470 state mode=2,0 m1_pwm=172 m2_pwm=0 flags=0x04 pos=223330,0 spd=290,-32768 brakes=0b10 estop=0 estop_count=0
+02:58:23.704 state mode=2,0 m1_pwm=164 m2_pwm=0 flags=0x04 pos=224325,0 spd=302,-32768 brakes=0b10 estop=0 estop_count=0
+02:58:23.939 state mode=2,0 m1_pwm=166 m2_pwm=0 flags=0x04 pos=225317,0 spd=301,-32768 brakes=0b10 estop=0 estop_count=0
+02:58:24.174 state mode=2,0 m1_pwm=171 m2_pwm=0 flags=0x04 pos=226302,0 spd=294,-32768 brakes=0b10 estop=0 estop_count=0
+02:58:24.408 state mode=2,0 m1_pwm=166 m2_pwm=0 flags=0x04 pos=227298,0 spd=304,-32768 brakes=0b10 estop=0 estop_count=0
+02:58:24.643 state mode=2,0 m1_pwm=165 m2_pwm=0 flags=0x04 pos=228298,0 spd=304,-32768 brakes=0b10 estop=0 estop_count=0
+02:58:24.878 state mode=2,0 m1_pwm=161 m2_pwm=0 flags=0x04 pos=229295,0 spd=309,-32768 brakes=0b10 estop=0 estop_count=0
+02:58:25.112 state mode=2,0 m1_pwm=167 m2_pwm=0 flags=0x04 pos=230281,0 spd=301,-32768 brakes=0b10 estop=0 estop_count=0
+02:58:25.347 state mode=2,0 m1_pwm=168 m2_pwm=0 flags=0x04 pos=231282,0 spd=300,-32768 brakes=0b10 estop=0 estop_count=0
+02:58:25.581 state mode=2,0 m1_pwm=175 m2_pwm=0 flags=0x04 pos=232269,0 spd=288,-32768 brakes=0b10 estop=0 estop_count=0
+02:58:25.816 state mode=2,0 m1_pwm=165 m2_pwm=0 flags=0x04 pos=233269,0 spd=303,-32768 brakes=0b10 estop=0 estop_count=0
+02:58:26.051 state mode=2,0 m1_pwm=172 m2_pwm=0 flags=0x04 pos=234260,0 spd=291,-32768 brakes=0b10 estop=0 estop_count=0
+02:58:26.268 wdog [armed][timeout_ms][tripped][trips] 0000000001
+02:58:26.629 state mode=2,0 m1_pwm=162 m2_pwm=0 flags=0x04 pos=236719,0 spd=305,-32768 brakes=0b10 estop=0 estop_count=0
+02:58:26.961 sent 0x03 0000 -> ack Ack(counter=27, opcode=3, status=1, reason=0)
+02:58:27.289 state mode=0,0 m1_pwm=0 m2_pwm=0 flags=0x04 pos=238173,0 spd=-32768,-32768 brakes=0b10 estop=0 estop_count=0
+02:58:28.612 state mode=0,0 m1_pwm=0 m2_pwm=0 flags=0x04 pos=238173,0 spd=-32768,-32768 brakes=0b10 estop=0 estop_count=0
+02:58:28.944 sent 0x7E 0000 -> ack Ack(counter=28, opcode=126, status=1, reason=0)
+02:58:29.278 sent 0x04 020000000000000000 -> ack Ack(counter=29, opcode=4, status=1, reason=0)
+02:58:29.609 sent 0x01 00000000 -> ack Ack(counter=30, opcode=1, status=1, reason=0)
+02:58:29.942 sent 0x02 0101 -> ack Ack(counter=31, opcode=2, status=1, reason=0)
+02:58:30.275 sent 0x03 0000 -> ack Ack(counter=32, opcode=3, status=1, reason=0)
+02:58:30.597 state mode=0,0 m1_pwm=0 m2_pwm=0 flags=0x06 pos=238173,0 spd=-32768,-32768 brakes=0b11 estop=0 estop_count=0
+02:58:30.920 faults 0x00 none
+02:58:31.239 wdog [armed][timeout_ms][tripped][trips] 0000000001
+DONE
