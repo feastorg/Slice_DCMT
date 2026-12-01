@@ -7,7 +7,7 @@ parent: Bench Records
 
 **Status: pass.** Both DCMT boards on the bioreactor rig run the module-major-5 firmware from `main`, with each motor and input on the actuator it was wired to:
 
-- dcmt0 drives the impeller in closed-loop speed, averaging 99.9 and 199.9 RPM over the last 5 s at targets of 100 and 200, and its pump open loop;
+- dcmt0 drives the impeller in closed-loop speed from 30 to 200 RPM, each target's last-5 s average within 0.1 RPM of it, and its pump open loop;
 - dcmt1 drives the turbidity sampler and the second pump open loop, and reads the turbidity head on port 1 terminal B;
 - the turbidity head holds its reading within 4 counts over 2 minutes in clear water, below the ADC's ceiling.
 
@@ -41,6 +41,7 @@ Times are the controller's clock.
 | 3 motor 2 open loop, PWM 255, 2 s | the pump pumps | Cam: it pumped | pass |
 | 4 `ffsweep 1 30 60 90 120 150`, `MOTOR_CPR=848` | the impeller's open-loop speed against PWM, both directions | table below; 0 bad replies | pass |
 | 5 `SET_SPEED_FF` raw `00d6051400000014`; `mode 2 0`; `brake 0 1`; `sp5 2 100 0`, 10 s; `sp5 2 200 0`, 10 s | the impeller holds each target; the pump stays braked open loop | table below; `mode=2,0` during the run, `m2_pwm` 0 | pass |
+| 6 as step 5 at 30, 50 and 70 RPM, 10 s each, run twice | the impeller holds each low target without stalling | table below; Cam missed the first run and saw the second run smooth at all three | pass |
 
 Cam limited the impeller to PWM 150 in the vessel for step 4.
 
@@ -69,6 +70,18 @@ Fits: forward 1.4081 RPM/PWM, static −2.2 PWM; reverse 1.4932 RPM/PWM, static 
 
 The trap ended the run with `mode=0,0`, both brakes on, no faults.
 
+#### Impeller at low speed (step 6)
+
+The same settings as step 5, through [`speed_low_d0.sh`](assets/2026-12-01-rig-bring-up/speed_low_d0.sh). Each cell gives run 1 / run 2. "200 ms spread" is the lowest and highest 200 ms RPM reading after the first second.
+
+| Target RPM | Last 5 s | Within 5 % (200 ms RPM) | Within 5 % (1 s RPM) | PWM held (t ≥ 1 s) | 200 ms spread | Failed polls |
+| --- | --- | --- | --- | --- | --- | --- |
+| 30 | 30.0 / 30.0 | 0.22 s / 0.22 s | 1.02 s / 1.02 s | 22–25 / 21–24 | 29.3–30.8 / 29.3–30.8 | 0 of 100 each |
+| 50 | 50.0 / 50.0 | 0.22 s / 0.22 s | 1.02 s / 1.02 s | 33–35 / 32–35 | 49.2–50.6 / 49.2–50.9 | 0 of 100 each |
+| 70 | 69.9 / 69.9 | 0.22 s / 0.22 s | 1.02 s / 1.02 s | 44–47 / 44–47 | 69.0–70.8 / 68.9–70.8 | 0 of 100 each |
+
+No fault latched in either run. Each ended with `mode=0,0` and both brakes on.
+
 ### dcmt1 (address 21)
 
 | Step | Expected | Observed | Result |
@@ -89,15 +102,16 @@ All in [`assets/2026-12-01-rig-bring-up/`](assets/2026-12-01-rig-bring-up/):
 - dcmt0 mapping: `map-d0m1.out`, `map-d0m1b.out` (step 1), `map-d0m2.out` (step 2), `map-d0p.out` (step 3).
 - dcmt0 sweep: `sweep-d0.out` and `d0-ffsweep.txt` (step 4).
 - dcmt0 speed: `speed-d0.out`, `d0-speed-100.txt` and `d0-speed-200.txt` (step 5).
+- dcmt0 low speed: `speed-low-d0-run1.out`, `speed-low-d0-run2.out`, and `d0-speed-{30,50,70}-run{1,2}.txt` (step 6).
 - dcmt1 mapping: `map-d1m1.out`, `map-d1m1b.out` (step 1), `map-d1m1c.out` (step 1b), `map-d1m2.out` (step 2).
 - dcmt1 turbidity: `turb-d1.out`, `d1-turb-rest-m5.txt`, `d1-turb-60pct-m5.txt` (step 3) and `d1-turb-fixed-m5.txt` (step 4).
-- `map.sh`, `sweep_d0.sh`, `speed_d0.sh` and `turb_d1.sh`: what ran. The scripts wrote the logs as `.log`; they are stored here as `.txt`.
+- `map.sh`, `sweep_d0.sh`, `speed_d0.sh`, `speed_low_d0.sh` and `turb_d1.sh`: what ran. The scripts wrote the logs as `.log`; they are stored here as `.txt`.
 
 The V rows were read from the commands' own output; they are quoted in the tables.
 
 ## Not Checked
 
-- Speeds above 200 RPM in closed loop, or above PWM 150 open loop, on the impeller.
+- Speeds below 30 or above 200 RPM in closed loop, or above PWM 150 open loop, on the impeller.
 - The impeller under a stall, and a hardware e-stop.
 - The rig's runtime driving the boards. It runs on the released bread-crumbs-contracts 0.15.0 after this check.
 - The turbidity head's clear-water level against culture, and a faster input logger.
