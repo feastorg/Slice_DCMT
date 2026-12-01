@@ -1,0 +1,21 @@
+16:42:26.381 sent 0x03 0000 -> ack Ack(counter=25, opcode=3, status=1, reason=0)
+16:42:31.533 ffsweep motor 1 pwm +30: +41.9 RPM
+16:42:36.311 ffsweep motor 1 pwm -30: -40.0 RPM
+16:42:41.090 ffsweep motor 1 pwm +60: +89.3 RPM
+16:42:45.868 ffsweep motor 1 pwm -60: -91.5 RPM
+16:42:50.647 ffsweep motor 1 pwm +90: +133.6 RPM
+16:42:55.418 ffsweep motor 1 pwm -90: -138.2 RPM
+16:43:00.195 ffsweep motor 1 pwm +120: +172.7 RPM
+16:43:04.973 ffsweep motor 1 pwm -120: -180.3 RPM
+16:43:09.751 ffsweep motor 1 pwm +150: +211.4 RPM
+16:43:14.530 ffsweep motor 1 pwm -150: -219.6 RPM
+16:43:14.588 ffsweep: 0 bad replies retried
+16:43:14.588 ffsweep forward: rpm_per_pwm 1.4081, static -2.2 PWM (5 points, CPR 848)
+16:43:14.588 ffsweep reverse: rpm_per_pwm 1.4932, static 0.3 PWM (5 points, CPR 848)
+16:43:14.588 ffsweep suggest: static 0, rpm_per_pwm 1.4932 (x1000 1494), the lower-driving of the two directions
+16:43:14.962 sent 0x01 00000000 -> ack Ack(counter=51, opcode=1, status=1, reason=0)
+16:43:15.283 sent 0x02 0101 -> ack Ack(counter=52, opcode=2, status=1, reason=0)
+16:43:15.605 sent 0x03 0000 -> ack Ack(counter=53, opcode=3, status=1, reason=0)
+16:43:15.915 state mode=0,0 m1_pwm=0 m2_pwm=0 flags=0x06 pos=8678,0 spd=-32768,-32768 brakes=0b11 estop=0 estop_count=0
+16:43:16.224 faults 0x00 none
+DONE

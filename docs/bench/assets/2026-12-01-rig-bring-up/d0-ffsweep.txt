@@ -1,0 +1,39 @@
+16:42:26.703 sent 0x03 0000 -> ack Ack(counter=26, opcode=3, status=1, reason=0)
+16:42:26.732 sent 0x01 00000000 -> ack Ack(counter=27, opcode=1, status=1, reason=0)
+16:42:26.761 sent 0x02 0001 -> ack Ack(counter=28, opcode=2, status=1, reason=0)
+16:42:26.790 sent 0x01 00000000 -> ack Ack(counter=29, opcode=1, status=1, reason=0)
+16:42:27.406 sent 0x01 1e000000 -> ack Ack(counter=30, opcode=1, status=1, reason=0)
+16:42:31.533 ffsweep motor 1 pwm +30: +41.9 RPM
+16:42:31.562 sent 0x01 00000000 -> ack Ack(counter=31, opcode=1, status=1, reason=0)
+16:42:32.179 sent 0x01 e2ff0000 -> ack Ack(counter=32, opcode=1, status=1, reason=0)
+16:42:36.311 ffsweep motor 1 pwm -30: -40.0 RPM
+16:42:36.341 sent 0x01 00000000 -> ack Ack(counter=33, opcode=1, status=1, reason=0)
+16:42:36.958 sent 0x01 3c000000 -> ack Ack(counter=34, opcode=1, status=1, reason=0)
+16:42:41.090 ffsweep motor 1 pwm +60: +89.3 RPM
+16:42:41.120 sent 0x01 00000000 -> ack Ack(counter=35, opcode=1, status=1, reason=0)
+16:42:41.736 sent 0x01 c4ff0000 -> ack Ack(counter=36, opcode=1, status=1, reason=0)
+16:42:45.868 ffsweep motor 1 pwm -60: -91.5 RPM
+16:42:45.897 sent 0x01 00000000 -> ack Ack(counter=37, opcode=1, status=1, reason=0)
+16:42:46.514 sent 0x01 5a000000 -> ack Ack(counter=38, opcode=1, status=1, reason=0)
+16:42:50.647 ffsweep motor 1 pwm +90: +133.6 RPM
+16:42:50.676 sent 0x01 00000000 -> ack Ack(counter=39, opcode=1, status=1, reason=0)
+16:42:51.293 sent 0x01 a6ff0000 -> ack Ack(counter=40, opcode=1, status=1, reason=0)
+16:42:55.418 ffsweep motor 1 pwm -90: -138.2 RPM
+16:42:55.448 sent 0x01 00000000 -> ack Ack(counter=41, opcode=1, status=1, reason=0)
+16:42:56.063 sent 0x01 78000000 -> ack Ack(counter=42, opcode=1, status=1, reason=0)
+16:43:00.195 ffsweep motor 1 pwm +120: +172.7 RPM
+16:43:00.224 sent 0x01 00000000 -> ack Ack(counter=43, opcode=1, status=1, reason=0)
+16:43:00.841 sent 0x01 88ff0000 -> ack Ack(counter=44, opcode=1, status=1, reason=0)
+16:43:04.973 ffsweep motor 1 pwm -120: -180.3 RPM
+16:43:05.002 sent 0x01 00000000 -> ack Ack(counter=45, opcode=1, status=1, reason=0)
+16:43:05.619 sent 0x01 96000000 -> ack Ack(counter=46, opcode=1, status=1, reason=0)
+16:43:09.751 ffsweep motor 1 pwm +150: +211.4 RPM
+16:43:09.780 sent 0x01 00000000 -> ack Ack(counter=47, opcode=1, status=1, reason=0)
+16:43:10.398 sent 0x01 6aff0000 -> ack Ack(counter=48, opcode=1, status=1, reason=0)
+16:43:14.530 ffsweep motor 1 pwm -150: -219.6 RPM
+16:43:14.559 sent 0x01 00000000 -> ack Ack(counter=49, opcode=1, status=1, reason=0)
+16:43:14.588 sent 0x02 0101 -> ack Ack(counter=50, opcode=2, status=1, reason=0)
+16:43:14.588 ffsweep: 0 bad replies retried
+16:43:14.588 ffsweep forward: rpm_per_pwm 1.4081, static -2.2 PWM (5 points, CPR 848)
+16:43:14.588 ffsweep reverse: rpm_per_pwm 1.4932, static 0.3 PWM (5 points, CPR 848)
+16:43:14.588 ffsweep suggest: static 0, rpm_per_pwm 1.4932 (x1000 1494), the lower-driving of the two directions

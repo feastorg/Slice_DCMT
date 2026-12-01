@@ -1,0 +1,13 @@
+16:41:58.041 sent 0x03 0000 -> ack Ack(counter=19, opcode=3, status=1, reason=0)
+16:41:58.351 state mode=0,0 m1_pwm=0 m2_pwm=0 flags=0x06 pos=9788,0 spd=-32768,-32768 brakes=0b11 estop=0 estop_count=0
+16:41:58.673 sent 0x02 0100 -> ack Ack(counter=20, opcode=2, status=1, reason=0)
+16:41:59.005 sent 0x01 0000ff00 -> ack Ack(counter=21, opcode=1, status=1, reason=0)
+16:42:01.314 summary: 20 polls, 0 failed
+  peak 1 s mean: 0.0 RPM at t=1.02 s
+16:42:01.668 state mode=0,0 m1_pwm=0 m2_pwm=255 flags=0x02 pos=9788,0 spd=-32768,-32768 brakes=0b01 estop=0 estop_count=0
+16:42:01.989 sent 0x01 00000000 -> ack Ack(counter=22, opcode=1, status=1, reason=0)
+16:42:02.308 sent 0x02 0101 -> ack Ack(counter=23, opcode=2, status=1, reason=0)
+16:42:02.629 sent 0x03 0000 -> ack Ack(counter=24, opcode=3, status=1, reason=0)
+16:42:02.942 state mode=0,0 m1_pwm=0 m2_pwm=0 flags=0x06 pos=9788,0 spd=-32768,-32768 brakes=0b11 estop=0 estop_count=0
+16:42:03.256 faults 0x00 none
+DONE
