@@ -3,20 +3,28 @@
   "theme": "base",
   "htmlLabels": false,
   "flowchart": {
-    "curve": "linear"
+    "curve": "linear",
+    "nodeSpacing": 28,
+    "rankSpacing": 34,
+    "padding": 10,
+    "wrappingWidth": 280
+  },
+  "state": {
+    "nodeSpacing": 30,
+    "rankSpacing": 40
   },
   "themeVariables": {
-    "fontFamily": "Helvetica, Arial, sans-serif",
-    "fontSize": "15px",
+    "fontFamily": "Latin Modern Roman",
+    "fontSize": "16px",
     "primaryColor": "#ffffff",
-    "primaryBorderColor": "#000000",
-    "primaryTextColor": "#000000",
+    "primaryBorderColor": "#444444",
+    "primaryTextColor": "#222222",
     "secondaryColor": "#ffffff",
     "tertiaryColor": "#ffffff",
-    "lineColor": "#000000",
+    "lineColor": "#222222",
     "edgeLabelBackground": "#ffffff",
     "stateBkg": "#ffffff",
-    "stateBorder": "#000000"
+    "stateBorder": "#444444"
   },
   "themeCSS": ".edgeLabel rect, .edgeLabel .background, .labelBkg { fill: #ffffff !important; opacity: 1 !important; }"
 }

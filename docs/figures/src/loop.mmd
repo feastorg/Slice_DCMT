@@ -1,11 +1,17 @@
 flowchart TD
-    S(["loop()"]) --> SG["starvation guard<br/>(Nano Every)"]
-    SG --> W["AVR watchdog reset"]
-    W --> E["e-stop"]
-    E --> LED["status LED"]
-    LED --> WD["command watchdog"]
-    WD --> MC["motor control"]
-    MC --> F["stall faults"]
-    F --> A["analog inputs"]
-    A --> SER["one serial line"]
-    SER --> DBG["debug output"]
+    S(["loop()"]):::start --> SG["starvation guard<br/>(Nano Every)"]:::safe
+    SG --> W["AVR watchdog reset"]:::act
+    W --> E["e-stop"]:::safe
+    E --> LED["status LED"]:::act
+    LED --> WD["command watchdog"]:::safe
+    WD --> MC["motor control"]:::ctrl
+    MC --> F["stall faults"]:::safe
+    F --> A["analog inputs"]:::sens
+    A --> SER["one serial line"]:::act
+    SER --> DBG["debug output"]:::act
+    classDef start fill:#E4EDF8,stroke:#2F5C8F,stroke-width:1.5px,color:#222
+    classDef dec fill:#FFF5DB,stroke:#B7791F,stroke-width:1.5px,color:#222
+    classDef act fill:#FFFFFF,stroke:#555555,stroke-width:1.2px,color:#222
+    classDef ctrl fill:#E4EDF8,stroke:#2F5C8F,stroke-width:1.5px,color:#222
+    classDef sens fill:#E5F2E5,stroke:#3B7A3B,stroke-width:1.5px,color:#222
+    classDef safe fill:#FBE5E2,stroke:#A8382C,stroke-width:1.5px,color:#222

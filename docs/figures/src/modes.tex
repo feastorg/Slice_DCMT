@@ -1,0 +1,16 @@
+% One motor's modes (docs/firmware.md#modes).
+\documentclass[border=6pt]{standalone}
+\usepackage{dcmt-fig}
+\begin{document}
+\begin{tikzpicture}
+  \node[stgood] (ol) at (0,0) {Open loop};
+  \node[stctrl] (pos) at (4.6,1.5) {Position};
+  \node[stctrl] (spd) at (4.6,-1.5) {Speed};
+  \node[init] (i) at (-2.4,0) {};
+
+  \draw[tr] (i) -- (ol);
+  \draw[<->, thick] (ol) -- node[trl, fill=none, above left] {\texttt{SET\_MODE}} (pos);
+  \draw[<->, thick] (ol) -- node[trl, fill=none, below left] {\texttt{SET\_MODE}} (spd);
+  \draw[<->, thick] (pos) -- node[trl, fill=none, right] {\texttt{SET\_MODE}} (spd);
+\end{tikzpicture}
+\end{document}

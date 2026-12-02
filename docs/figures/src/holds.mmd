@@ -1,9 +1,0 @@
-stateDiagram-v2
-    direction LR
-    [*] --> Running
-    Running --> EStop: pressed
-    EStop --> Running: released
-    Running --> WatchdogTrip: bus silent
-    WatchdogTrip --> Running: CLEAR_WATCHDOG_TRIP
-    Running --> StallFault: stall
-    StallFault --> Running: CLEAR_FAULTS
