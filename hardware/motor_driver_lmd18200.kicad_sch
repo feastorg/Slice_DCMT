@@ -1772,7 +1772,7 @@
 	)
 	(rectangle
 		(start 55.88 29.21)
-		(end 203.2 151.13)
+		(end 203.2 175.26)
 		(stroke
 			(width 0)
 			(type default)
@@ -1782,9 +1782,9 @@
 		)
 		(uuid "c7a6f19d-10fa-4b1a-a47c-f941cc27e406")
 	)
-	(text "Select between +12V from\nbackplane or a custom power \ninput from input connector"
+	(text "Select between +12V from the\nbackplane (1.5 A per channel) or the\ncustom input J4 (3 A); custom supply\n28 V max (S1 rating, see README)"
 		(exclude_from_sim no)
-		(at 145.542 46.99 0)
+		(at 152.4 46.99 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -1792,9 +1792,9 @@
 		)
 		(uuid "03207f5c-85a7-483d-aadf-5f72fcdc1668")
 	)
-	(text "Current sensing resistor\nR = 5V / (377uA/A*3A) = 4.42k"
+	(text "Current sense: R1 = 5 V / (450 uA/A max x 3 A) = 3.70k, E96 3.65k:\n3 A gives 4.9 V at the maximum sensitivity, 3.6 V at the 325 uA/A\nminimum (LMD18200 SNVS091F p.3, p.10). R3 10k limits the current\ninto A6/A7 above 5 V (12 V compliance, p.10). Only sourcing current\nis sensed, so the filtered reading is about I x duty (p.10)."
 		(exclude_from_sim no)
-		(at 59.944 146.558 0)
+		(at 59.944 154.94 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -2187,17 +2187,6 @@
 	)
 	(wire
 		(pts
-			(xy 48.26 120.65) (xy 68.58 120.65)
-		)
-		(stroke
-			(width 0.2032)
-			(type default)
-			(color 0 194 194 1)
-		)
-		(uuid "b45fa956-81a9-4726-8cdf-bcd6ad84066d")
-	)
-	(wire
-		(pts
 			(xy 168.91 62.23) (xy 185.42 62.23)
 		)
 		(stroke
@@ -2564,7 +2553,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10n"
+		(property "Value" "10n 50V X7R"
 			(at 150.241 88.773 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2575,7 +2564,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 148.2852 91.44 0)
 			(hide yes)
 			(show_name no)
@@ -2748,7 +2737,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.42k"
+		(property "Value" "3.65k"
 			(at 70.358 130.683 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2759,7 +2748,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
 			(at 66.802 129.54 90)
 			(hide yes)
 			(show_name no)
@@ -2833,7 +2822,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1u"
+		(property "Value" "1u 50V X7R"
 			(at 90.424 59.9694 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2844,7 +2833,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
+		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric"
 			(at 88.5952 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -2919,7 +2908,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "220uF_T"
+		(property "Value" "470u 50V"
 			(at 73.66 60.0709 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2930,7 +2919,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D12.5mm_P5.00mm"
 			(at 70.8152 63.5 0)
 			(hide yes)
 			(show_name no)
@@ -3004,7 +2993,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1u"
+		(property "Value" "1u 25V X7R"
 			(at 82.931 130.683 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3015,7 +3004,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_1206_3216Metric_Pad1.33x1.80mm_HandSolder"
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 80.9752 133.35 0)
 			(hide yes)
 			(show_name no)
@@ -3430,7 +3419,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10n"
+		(property "Value" "10n 50V X7R"
 			(at 150.241 76.073 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3441,7 +3430,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
 			(at 148.2852 78.74 0)
 			(hide yes)
 			(show_name no)
@@ -3941,5 +3930,110 @@
 			(color 0 0 0 1)
 		)
 		(uuid "92f9c6aa-67cf-4498-be14-2fb611b886d1")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 58.42 120.65 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7efee3b1-9fd4-433d-b038-f5b8de726ba0")
+		(property "Reference" "R3"
+			(at 58.42 116.84 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 58.42 124.46 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 58.42 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 58.42 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 58.42 120.65 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "cc4d13c7-2e03-4d6d-913f-d442361fa1d2")
+		)
+		(pin "2"
+			(uuid "9438545f-8c4b-4395-869b-3e47552d0c62")
+		)
+		(instances
+			(project "BREAD_Slice"
+				(path "/66043bca-a260-4915-9fce-8a51d324c687/634e2c90-e691-4993-8f8b-11c4020f0bdb"
+					(reference "R3")
+					(unit 1)
+				)
+				(path "/66043bca-a260-4915-9fce-8a51d324c687/4b90ec1d-8558-47e2-9e5d-5221b0d13e07"
+					(reference "R4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 120.65) (xy 54.61 120.65)
+		)
+		(stroke
+			(width 0)
+			(type default)
+			(color 0 194 194 1)
+		)
+		(uuid "58c6ac36-bfe7-4a91-a0ba-f5bdc54422ac")
+	)
+	(wire
+		(pts
+			(xy 62.23 120.65) (xy 68.58 120.65)
+		)
+		(stroke
+			(width 0)
+			(type default)
+			(color 0 194 194 1)
+		)
+		(uuid "8974f83b-df7d-4841-933a-dad8d8af8b7c")
 	)
 )
