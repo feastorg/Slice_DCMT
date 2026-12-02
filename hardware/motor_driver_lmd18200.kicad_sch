@@ -1921,9 +1921,9 @@
 		)
 		(uuid "c7a6f19d-10fa-4b1a-a47c-f941cc27e406")
 	)
-	(text "Select between +12V from the\nbackplane (1.5 A per channel) or the\ncustom input J4 (3 A); custom supply\n28 V max (S1 rating, see README)"
+	(text "The channel switch (S1, S2) selects +12V\nfrom the backplane (1.5 A per channel) or the\nchannel's external input (J4, J6; 3 A).\nExternal VS 28 V max: the switch rating\n(see README), not enforced on the board."
 		(exclude_from_sim no)
-		(at 152.4 46.99 0)
+		(at 152.4 45.72 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -1931,7 +1931,7 @@
 		)
 		(uuid "03207f5c-85a7-483d-aadf-5f72fcdc1668")
 	)
-	(text "Current sense: R1 = 5 V / (450 uA/A max x 3 A) = 3.70k, E96 3.65k:\n3 A gives 4.9 V at the maximum sensitivity, 3.6 V at the 325 uA/A\nminimum (LMD18200 SNVS091F p.3, p.10). R3 10k limits the current\ninto A6/A7 above 5 V (12 V compliance, p.10). Only sourcing current\nis sensed, so the filtered reading is about I x duty (p.10)."
+	(text "Current sense: R1 = 5 V / (450 uA/A max x 3 A) = 3.70k, E96 3.65k:\n3 A gives 4.93 V at 450 uA/A max, 4.13 V at 377 typ, 3.29 V at the\n300 uA/A minimum over temperature (LMD18200 SNVS091F p.3, p.10). R3 10k limits the current\ninto A6/A7 above 5 V (12 V compliance, p.10). Only sourcing current\nis sensed, so the filtered reading is about I x duty (p.10)."
 		(exclude_from_sim no)
 		(at 59.944 154.94 0)
 		(effects
@@ -4402,7 +4402,7 @@
 			)
 		)
 	)
-	(text "Bulk C5: 680u 35V, Panasonic EEUFC1V681S, 16 x 15 mm (16.5 mm\nmax), under the case's 21.6 mm. 35 V covers the custom VS, which\nS1 limits to 28 V. >= 100 uF per amp (SNVS091F p.10). Ripple\n1690 mA rms at 100 kHz x 0.90 at 1 kHz = 1.52 A, against about\n1.5 A rms at 3 A, 50% duty (FC-A catalogue, 1-Sep-25, p.1, p.7)."
+	(text "Bulk cap (C5, C10): 680u 35V, Panasonic EEUFC1V681S, 16 x 15 mm\n(16.5 mm max), under the case's 21.6 mm. 35 V covers the external VS\nonly while the switch rating holds it to 28 V; the LMD18200 runs to\n55 V (SNVS091F p.3). >= 100 uF per amp (p.10). Ripple 1690 mA rms\n(100 kHz, 105 C): x0.85 at 490 Hz (Nano Timer1) = 1.44 A, x0.90\nat 977 Hz (Nano Every) = 1.52 A, against about 1.5 A rms at 3 A,\n50% duty (FC-A catalogue, 1-Sep-25, p.1, p.7)."
 		(exclude_from_sim no)
 		(at 113.03 160.02 0)
 		(effects
