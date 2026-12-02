@@ -8,7 +8,7 @@ Nano, with two quadrature encoder inputs.
 
 | | Per channel | Condition |
 |---|---|---|
-| Continuous motor current, external supply (J4/J6, S1/S2 on `EXT`) | 3 A | the LMD18200's continuous rating (TI SNVS091F p.1, p.3), with a bolt-on heatsink of 6.7 °C/W or better (below), ambient up to 35 °C |
+| Continuous motor current, external supply (J4/J6, S1/S2 on `EXT`) | 3 A | the LMD18200's continuous rating (TI SNVS091F p.1), with a bolt-on heatsink of 6.4 °C/W or better (below), ambient up to 35 °C |
 | Continuous motor current from the backplane (S1/S2 on `BUS`) | 1.5 A | the slot current is not defined in the slice interface; Loaf_x004's jack is 8 A for the whole loaf |
 | External supply voltage (VS) | 12-28 V | 12 V minimum for VS operation (SNVS091F p.3); 28 V is the slide-switch limit, which is not yet confirmed from a C&K datasheet |
 
@@ -61,20 +61,14 @@ with a heatsink fitted, are a follow-up in bread-mechanical.
 
 ### Rating
 
-At 3 A two switches conduct. Their on-resistance is 0.33 Ω typical at 25 °C
-and 0.6 Ω maximum over temperature (SNVS091F p.3), so each driver loses about
-8.4 W typically when hot and 11.1 W at the worst-case limit, including the
-supply current. With θJC 1.0 °C/W (p.3), 0.4 °C/W of compound, a 35 °C lab
-and the 125 °C operating junction limit (p.3):
-
-| Loss | Heatsink needed |
-|---|---|
-| 8.4 W (typical, hot) | 9.3 °C/W or better |
-| 11.1 W (worst case) | 6.7 °C/W or better |
-
-A common off-the-shelf bolt-on TO-220 heatsink in the 5-7 °C/W class covers
-the worst case. Check its datasheet figure at about 10 W, natural convection,
-and that it fits the envelope above.
+At 3 A two switches conduct, at up to 0.6 Ω each over temperature, and the
+supply draws up to 25 mA (SNVS091F p.3-4): about 11.5 W per driver at VS 28 V.
+With θJC 1.0 °C/W (p.3), 0.4 °C/W of compound, a 35 °C lab and the 125 °C
+operating junction limit (p.3), that needs a heatsink of 6.4 °C/W or better.
+A common off-the-shelf bolt-on TO-220 heatsink of that class covers it; check
+its datasheet figure at about 10 W, natural convection, and that it fits the
+envelope above. 3 A is also the LMD18200's absolute maximum (p.3), so the
+board runs at the part's limit, not below it.
 
 The drivers protect themselves: the thermal flag (THRM1, THRM2) goes low at
 145 °C and the output shuts down at 170 °C (SNVS091F p.4).
