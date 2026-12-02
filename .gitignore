@@ -3,6 +3,7 @@
 *.bck
 *.kicad_pcb-bak
 *.sch-bak
+*.kicad_sch-bak
 *~
 
 # Ignore KiCad autosave files
