@@ -18,7 +18,7 @@ in service.
 |---|---|---|
 | **G1** | `archive/hw_archive/g1-2021-06-08-mtu/` | Superseded, still **supported**. In service on the reference rig. |
 | **G2** | `archive/hw_archive/g2-2024-02-13-finn/` | On the bench; the records in `docs/bench/` use it. **Requires hand rework — see below.** |
-| **G3** | `hardware/` (current KiCad) | **Not deployed.** Still in bench testing. No firmware profile exists. |
+| **G3** | `hardware/` (current KiCad) | **Not yet built.** No firmware profile exists. |
 
 Archive directory names carry the generation, the board date and where the
 boards came from. The G2 date was read off a physical board — a JLCPCB date
