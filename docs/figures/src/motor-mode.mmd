@@ -1,0 +1,7 @@
+flowchart TD
+    S(["one motor"]) --> B{{"brake set?"}}
+    B -- yes --> BR["stop its loop,<br/>brake"]
+    B -- no --> M{{"mode?"}}
+    M -- open loop --> O["write the PWM"]
+    M -- position --> P["moveTo(),<br/>servo.run()"]
+    M -- speed --> SP["setSpeedRPM(),<br/>tacho.run()"]

@@ -1,0 +1,81 @@
+% House style for the Slice DCMT documentation figures.
+% Each figure is a `standalone` document; scripts/build_figures.sh turns it
+% into the SVG next to this directory.
+%
+% Block diagrams in the textbook manner: a block carries a gain, a transfer
+% function or a drawn nonlinearity, a signal carries one symbol, and the
+% explanation stays in the text around the figure.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{dcmt-fig}
+
+% T1 + Latin Modern: a real underscore glyph in typewriter labels
+% (OT1 draws \_ as a detached rule) and vector fonts in the SVG.
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern}
+\RequirePackage{amsmath}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,fit,positioning}
+
+% A white page, so the figure stays readable on a dark-themed viewer.
+\pagecolor{white}
+
+\definecolor{figGrey}{HTML}{8A8A8A}
+
+% Draws in a nonlinearity block: light axes, then the characteristic.
+% Coordinates are in cm from the block's centre.
+\newcommand{\nlaxes}{%
+  \draw[figGrey, very thin] ($(path picture bounding box.center)+(-0.36,0)$) -- ++(0.72,0);
+  \draw[figGrey, very thin] ($(path picture bounding box.center)+(0,-0.34)$) -- ++(0,0.68);}
+\newcommand{\nlcurve}[1]{%
+  \draw[thick, line join=round] \foreach \p [count=\i] in {#1} {
+    \ifnum\i=1 ($(path picture bounding box.center)+(\p)$) \else -- ($(path picture bounding box.center)+(\p)$) \fi};}
+
+\tikzset{
+  >={Stealth[length=2mm]},
+  blk/.style={draw, thick, minimum height=0.95cm, minimum width=1.0cm,
+              inner sep=4pt, align=center},
+  nl/.style={draw, thick, minimum size=0.95cm, inner sep=0pt},
+  % saturation: flat, ramp, flat
+  sat/.style={nl, path picture={\nlaxes
+    \nlcurve{{-0.36,-0.22},{-0.18,-0.22},{0.18,0.22},{0.36,0.22}}}},
+  % dead zone: 0 inside, slope 1 outside
+  dz/.style={nl, path picture={\nlaxes
+    \nlcurve{{-0.36,-0.22},{-0.14,0},{0.14,0},{0.36,0.22}}}},
+  % deadband with a jump: passes the input outside, 0 inside
+  dbj/.style={nl, path picture={\nlaxes
+    \nlcurve{{-0.36,-0.3},{-0.14,-0.1}}
+    \nlcurve{{-0.14,0},{0.14,0}}
+    \nlcurve{{0.14,0.1},{0.36,0.3}}}},
+  % offset: 0 at 0, a jump of s either side
+  skip/.style={nl, path picture={\nlaxes
+    \nlcurve{{-0.36,-0.3},{-0.05,-0.13}}
+    \nlcurve{{0.05,0.13},{0.36,0.3}}
+    \fill ($(path picture bounding box.center)$) circle (1.3pt);}},
+  % a switch, opened by a dashed control input
+  switch/.style={nl, path picture={
+    \fill ($(path picture bounding box.center)+(-0.25,0)$) circle (1.1pt);
+    \fill ($(path picture bounding box.center)+(0.25,0)$) circle (1.1pt);
+    \draw[thick] ($(path picture bounding box.center)+(-0.36,0)$) -- ++(0.11,0);
+    \draw[thick] ($(path picture bounding box.center)+(0.25,0)$) -- ++(0.11,0);
+    \draw[thick] ($(path picture bounding box.center)+(-0.25,0)$) -- ++(0.42,0.2);}},
+  % saturation to [0, P]: 0, ramp, flat
+  sat0/.style={nl, path picture={\nlaxes
+    \nlcurve{{-0.36,0},{0,0},{0.22,0.24},{0.36,0.24}}}},
+  % time-proportioned relay: on for the first part of each period
+  window/.style={nl, minimum width=1.3cm, path picture={
+    \nlcurve{{-0.55,-0.2},{-0.55,0.2},{-0.3,0.2},{-0.3,-0.2},{-0.05,-0.2},{-0.05,0.2},{0.2,0.2},{0.2,-0.2},{0.45,-0.2}}}},
+  % a two-way selector: the left input on the line, the other from below
+  select/.style={nl, path picture={
+    \fill ($(path picture bounding box.center)+(-0.25,0)$) circle (1.1pt);
+    \fill ($(path picture bounding box.center)+(-0.12,-0.28)$) circle (1.1pt);
+    \fill ($(path picture bounding box.center)+(0.25,0)$) circle (1.1pt);
+    \draw[thick] ($(path picture bounding box.center)+(-0.36,0)$) -- ++(0.11,0);
+    \draw[thick] ($(path picture bounding box.center)+(-0.12,-0.28)$) -- ++(0,-0.2);
+    \draw[thick] ($(path picture bounding box.center)+(0.25,0)$) -- ++(-0.5,0.0) ++(0.5,0) -- ++(0.11,0);}},
+  sum/.style={draw, thick, circle, inner sep=0pt, minimum size=0.5cm},
+  dot/.style={circle, fill, inner sep=0pt, minimum size=3.5pt},
+  sig/.style={->, thick},
+  ctl/.style={->, dashed},
+  pm/.style={font=\scriptsize, inner sep=1pt},
+}

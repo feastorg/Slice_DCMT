@@ -19,82 +19,25 @@ command state. The main loop copies the fields it needs in short
 interrupt-masked windows, under about 10 µs, and acts on the copy, so a
 handler never drives a motor itself.
 
-```mermaid
-flowchart TB
-    C["BREAD controller"]
-    subgraph MCU["Nano / Nano Every"]
-        H["CRUMBS handlers<br/>(I2C interrupt)"]
-        S[("shared<br/>command state")]
-        L["main loop:<br/>modes, holds,<br/>stall faults"]
-        M1["motor 1:<br/>DCMotorServo,<br/>DCMotorTacho"]
-        M2["motor 2:<br/>DCMotorServo,<br/>DCMotorTacho"]
-    end
-    D["LMD18200 drivers,<br/>motors 1 and 2"]
-    ENC["encoders, or analog<br/>inputs, ports 1 and 2"]
-    E["e-stop, D2"]
-
-    C -- "I2C: SET_MODE,<br/>SET_OPEN_LOOP, SET_SETPOINT,<br/>SET_BRAKE, SET_PID, ..." --> H
-    H -- "GET_STATE<br/>reply" --> C
-    H -- write --> S
-    S -- "masked<br/>snapshot" --> L
-    L -- "positions,<br/>speeds" --> S
-    L --> M1 & M2
-    M1 & M2 -- "PWM, brake" --> D
-    ENC --> M1 & M2
-    E --> L
-```
+![The firmware's parts: the BREAD controller talks I2C to the CRUMBS handlers, which write the shared state; the main loop and the shared state exchange a snapshot; the e-stop feeds the main loop, which runs motor 1's and motor 2's loops; each loop sends PWM to its LMD18200 and motor and reads back the encoder count. The handlers, shared state, main loop and motor loops run on the Nano or Nano Every.]({{ '/figures/structure.svg' | relative_url }})
 
 `setup()` enables the e-stop input, starts CRUMBS and registers the
 handlers, starts both drivers at zero output, then samples the e-stop for
 one second before it enables the 1 s AVR watchdog. Each pass of `loop()`
 then runs, in order:
 
-```mermaid
-flowchart TD
-    S(["loop()"]) --> SG["interrupt-starvation<br/>guard (Nano Every)"]
-    SG --> W["reset the AVR watchdog"]
-    W --> E["e-stop: pressed brakes<br/>both motors"]
-    E --> LED["status LED"]
-    LED --> WD["command watchdog:<br/>a trip brakes both,<br/>zeroes PWM and speed"]
-    WD --> MC["motor control"]
-    MC --> F["stall faults:<br/>a library stall<br/>latches a fault"]
-    F --> A["analog inputs<br/>(builds with them)"]
-    A --> SER["one serial<br/>command line"]
-    SER --> DBG["debug output"]
-```
+![One pass of loop(): starvation guard on the Nano Every, AVR watchdog reset, e-stop, status LED, command watchdog, motor control, stall faults, analog inputs, one serial line, debug output.]({{ '/figures/loop.svg' | relative_url }})
 
 ## Motor control
 
 One pass of `motorControlLogic()`. Holds come first and brake both motors.
 Otherwise each motor runs its own mode.
 
-```mermaid
-flowchart TD
-    S(["motorControlLogic()"]) --> SN["snapshot modes, brakes,<br/>PWMs and setpoints"]
-    SN --> H{{"e-stop held,<br/>watchdog tripped<br/>or fault latched?"}}
-    H -- yes --> HB["stop both loops,<br/>brake both,<br/>position setpoints<br/>follow the encoders"]
-    H -- no --> V{{"both modes<br/>runnable in<br/>this build?"}}
-    V -- no --> FO["both open loop,<br/>both braked"]
-    V -- yes --> T["a motor whose mode changed:<br/>stop its loops, set its<br/>PWM cap, start the new<br/>loop from the stored setpoint"]
-    T --> R["each motor, in its mode<br/>(below)"]
-    R --> P["publish positions<br/>and speeds"]
-```
+![Motor control: if a hold is in force, brake both motors and keep the setpoints on the encoders. Else if either mode is not built, set both to open loop and braked. Else apply mode changes, run motor 1 and then motor 2 in its mode, and publish positions and speeds.]({{ '/figures/motor-control.svg' | relative_url }})
 
 Each motor on that pass:
 
-```mermaid
-flowchart TD
-    S(["one motor"]) --> M{{"mode?"}}
-    M -- open loop --> OB{{"brake<br/>set?"}}
-    OB -- yes --> OB1["brake"]
-    OB -- no --> OW["write the<br/>SET_OPEN_LOOP PWM"]
-    M -- "closed loop,<br/>position" --> PB{{"brake<br/>set?"}}
-    PB -- yes --> PB1["servo.stop(),<br/>brake"]
-    PB -- no --> PR["servo.moveTo(setpoint),<br/>servo.run()"]
-    M -- "closed loop,<br/>speed" --> SB{{"brake<br/>set?"}}
-    SB -- yes --> SB1["tacho.stop(),<br/>brake"]
-    SB -- no --> SR["tacho.setSpeedRPM(setpoint),<br/>tacho.run()"]
-```
+![One motor: if its brake is set, stop its loop and brake. Else by mode: open loop writes the PWM; position calls moveTo() and servo.run(); speed calls setSpeedRPM() and tacho.run().]({{ '/figures/motor-mode.svg' | relative_url }})
 
 The position servo is capped at `DCMT_SERVO_MAX_PWM` (150) and the speed
 loop at `DCMT_SPEED_MAX_PWM` (255). `SET_SPEED_FF` sends the feedforward
@@ -111,17 +54,7 @@ kv = (rpm_per_pwm_x1000 / 1000) * CPR / 60
 can be in a different mode, and a refused frame changes neither. Leaving
 open loop zeroes that motor's PWM.
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> OpenLoop
-    OpenLoop --> Position: SET_MODE
-    OpenLoop --> Speed: SET_MODE
-    Position --> OpenLoop: SET_MODE
-    Speed --> OpenLoop: SET_MODE
-    Position --> Speed: SET_MODE
-    Speed --> Position: SET_MODE
-```
+![The modes: SET_MODE moves a motor between OpenLoop, Position and Speed in any direction; it starts in OpenLoop.]({{ '/figures/modes.svg' | relative_url }})
 
 | Command | Refused with | When |
 | --- | --- | --- |
@@ -135,20 +68,12 @@ stateDiagram-v2
 Three things stop both motors: a held e-stop, a command-watchdog trip and a
 latched stall fault. Each brakes both motors, zeroes the PWM commands and
 speed setpoints, and keeps the position setpoints on the encoders while the
-shafts coast. Nothing resumes when a hold ends: the controller sends new
-commands.
+shafts coast. The e-stop holds while pressed. The watchdog trip clears with
+`CLEAR_WATCHDOG_TRIP` or serial `WDCLEAR`, the fault with `CLEAR_FAULTS` or
+serial `FAULTCLEAR`. Nothing resumes when a hold ends: the controller sends
+new commands.
 
-```mermaid
-stateDiagram-v2
-    direction LR
-    [*] --> Running
-    Running --> EStop: e-stop pressed
-    EStop --> Running: released
-    Running --> WatchdogTrip: armed watchdog,<br/>bus silent for<br/>the timeout
-    WatchdogTrip --> Running: CLEAR_WATCHDOG_TRIP<br/>or serial WDCLEAR
-    Running --> StallFault: a motor driven<br/>without moving
-    StallFault --> Running: CLEAR_FAULTS<br/>or serial FAULTCLEAR
-```
+![The holds: from Running, a press goes to EStop, which returns on release; a silent bus goes to WatchdogTrip, which returns on CLEAR_WATCHDOG_TRIP; a stall goes to StallFault, which returns on CLEAR_FAULTS.]({{ '/figures/holds.svg' | relative_url }})
 
 A stall is the library's: a motor driven for `DCMT_STALL_TIMEOUT_MS`
 (1000 ms) without moving `DCMT_STALL_MIN_COUNTS` (4) encoder counts. The

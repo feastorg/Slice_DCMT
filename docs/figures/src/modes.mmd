@@ -1,0 +1,9 @@
+stateDiagram-v2
+    direction LR
+    [*] --> OpenLoop
+    OpenLoop --> Position: SET_MODE
+    Position --> OpenLoop: SET_MODE
+    OpenLoop --> Speed: SET_MODE
+    Speed --> OpenLoop: SET_MODE
+    Position --> Speed: SET_MODE
+    Speed --> Position: SET_MODE

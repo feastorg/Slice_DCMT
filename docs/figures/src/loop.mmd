@@ -1,0 +1,11 @@
+flowchart TD
+    S(["loop()"]) --> SG["starvation guard<br/>(Nano Every)"]
+    SG --> W["AVR watchdog reset"]
+    W --> E["e-stop"]
+    E --> LED["status LED"]
+    LED --> WD["command watchdog"]
+    WD --> MC["motor control"]
+    MC --> F["stall faults"]
+    F --> A["analog inputs"]
+    A --> SER["one serial line"]
+    SER --> DBG["debug output"]

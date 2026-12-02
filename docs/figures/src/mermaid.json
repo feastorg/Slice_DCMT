@@ -1,0 +1,22 @@
+{
+  "look": "classic",
+  "theme": "base",
+  "htmlLabels": false,
+  "flowchart": {
+    "curve": "linear"
+  },
+  "themeVariables": {
+    "fontFamily": "Helvetica, Arial, sans-serif",
+    "fontSize": "15px",
+    "primaryColor": "#ffffff",
+    "primaryBorderColor": "#000000",
+    "primaryTextColor": "#000000",
+    "secondaryColor": "#ffffff",
+    "tertiaryColor": "#ffffff",
+    "lineColor": "#000000",
+    "edgeLabelBackground": "#ffffff",
+    "stateBkg": "#ffffff",
+    "stateBorder": "#000000"
+  },
+  "themeCSS": ".edgeLabel rect, .edgeLabel .background, .labelBkg { fill: #ffffff !important; opacity: 1 !important; }"
+}

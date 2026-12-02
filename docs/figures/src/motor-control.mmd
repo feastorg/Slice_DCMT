@@ -1,0 +1,9 @@
+flowchart TD
+    S(["motor control"]) --> H{{"hold?"}}
+    H -- yes --> HB["brake both,<br/>setpoints follow encoders"]
+    H -- no --> V{{"modes built?"}}
+    V -- no --> FO["both open loop,<br/>both braked"]
+    V -- yes --> T["apply mode changes"]
+    T --> M1["motor 1 in its mode"]
+    M1 --> M2["motor 2 in its mode"]
+    M2 --> P["publish positions,<br/>speeds"]

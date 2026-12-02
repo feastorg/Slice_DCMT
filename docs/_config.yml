@@ -33,6 +33,7 @@ exclude:
   - kibot/index_template.md
   - kibot/config.kibot.site.yml
   - README.md
+  - figures/src
 
 # automatically apply layout: page to all docs/*.md
 defaults:
@@ -41,10 +42,6 @@ defaults:
       type: "pages"
     values:
       layout: "page"
-
-# Mermaid diagrams in ```mermaid blocks, loaded from jsDelivr
-mermaid:
-  version: "12.3.0"
 
 # Just the Docs theme settings
 just_the_docs:
