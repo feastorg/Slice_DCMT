@@ -3633,7 +3633,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "KMLib_IC_THT:TO-220-11_P3.4x5.08mm_StaggerOdd_Lead8.45mm_TabDown"
+		(property "Footprint" "Package_TO_SOT_THT:TO-220-11_P3.4x5.08mm_StaggerOdd_Lead4.58mm_Vertical"
 			(at 78.74 120.65 0)
 			(hide yes)
 			(show_name no)
