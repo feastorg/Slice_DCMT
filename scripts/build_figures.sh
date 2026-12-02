@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds every figure source in docs/figures/src/ into docs/figures/<name>.svg.
+# Builds every figure source in docs/firmware/figures/src/ into
+# docs/firmware/figures/<name>.svg.
 # Both kinds go through PDF and pdftocairo, so each SVG carries its glyphs as
 # outlines in Latin Modern and looks the same wherever it is viewed:
 #
@@ -11,12 +12,12 @@
 # directory.
 #
 #   scripts/build_figures.sh          build every figure
-#   scripts/build_figures.sh <name>   build docs/figures/src/<name>.* only
+#   scripts/build_figures.sh <name>   build docs/firmware/figures/src/<name>.* only
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-src=docs/figures/src
-out=docs/figures
+src=docs/firmware/figures/src
+out=docs/firmware/figures
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 

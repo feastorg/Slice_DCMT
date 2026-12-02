@@ -33,7 +33,7 @@ exclude:
   - kibot/index_template.md
   - kibot/config.kibot.site.yml
   - README.md
-  - figures/src
+  - firmware/figures/src
 
 # automatically apply layout: page to all docs/*.md
 defaults:
