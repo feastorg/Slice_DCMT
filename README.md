@@ -13,17 +13,33 @@ Nano, with two quadrature encoder inputs.
 | Continuous motor current from the backplane (S1/S2 on `BUS`) | 1.5 A | the slot current is not defined in the slice interface; Loaf_x004's jack is 8 A for the whole loaf |
 | External supply voltage (VS) | 12-28 V | 12 V minimum for VS operation (SNVS091F p.3); 28 V is the slide-switch limit, which is not yet confirmed from a C&K datasheet |
 
+The 28 V limit comes from S1/S2's rating alone: nothing on the board enforces
+it. The LMD18200 runs to 55 V (SNVS091F p.3), but the bulk capacitors are
+rated 35 V, so an external supply above 28 V is outside this board's rating.
+
 The board is 2 oz copper on 1.6 mm. Motor and supply paths are sized for 3 A
 per channel and 6 A on the shared +12V run (IPC-2221, external layer, 10 °C
-rise: 0.67 mm and 1.75 mm at 2 oz).
+rise: 0.67 mm and 1.75 mm at 2 oz). Each VS pour runs to its driver's pin 6:
+about 303 mm² of F.Cu for U2 and 195 mm² for U3, short of the 1 in² (645
+mm²) SNVS091F p.11 suggests, because B.Cu is the continuous GNDPWR plane.
 
 Each channel's bulk capacitor (C5 at U2, C10 at U3) is a 680 µF 35 V low-ESR
 electrolytic, Panasonic EEUFC1V681S: 16 × 15 mm, so at most 16.5 mm tall under
-the case's 21.6 mm above the board. 35 V covers the external VS, which S1/S2
-limit to 28 V. Its ripple rating, 1.69 A rms at 100 kHz and 105 °C, is 1.52 A
-at 1 kHz (× 0.90), against about 1.5 A rms at 3 A and 50 % duty (Panasonic
-FC-A catalogue, 1 Sep 2025, p.1 and p.7). 680 µF is above the LMD18200's
-100 µF per amp (SNVS091F p.10).
+the case's 21.6 mm above the board. Its ripple rating is 1.69 A rms at 100 kHz
+and 105 °C (Panasonic FC-A catalogue, 1 Sep 2025, p.7); the worst case is about
+1.5 A rms, at 3 A and 50 % duty. The frequency factor sets the margin (p.1):
+
+| PWM | Factor | Rated ripple | Against 1.5 A |
+|---|---|---|---|
+| Nano, Timer1, 490 Hz | about 0.85 (between 0.75 at 120 Hz and 0.90 at 1 kHz) | 1.44 A | 4 % short |
+| Nano Every, TCA0, 977 Hz | about 0.90 | 1.52 A | 1 % over |
+
+So on a Nano at 3 A and 50 % duty the capacitor runs slightly past its rated
+ripple. The rating holds at 105 °C, and the catalogue gives no figure for lower
+temperatures; in a 35 °C lab the can runs well below 105 °C, so the expected
+cost is shorter life rather than failure, but no datasheet figure backs that.
+Below about 2.9 A, or away from 50 % duty, the ripple falls under 1.44 A. 680
+µF is above the LMD18200's 100 µF per amp (SNVS091F p.10).
 
 ## Heatsinks and the case
 
