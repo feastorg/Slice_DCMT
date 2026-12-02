@@ -15481,7 +15481,7 @@
 		(uuid "4260f0a8-ef1b-41f3-bf98-9e2ac46a984a")
 	)
 	(gr_text "INT"
-		(at 129.591428 96.122 0)
+		(at 129.591428 93.572 0)
 		(layer "F.SilkS")
 		(uuid "1b69e4f8-0692-4f77-b4ee-2aa967934f3a")
 		(effects
@@ -15569,7 +15569,7 @@
 		)
 	)
 	(gr_text "SYNC"
-		(at 130.22 93.572 0)
+		(at 130.22 96.122 0)
 		(layer "F.SilkS")
 		(uuid "60784696-3451-489b-94de-db0a22cdd884")
 		(effects
