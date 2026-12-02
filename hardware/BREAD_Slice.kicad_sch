@@ -4786,7 +4786,7 @@
 		)
 		(uuid "3054b0e6-8e7c-4c92-9d18-a71f63395b16")
 	)
-	(label "PWM2"
+	(label "THRM2"
 		(at 16.51 143.51 0)
 		(effects
 			(font
@@ -4996,7 +4996,7 @@
 		)
 		(uuid "bd2d1c02-365b-454e-8ddd-8174306d0d4a")
 	)
-	(label "THRM2"
+	(label "PWM2"
 		(at 16.51 151.13 0)
 		(effects
 			(font
