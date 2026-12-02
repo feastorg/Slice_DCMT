@@ -17,6 +17,14 @@ The board is 2 oz copper on 1.6 mm. Motor and supply paths are sized for 3 A
 per channel and 6 A on the shared +12V run (IPC-2221, external layer, 10 °C
 rise: 0.67 mm and 1.75 mm at 2 oz).
 
+Each channel's bulk capacitor (C5 at U2, C10 at U3) is a 680 µF 35 V low-ESR
+electrolytic, Panasonic EEUFC1V681S: 16 × 15 mm, so at most 16.5 mm tall under
+the case's 21.6 mm above the board. 35 V covers the external VS, which S1/S2
+limit to 28 V. Its ripple rating, 1.69 A rms at 100 kHz and 105 °C, is 1.52 A
+at 1 kHz (× 0.90), against about 1.5 A rms at 3 A and 50 % duty (Panasonic
+FC-A catalogue, 1 Sep 2025, p.1 and p.7). 680 µF is above the LMD18200's
+100 µF per amp (SNVS091F p.10).
+
 ## Heatsinks and the case
 
 Each driver stands upright at one A end of the board with its tab (pin 7, GND)
@@ -67,8 +75,8 @@ while the bridge drives, so the filtered reading is about current × PWM duty
 
 ## Front edge, top to bottom
 
-J7 motor (`M+`/`M-`), J6 supply (`PWR-`/`PWR+`), J3 encoder, J2 encoder,
-J4 supply (`-`/`+`), J5 motor (`M+`/`M-`). The U3 channel uses J7/J6/J3, the
+J7 motor (`M+`/`M-`), J6 supply (`-`/`+` under `PWR`), J3 encoder, J2 encoder,
+J4 supply (`-`/`+` under `PWR`), J5 motor (`M+` above the block, `M-` below). The U3 channel uses J7/J6/J3, the
 U2 channel J4/J5/J2. For which firmware motor each one is, see
 [hardware revisions](docs/hardware-revisions.md).
 
