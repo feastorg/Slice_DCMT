@@ -1,0 +1,44 @@
+Console output from the controller and the workstation, copied from the
+session. Times are the controller's clock.
+
+== Builds (build_run1.sh, on the workstation) ==
+Slice_DCMT 09c9779 gen1_nano_m1enc_speed [-DI2C_ADR=20] exit=0 warn=0 used 30450 bytes from 30720 bread-slice-core "version": "0.2.1"
+Slice_DCMT 09c9779 gen1_nano_analog1 [] exit=0 warn=0 used 18124 bytes from 30720 bread-slice-core "version": "0.2.1"
+185:#define MOTOR1_CPR 848
+282697bb53d752c2dc8e3c0a2c432da6  dcmt0-09c9779.hex
+b291cc751b38a1537ada910d4848d67c  dcmt1-09c9779.hex
+
+== dcmt0 (address 20) before the flash ==
+11:40:50.101 wdog [armed][timeout_ms][tripped][trips] 0188130101
+11:40:50.417 state mode=0,0 m1_pwm=0 m2_pwm=0 flags=0x06 pos=0,0 spd=-32768,-32768 brakes=0b11 estop=0 estop_count=0
+
+== dcmt0 flash ==
+avrdude: device signature = 0x1e950f (probably m328p)
+avrdude: 30450 bytes of flash written
+avrdude: 30450 bytes of flash verified
+
+== dcmt0 after the flash ==
+11:41:03.722 Version(crumbs_version=1700, major=5, minor=0, patch=0)
+11:41:04.049 caps 0103ffad0000
+11:41:04.365 state mode=0,0 m1_pwm=0 m2_pwm=0 flags=0x00 pos=0,0 spd=-32768,-32768 brakes=0b00 estop=0 estop_count=0
+11:41:04.676 faults 0x00 none
+11:41:05.016 wdog [armed][timeout_ms][tripped][trips] 0000000000
+
+== dcmt0 motor 1, open loop PWM 60, 3 s: see map-d0m1.out ==
+
+== dcmt1 (address 21) before the flash ==
+11:41:58.345 wdog [armed][timeout_ms][tripped][trips] 0188130101
+
+== dcmt1 flash ==
+avrdude: device signature = 0x1e950f (probably m328p)
+avrdude: 18124 bytes of flash written
+avrdude: 18124 bytes of flash verified
+
+== dcmt1 after the flash, then dcmt0 again ==
+11:42:07.944 Version(crumbs_version=1700, major=5, minor=0, patch=0)
+11:42:08.271 caps 0101e3150000
+11:42:08.586 state mode=0,0 m1_pwm=0 m2_pwm=0 flags=0x00 pos=0,0 spd=-32768,-32768 brakes=0b00 estop=0 estop_count=0
+11:42:08.895 faults 0x00 none
+11:42:09.204 wdog [armed][timeout_ms][tripped][trips] 0000000000
+11:42:10.031 inputs valid=0x03 bits=10 p1a=893(4.360V) p1b=901(4.399V) p2a=- p2b=-
+11:42:10.329 Version(crumbs_version=1700, major=5, minor=0, patch=0)
