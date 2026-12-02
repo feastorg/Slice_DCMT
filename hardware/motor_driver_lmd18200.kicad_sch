@@ -2051,14 +2051,36 @@
 	)
 	(wire
 		(pts
-			(xy 48.26 78.74) (xy 97.79 78.74)
+			(xy 48.26 72.39) (xy 92.71 72.39)
 		)
 		(stroke
 			(width 0.2032)
 			(type default)
 			(color 0 194 0 1)
 		)
-		(uuid "1d4cf9ea-ff43-47e6-8b1a-67cfccfc7f29")
+		(uuid "e0bbf66e-e7c7-4769-aa50-c2bab3bd6ff9")
+	)
+	(wire
+		(pts
+			(xy 92.71 72.39) (xy 92.71 78.74)
+		)
+		(stroke
+			(width 0.2032)
+			(type default)
+			(color 0 194 0 1)
+		)
+		(uuid "16d8a88c-4aec-4b14-a883-d92e071270bc")
+	)
+	(wire
+		(pts
+			(xy 92.71 78.74) (xy 97.79 78.74)
+		)
+		(stroke
+			(width 0.2032)
+			(type default)
+			(color 0 194 0 1)
+		)
+		(uuid "1f0937ef-b2fa-4b73-b2cf-8d928e7a780a")
 	)
 	(wire
 		(pts
@@ -2617,7 +2639,7 @@
 	)
 	(hierarchical_label "PWM"
 		(shape input)
-		(at 48.26 78.74 180)
+		(at 48.26 72.39 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -4391,7 +4413,7 @@
 		)
 		(uuid "f96bb38a-6ee3-46a8-8954-2be2fd61b708")
 	)
-	(text "Reset state: R5 holds BRAKE high and the\nroot sheet's 100k holds PWM low, so every\noutput is off until firmware drives them\n(SNVS091F p.8 truth table)."
+	(text "Reset state: the 10k on BRAKE holds it high\nand the root sheet's 100k holds PWM low, so\nevery output is off until firmware drives\nthem (SNVS091F p.8 truth table)."
 		(exclude_from_sim no)
 		(at 59.944 160.02 0)
 		(effects
@@ -4569,6 +4591,189 @@
 				)
 				(path "/66043bca-a260-4915-9fce-8a51d324c687/4b90ec1d-8558-47e2-9e5d-5221b0d13e07"
 					(reference "#PWR206")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(text "PWM pull-down at pin 5: with the loaf off and\nan external VS on, +5 V is gone, U5's outputs\ngo high-impedance (Ioff, SN74LVC2G08 SCES198N\np.1) and BRAKE falls low with +5 V. The 10k\nholds PWM low; PWM L with BRAKE L sources both\noutputs, a brake, not a drive (SNVS091F p.8).\n10 uA Ioff (SCES198N p.6) plus 10 uA input\ncurrent (SNVS091F p.3) into 10k is 0.2 V,\nunder the 0.8 V VIL."
+		(exclude_from_sim no)
+		(at 152.4 124.46 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "2f63a151-01fa-40a6-baf7-294fa36b1ce2")
+	)
+	(junction
+		(at 80.01 72.39)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "a164f85d-5d69-401a-8564-cd3bf3a0937f")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 80.01 76.2 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5a0217fa-a89a-43ea-8170-9f73386999cb")
+		(property "Reference" "R15"
+			(at 81.915 74.93 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10k"
+			(at 81.915 77.47 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 80.01 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 80.01 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 80.01 76.2 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "810cd70c-8ee9-4c96-adcf-62ca50925405")
+		)
+		(pin "2"
+			(uuid "386c1a6b-1840-4614-a33a-999aa4422c8f")
+		)
+		(instances
+			(project "BREAD_Slice"
+				(path "/66043bca-a260-4915-9fce-8a51d324c687/634e2c90-e691-4993-8f8b-11c4020f0bdb"
+					(reference "R15")
+					(unit 1)
+				)
+				(path "/66043bca-a260-4915-9fce-8a51d324c687/4b90ec1d-8558-47e2-9e5d-5221b0d13e07"
+					(reference "R16")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GNDPWR")
+		(at 80.01 80.01 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "d5963799-68ed-45d2-96c4-e28b0be91f51")
+		(property "Reference" "#PWR107"
+			(at 80.01 83.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GNDPWR"
+			(at 80.01 83.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 80.01 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 80.01 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 80.01 80.01 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "382b7910-f185-43f2-9293-6c00e2eb536f")
+		)
+		(instances
+			(project "BREAD_Slice"
+				(path "/66043bca-a260-4915-9fce-8a51d324c687/634e2c90-e691-4993-8f8b-11c4020f0bdb"
+					(reference "#PWR107")
+					(unit 1)
+				)
+				(path "/66043bca-a260-4915-9fce-8a51d324c687/4b90ec1d-8558-47e2-9e5d-5221b0d13e07"
+					(reference "#PWR207")
 					(unit 1)
 				)
 			)
