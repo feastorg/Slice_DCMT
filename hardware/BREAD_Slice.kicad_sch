@@ -4,6 +4,11 @@
 	(generator_version "10.0")
 	(uuid "66043bca-a260-4915-9fce-8a51d324c687")
 	(paper "A4")
+	(title_block
+		(title "BREAD Slice / DC Motor Driver IC Carrier / SLC_DCMT / G3 r1 11-2026")
+		(date "2026-11")
+		(rev "G3 r1")
+	)
 	(lib_symbols
 		(symbol "Connector:Conn_01x10_Socket"
 			(pin_names
@@ -3649,17 +3654,6 @@
 		)
 		(uuid "0217dfc4-fc13-4699-99ad-d9948522648e")
 	)
-	(wire
-		(pts
-			(xy 86.36 123.19) (xy 86.36 120.65)
-		)
-		(stroke
-			(width 0.2032)
-			(type default)
-			(color 0 0 0 1)
-		)
-		(uuid "090041c1-0a1a-4d3e-acb4-3c460bc8334e")
-	)
 	(polyline
 		(pts
 			(xy 66.04 12.7) (xy 13.97 12.7)
@@ -3860,17 +3854,6 @@
 			(color 0 0 0 1)
 		)
 		(uuid "49b391eb-abe6-4cf8-82aa-e5cc0f8b624a")
-	)
-	(wire
-		(pts
-			(xy 92.71 120.65) (xy 86.36 120.65)
-		)
-		(stroke
-			(width 0.2032)
-			(type default)
-			(color 0 0 0 1)
-		)
-		(uuid "4b67f02a-2e88-4d29-8eba-34645e494537")
 	)
 	(polyline
 		(pts
@@ -4114,17 +4097,6 @@
 			(color 0 132 132 1)
 		)
 		(uuid "80e295f7-59e2-4044-bb15-3746a9a15f4e")
-	)
-	(wire
-		(pts
-			(xy 92.71 45.72) (xy 86.36 45.72)
-		)
-		(stroke
-			(width 0.2032)
-			(type default)
-			(color 0 0 0 1)
-		)
-		(uuid "839954af-2409-4c6c-a0c2-d4ace6670302")
 	)
 	(wire
 		(pts
@@ -4476,17 +4448,6 @@
 			(type default)
 		)
 		(uuid "d17c62fe-1a6f-4a27-aad0-aa0d096578e4")
-	)
-	(wire
-		(pts
-			(xy 86.36 48.26) (xy 86.36 45.72)
-		)
-		(stroke
-			(width 0.2032)
-			(type default)
-			(color 0 0 0 1)
-		)
-		(uuid "d465bb5d-cec2-402f-bd9c-3d55193fc646")
 	)
 	(wire
 		(pts
@@ -6707,83 +6668,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GNDPWR")
-		(at 86.36 48.26 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "63026519-7a5d-494f-bc21-8bc54b1311b9")
-		(property "Reference" "#PWR014"
-			(at 86.36 53.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GNDPWR"
-			(at 86.36 51.562 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 86.36 49.53 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 86.36 49.53 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GNDPWR\" , global ground"
-			(at 86.36 48.26 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "fd7f00b1-f146-40f5-bb38-18b4ac0daddb")
-		)
-		(instances
-			(project "BREAD_Slice"
-				(path "/66043bca-a260-4915-9fce-8a51d324c687"
-					(reference "#PWR014")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:+12V")
 		(at 86.36 114.3 0)
 		(unit 1)
@@ -8043,83 +7927,6 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GNDPWR")
-		(at 86.36 123.19 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "e302a6f5-b2a7-4cad-bdf8-ba991654b52c")
-		(property "Reference" "#PWR016"
-			(at 86.36 128.27 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GNDPWR"
-			(at 86.36 126.492 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 86.36 124.46 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 86.36 124.46 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GNDPWR\" , global ground"
-			(at 86.36 123.19 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "df817ad8-5fff-4b2e-83b7-07ed38603a34")
-		)
-		(instances
-			(project "BREAD_Slice"
-				(path "/66043bca-a260-4915-9fce-8a51d324c687"
-					(reference "#PWR016")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:C_Small")
 		(at 26.67 80.01 180)
 		(unit 1)
@@ -8468,7 +8275,7 @@
 			(color 0 0 0 0)
 		)
 		(uuid "4b90ec1d-8558-47e2-9e5d-5221b0d13e07")
-		(property "Sheetname" "Motor Driver LMD185002"
+		(property "Sheetname" "Motor Driver LMD18200 2"
 			(at 92.71 112.3184 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8479,7 +8286,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Sheetfile" "motor_driver_lmd18500.kicad_sch"
+		(property "Sheetfile" "motor_driver_lmd18200.kicad_sch"
 			(at 92.71 151.7146 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8523,16 +8330,6 @@
 		(pin "DIR" input
 			(at 92.71 133.35 180)
 			(uuid "79d43711-2ae7-4e7a-8b55-b58faf2bf953")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "GND" input
-			(at 92.71 120.65 180)
-			(uuid "a40c2b63-dd4a-43ef-8999-25e7b0fe7a66")
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -8584,7 +8381,7 @@
 			(color 0 0 0 0)
 		)
 		(uuid "634e2c90-e691-4993-8f8b-11c4020f0bdb")
-		(property "Sheetname" "Motor Driver LMD185001"
+		(property "Sheetname" "Motor Driver LMD18200 1"
 			(at 92.71 37.3884 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8595,7 +8392,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Sheetfile" "motor_driver_lmd18500.kicad_sch"
+		(property "Sheetfile" "motor_driver_lmd18200.kicad_sch"
 			(at 92.71 76.7846 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8639,16 +8436,6 @@
 		(pin "DIR" input
 			(at 92.71 58.42 180)
 			(uuid "ae591e79-e027-493c-b9db-a66f951d73fa")
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(pin "GND" input
-			(at 92.71 45.72 180)
-			(uuid "9529bd55-07af-476e-bd23-9b4b86245c3a")
 			(effects
 				(font
 					(size 1.27 1.27)
