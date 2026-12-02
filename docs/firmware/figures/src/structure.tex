@@ -1,0 +1,29 @@
+% How the firmware's parts fit together (docs/firmware/index.md#structure).
+\documentclass[border=6pt]{standalone}
+\usepackage{dcmt-fig}
+\begin{document}
+\begin{tikzpicture}[font=\small]
+  \node[ext] (c) at (0,0) {BREAD\\controller};
+  \node[ctrl, right=1.3cm of c] (h) {CRUMBS\\handlers};
+  \node[ctrl, right=1.1cm of h] (s) {shared\\state};
+  \node[ctrl, right=1.35cm of s] (l) {main\\loop};
+  \node[ctrl, right=0.8cm of l, yshift=0.85cm] (m1) {motor 1\\loops};
+  \node[ctrl, right=0.8cm of l, yshift=-0.85cm] (m2) {motor 2\\loops};
+  \node[plant, right=1.25cm of m1] (d1) {LMD18200,\\motor 1};
+  \node[plant, right=1.25cm of m2] (d2) {LMD18200,\\motor 2};
+  \node[guard, above=1.3cm of l] (e) {e-stop};
+  \node[region, fit=(h) (s) (l) (m1) (m2)] (mcu) {};
+  \node[font=\scriptsize, text=figGrey, anchor=south west] at (mcu.north west) {Nano / Nano Every};
+
+  \draw[<->, thick] (c) -- node[pm, above] {I$^2$C} (h);
+  \draw[sig] (h) -- node[pm, above] {write} (s);
+  \draw[<->, thick] (s) -- node[pm, above] {snapshot} (l);
+  \draw[sig] (l.east) -- ++(0.35,0) |- (m1.west);
+  \draw[sig] (l.east) -- ++(0.35,0) |- (m2.west);
+  \draw[sig] ([yshift=0.15cm]m1.east) -- node[pm, above] {PWM} ([yshift=0.15cm]d1.west);
+  \draw[sig] ([yshift=-0.15cm]d1.west) -- node[pm, below] {count} ([yshift=-0.15cm]m1.east);
+  \draw[sig] ([yshift=0.15cm]m2.east) -- node[pm, above] {PWM} ([yshift=0.15cm]d2.west);
+  \draw[sig] ([yshift=-0.15cm]d2.west) -- node[pm, below] {count} ([yshift=-0.15cm]m2.east);
+  \draw[->, thick, draw=grdLine] (e) -- (l);
+\end{tikzpicture}
+\end{document}

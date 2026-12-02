@@ -1,0 +1,20 @@
+% The holds (docs/firmware/index.md#holds-and-faults).
+\documentclass[border=6pt]{standalone}
+\usepackage{dcmt-fig}
+\begin{document}
+\begin{tikzpicture}
+  \node[stgood] (run) at (0,0) {Running};
+  \node[stsafe] (es) at (0,2.3) {E-stop};
+  \node[stsafe] (wd) at (6.4,0) {Watchdog trip};
+  \node[stsafe] (f) at (0,-2.3) {Stall fault};
+  \node[init] (i) at (-2.4,0) {};
+
+  \draw[tr] (i) -- (run);
+  \draw[tr] ([xshift=-0.25cm]run.north) -- node[trl, fill=none, left] {pressed} ([xshift=-0.25cm]es.south);
+  \draw[tr] ([xshift=0.25cm]es.south) -- node[trl, fill=none, right] {released} ([xshift=0.25cm]run.north);
+  \draw[tr] ([yshift=0.15cm]run.east) -- node[trl, fill=none, above=1pt] {bus silent} ([yshift=0.15cm]wd.west);
+  \draw[tr] ([yshift=-0.15cm]wd.west) -- node[trl, fill=none, below=1pt] {\texttt{CLEAR\_WATCHDOG\_TRIP}} ([yshift=-0.15cm]run.east);
+  \draw[tr] ([xshift=-0.25cm]run.south) -- node[trl, fill=none, left] {stall} ([xshift=-0.25cm]f.north);
+  \draw[tr] ([xshift=0.25cm]f.north) -- node[trl, fill=none, right] {\texttt{CLEAR\_FAULTS}} ([xshift=0.25cm]run.south);
+\end{tikzpicture}
+\end{document}
