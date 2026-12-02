@@ -191,8 +191,9 @@ Nano Every: one frequency per board on either MCU (#68).
 Each board has two 4-terminal encoder headers. The positions below are given in
 one frame, which all three boards share: component side up, backplane connector
 J1 on the left. The terminals then run down the right-hand edge, motor output
-and supply terminals at the top and the encoder headers below them, and each
-list reads from top to bottom.
+and supply terminals at the top and the encoder headers below them (on G3 r1
+only U3's J7/J6 sit above the encoder headers; U2's J4/J5 sit below them, next
+to U2 at the bottom edge), and each list reads from top to bottom.
 Without a stated frame, the same header reads in either order.
 
 | | Upper header | Lower header |
@@ -200,7 +201,7 @@ Without a stated frame, the same header reads in either order.
 | Firmware motor | **1** | **2** |
 | G1 | J3, silk `ENC 2`: `GND, 5V, B, A` | J2, silk `ENC 1`: `GND, 5V, B, A` |
 | G2 | J6–J9, silk `ENCODER 1` (terminal labels on the back): `A, B, 5V, GND` | J2–J5, silk `ENCODER 2`: `A, B, 5V, GND` |
-| G3 | J3, no silk labels: `A, B, 5V, GND` | J2, no silk labels: `A, B, 5V, GND` |
+| G3 | J3, silk `A, B, 5V, 0V`: `A, B, 5V, GND` | J2, silk `A, B, 5V, 0V`: `A, B, 5V, GND` |
 
 The MCU pin each signal terminal reaches:
 
