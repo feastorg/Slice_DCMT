@@ -315,6 +315,23 @@ in #18.
 in `firmware/include/config.h` rather than picking a pin map (#17). Build one
 of the `gen*` environments in `firmware/platformio.ini`.
 
+### Firmware impact
+
+Checked against `main` at 764396f.
+
+- **A G3 firmware block is the `gen2` block with two pins swapped:**
+  `MOTOR1_PWM_PIN` 6 → 9 and `MOTOR1_THERMAL_PIN` 9 → 6. Firmware motor 1 is
+  schematic channel 2 (U3). Motor 2 (D10, D11, D12, D13) is unchanged.
+- **Motor 1's PWM frequency changes.** On the Nano (ATmega328P), D6 is Timer0
+  fast PWM at 976.6 Hz and D9 is Timer1 phase-correct at 490.2 Hz, so motor 1
+  drops to motor 2's frequency. On the Nano Every, D6 is a TCB and D9 is TCA0,
+  both 976.6 Hz (table above). Motor 1's speed-vs-PWM curve may shift, so the
+  speed-loop feedforward needs a fresh sweep on G3.
+- **The A2/A3 encoder header (J3, the upper one) is firmware port 1.** It
+  serves U3, which the schematic numbers channel 2, so the naming question
+  from G1 (silk and nets numbered opposite to the firmware) carries over; the
+  G3 silk avoids it by carrying no channel numbers.
+
 ## Firmware version cannot identify the build
 
 `reply_version` reports `DCMT_MODULE_VER_*`, a constant in
