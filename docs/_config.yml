@@ -42,6 +42,10 @@ defaults:
     values:
       layout: "page"
 
+# Mermaid diagrams in ```mermaid blocks, loaded from jsDelivr
+mermaid:
+  version: "12.3.0"
+
 # Just the Docs theme settings
 just_the_docs:
   logo:
