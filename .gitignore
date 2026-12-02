@@ -39,3 +39,6 @@ working/
 # filter). Per-developer local state, not design intent -- tracking it dirties
 # the working tree every time anyone opens the board.
 *.kicad_prl
+
+# Local gate outputs (DRC, ERC, plots)
+_gate_out/
