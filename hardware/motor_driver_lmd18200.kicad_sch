@@ -3025,7 +3025,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "470u 50V"
+		(property "Value" "680u 35V"
 			(at 73.66 60.0709 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3036,8 +3036,19 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D12.5mm_P5.00mm"
+		(property "Footprint" "Capacitor_THT:CP_Radial_D16.0mm_P7.50mm"
 			(at 70.8152 63.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "EEUFC1V681S"
+			(at 69.85 59.69 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4368,6 +4379,17 @@
 				)
 			)
 		)
+	)
+	(text "Bulk C5: 680u 35V, Panasonic EEUFC1V681S, 16 x 15 mm (16.5 mm\nmax), under the case's 21.6 mm. 35 V covers the custom VS, which\nS1 limits to 28 V. >= 100 uF per amp (SNVS091F p.10). Ripple\n1690 mA rms at 100 kHz x 0.90 at 1 kHz = 1.52 A, against about\n1.5 A rms at 3 A, 50% duty (FC-A catalogue, 1-Sep-25, p.1, p.7)."
+		(exclude_from_sim no)
+		(at 113.03 160.02 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "f96bb38a-6ee3-46a8-8954-2be2fd61b708")
 	)
 	(text "Reset state: R5 holds BRAKE high and the\nroot sheet's 100k holds PWM low, so every\noutput is off until firmware drives them\n(SNVS091F p.8 truth table)."
 		(exclude_from_sim no)
