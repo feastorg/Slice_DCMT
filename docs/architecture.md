@@ -35,13 +35,13 @@ both are used on G1 and G2.
 
 | MCU pin | Function |
 | --- | --- |
-| D2 | E-stop input (internal pull-up) |
+| D2 | E-stop input: the bus line itself on G1 and G2 (internal pull-up); on G3 r1 the buffered line through 1k, and a hardware gate also holds both PWMs low |
 | D5 | Status LED (G2, G3); motor DIRECTION on G1 |
-| D6, D10 | Motor 1 and motor 2 PWM (every generation, after the G2 reworks) |
-| D7–D9, D11–D13 | Direction, brake and thermal flag; assignment differs by generation |
+| D6, D9, D10 | Motor PWM: motor 1 on D6 and motor 2 on D10 on G1 and G2 (after the G2 reworks); motor 1 on D9 and motor 2 on D10 on G3 r1 |
+| D6–D9, D11–D13 | Direction, brake and thermal flag; assignment differs by generation |
 | A0–A3 | Encoder channels: motor 1 on A2/A3, motor 2 on A0/A1 |
 | A4, A5 | I2C data, clock |
-| A6, A7 | Driver current sense: passed to the driver library, never read by the firmware (#67) |
+| A6, A7 | Driver current sense, by firmware motor: G1 A6 = motor 2 (U1), A7 = motor 1 (U2); G2 A6 = motor 1 (U1), A7 = motor 2 (U3); G3 r1 A6 = motor 1 (U3), A7 = motor 2 (U2). Passed to the driver library, never read by the firmware (#67) |
 
 The full per-generation table is in Hardware Revisions, and the firmware's map
 is `firmware/include/config_hardware.h`.
