@@ -21410,17 +21410,6 @@
 		(layer "Edge.Cuts")
 		(uuid "4260f0a8-ef1b-41f3-bf98-9e2ac46a984a")
 	)
-	(gr_text "JP1 OPEN IN LOAF"
-		(at 134.6 83.3 90)
-		(layer "F.SilkS")
-		(uuid "f6e07b2d-a961-4ea7-9fa7-b8a72329ab19")
-		(effects
-			(font
-				(size 0.8 0.8)
-				(thickness 0.12)
-			)
-		)
-	)
 	(gr_text "BUS"
 		(at 172.6 75.8 0)
 		(layer "F.SilkS")
@@ -21677,6 +21666,17 @@
 				(thickness 0.12)
 			)
 			(justify right)
+		)
+	)
+	(gr_text "JP1 OPEN IN LOAF"
+		(at 134.6 83.3 90)
+		(layer "F.SilkS")
+		(uuid "f6e07b2d-a961-4ea7-9fa7-b8a72329ab19")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
 		)
 	)
 	(gr_text "INT"
