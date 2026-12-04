@@ -4036,7 +4036,8 @@
 	)
 	(symbol
 		(lib_id "Connector:Screw_Terminal_01x02")
-		(at 33.02 33.02 180)
+		(at 33.02 30.48 180)
+		(mirror x)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5615,7 +5616,7 @@
 	)
 	(hierarchical_label "PWM"
 		(shape input)
-		(at 15.24 129.54 180)
+		(at 15.24 124.46 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5648,7 +5649,7 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 71.12) (xy 60.96 124.46)
+			(xy 60.96 71.12) (xy 60.96 129.54)
 		)
 		(stroke
 			(width 0)
@@ -5659,7 +5660,7 @@
 	)
 	(wire
 		(pts
-			(xy 60.96 124.46) (xy 78.74 124.46)
+			(xy 60.96 129.54) (xy 78.74 129.54)
 		)
 		(stroke
 			(width 0)
@@ -5692,7 +5693,7 @@
 	)
 	(wire
 		(pts
-			(xy 15.24 129.54) (xy 78.74 129.54)
+			(xy 15.24 124.46) (xy 78.74 124.46)
 		)
 		(stroke
 			(width 0)
@@ -8176,7 +8177,8 @@
 	)
 	(symbol
 		(lib_id "Connector:Screw_Terminal_01x02")
-		(at 223.52 99.06 0)
+		(at 223.52 101.6 0)
+		(mirror x)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -9559,7 +9561,7 @@
 		)
 		(uuid "df612327-bb7c-4f54-8dbf-afd5ab2ea5e1")
 	)
-	(text "Infineon IFX007T (Rev. 1.0), 8-40 V, about 0.45 W per motor at 3 A,\nno heatsink. BTN8982TA and BTN8962TA fit the same land and pins,\nbut are specified for 8-18 V only. The symbol is the BTN8982TA.\n\nPWM  DIR  BRAKE   motor\n 1    1     0     OUTPUT1 high, OUTPUT2 low\n 1    0     0     OUTPUT1 low, OUTPUT2 high\n 0    x     0     brake (outputs joined)\n x    x     1     off (both outputs open)\n\nFrom reset BRAKE is pulled high: off. E-stop holds PWM low: no\ndrive. With +5V gone the INH inputs pull low: off. The 10k in series\nwith each input is from p.21 (above 7k)."
+	(text "Infineon IFX007T (Rev. 1.0), 8-40 V, about 0.45 W per motor at 3 A,\nno heatsink. BTN8982TA and BTN8962TA fit the same land and pins,\nbut are specified for 8-18 V only. The symbol is the BTN8982TA.\n\nPWM  DIR  BRAKE   motor\n 1    1     0     OUTPUT1 high (M-), OUTPUT2 low (M+)\n 1    0     0     OUTPUT1 low (M-), OUTPUT2 high (M+)\n 0    x     0     brake (outputs joined)\n x    x     1     off (both outputs open)\n\nFrom reset BRAKE is pulled high: off. E-stop holds PWM low: no\ndrive. With +5V gone the INH inputs pull low: off. The 10k in series\nwith each input is from p.21 (above 7k)."
 		(exclude_from_sim no)
 		(at 208.28 15.24 0)
 		(effects
@@ -9592,7 +9594,7 @@
 		)
 		(uuid "41aa4176-0c73-4126-9d4a-0e29b56b765e")
 	)
-	(text "Fault flag: the IS pins source 4.1-6.1 mA in a fault\n(p.19), 4.1 V or more across 1k, and under 0.8 V when\nrunning. Q1 or Q3 then pulls the flag low. Over-\ntemperature latches off until BRAKE is high for 4 us (p.15)."
+	(text "Fault flag: the IS pins source 4.1-6.1 mA in a fault\n(p.19), 4.1 V or more across 1k, and under 0.8 V when\nrunning at 5 A. Q1 or Q3 then pulls the flag low. A motor\nstart above about 9 A can trip it briefly. Over-temperature\nlatches off until BRAKE is high for 4 us (p.15)."
 		(exclude_from_sim no)
 		(at 213.36 116.84 0)
 		(effects
