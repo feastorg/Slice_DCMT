@@ -9605,7 +9605,7 @@
 		)
 		(uuid "f7c7f553-701d-45ca-8f80-20fa4c500683")
 	)
-	(text "C5: 680u 35V, Panasonic EEUFC1V681S, 16 x 15 mm. VS is\n28 V max (S1 and S2 rating), not enforced on the board.\nC18 and C8 sit at the VS and GND pins (p.21)."
+	(text "C5: 680u 35V, Panasonic EEUFC1V681S, 16 x 15 mm. VS is\n28 V max (S1 and S2 rating), not enforced on the board.\nThe 1u capacitors are on the back, under the IFX007T\nleads, between the VS and GND pins (p.21)."
 		(exclude_from_sim no)
 		(at 213.36 129.54 0)
 		(effects
