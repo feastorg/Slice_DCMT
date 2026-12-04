@@ -9237,7 +9237,7 @@
 			(color 0 0 0 0)
 		)
 		(uuid "4b90ec1d-8558-47e2-9e5d-5221b0d13e07")
-		(property "Sheetname" "Motor Driver LMD18200 2"
+		(property "Sheetname" "Motor Driver 2"
 			(at 92.71 112.3184 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9248,7 +9248,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Sheetfile" "motor_driver_lmd18200.kicad_sch"
+		(property "Sheetfile" "motor_driver.kicad_sch"
 			(at 92.71 151.7146 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9279,7 +9279,7 @@
 				(justify left)
 			)
 		)
-		(pin "CURR_SENS" input
+		(pin "CURR_SENS" output
 			(at 92.71 143.51 180)
 			(uuid "7850b518-d68d-4e1a-bc0d-84882c09f932")
 			(effects
@@ -9309,7 +9309,7 @@
 				(justify left)
 			)
 		)
-		(pin "THRM_FLAG" input
+		(pin "THRM_FLAG" output
 			(at 92.71 147.32 180)
 			(uuid "e458a7ab-dbd4-4514-83ac-4cff4fef0702")
 			(effects
@@ -9343,7 +9343,7 @@
 			(color 0 0 0 0)
 		)
 		(uuid "634e2c90-e691-4993-8f8b-11c4020f0bdb")
-		(property "Sheetname" "Motor Driver LMD18200 1"
+		(property "Sheetname" "Motor Driver 1"
 			(at 92.71 37.3884 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9354,7 +9354,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "Sheetfile" "motor_driver_lmd18200.kicad_sch"
+		(property "Sheetfile" "motor_driver.kicad_sch"
 			(at 92.71 76.7846 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9385,7 +9385,7 @@
 				(justify left)
 			)
 		)
-		(pin "CURR_SENS" input
+		(pin "CURR_SENS" output
 			(at 92.71 68.58 180)
 			(uuid "1d56de9c-2bb0-4d51-bdab-72295afcc5d1")
 			(effects
@@ -9415,7 +9415,7 @@
 				(justify left)
 			)
 		)
-		(pin "THRM_FLAG" input
+		(pin "THRM_FLAG" output
 			(at 92.71 72.39 180)
 			(uuid "be2ef180-5a57-4561-91bd-f2f6e72e84b3")
 			(effects
@@ -10603,7 +10603,7 @@
 		)
 		(uuid "920183e5-fd0f-495e-b49f-8c4cf81276d1")
 	)
-	(text "E_STOP high = run. Open, low or unwired: ESTOP_OK is low and U5\nholds both driver PWM inputs low: no truth-table row drives the\nmotor (LMD18200 SNVS091F p.8). R10 is 100k, not 1M, for the\nSN74LVC1G17 input leakage (SCES351Y p.6). JP1 BENCH closes the\nline on the bench only: OPEN IN LOAF. D2 reads ESTOP_SNS through\nR12 1k; firmware cannot override the gate."
+	(text "E_STOP high = run. Open, low or unwired: ESTOP_OK is low and U5\nholds both driver PWM inputs low: no state drives a motor.\nR10 is 100k, not 1M, for the SN74LVC1G17 input leakage (SCES351Y\np.6). JP1 BENCH closes the line on the bench only: OPEN IN LOAF.\nD2 reads ESTOP_SNS through R12 1k; firmware cannot override the gate."
 		(exclude_from_sim no)
 		(at 162.56 61.595 0)
 		(effects
@@ -11634,7 +11634,7 @@
 		)
 		(uuid "d3113e6c-f470-4729-89df-76c543481d9a")
 	)
-	(text "R13/R14 100k hold PWM low from reset through the bootloader;\nR5/R6 (driver sheet) hold BRAKE high. PWM low + BRAKE high\n= all outputs off (SNVS091F p.8). PWM1 on D10 and PWM2 on D9\nshare Timer1 on the Nano and TCA0 on the Nano Every (#68)."
+	(text "R13/R14 100k hold PWM low from reset through the bootloader;\nR5/R6 (driver sheet) hold BRAKE high, so every output is off.\nPWM1 on D10 and PWM2 on D9 share Timer1 on the Nano and TCA0\non the Nano Every (#68)."
 		(exclude_from_sim no)
 		(at 162.56 140.97 0)
 		(effects
