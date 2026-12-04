@@ -331,8 +331,9 @@ Checked against `main` at 764396f.
 - **`brake()` must change.** It sets BRAKE high and PWM full on. On G3 BRAKE
   high turns the outputs off, so the motor coasts. BRAKE low with PWM 0 brakes
   every generation.
-- **Motor direction:** DIR high drives the upper motor terminal positive, as on
-  G2. The marks differ: that terminal is `M1-`/`M2-` on G2 and `M+` on G3.
+- **Motor direction:** DIR high drives the upper motor terminal positive, and the
+  upper terminal is marked `M-`, both as on G2. A motor wired by the marks turns
+  the same way on both.
 - **The A2/A3 encoder header (J3, the upper one) is firmware port 1.** It
   serves U3, which the schematic numbers channel 2, so the naming question
   from G1 (silk and nets numbered opposite to the firmware) carries over; the

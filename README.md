@@ -20,20 +20,26 @@ bulk capacitors are rated 35 V and the fuses 32 V.
 The IFX007T (datasheet Rev. 1.0) is an integrated half-bridge for 8-40 V. At 3 A
 a motor's pair loses about 0.45 W, so it needs no heatsink. It replaces the
 LMD18200, which loses up to 11.5 W at 3 A and cannot be cooled inside the case.
+The board is 2 oz copper on 1.6 mm. The motor and supply paths are at least 2.5 mm
+wide.
 
 - **What could replace it:** the BTN8982TA and BTN8962TA have the same pins and
   footprint. They are specified for 8-18 V, so use them on 12 V supplies only.
 - **It has no useful current limit.** It limits at 55-98 A (p.15). F1 and F2
   protect the wiring and tracks instead.
 - **Faults:** the thermal flag (THRM1, THRM2) goes low on over-temperature or
-  over-current. Over-temperature latches off until BRAKE goes high for 4 µs.
+  over-current. A motor start above about 9 A can trip it briefly.
+  Over-temperature latches off until BRAKE goes high for 4 µs.
 
 | PWM | DIR | BRAKE | Motor |
 |---|---|---|---|
-| 1 | 1 | 0 | `M+` high, `M-` low |
-| 1 | 0 | 0 | `M+` low, `M-` high |
+| 1 | 1 | 0 | `M-` high, `M+` low |
+| 1 | 0 | 0 | `M-` low, `M+` high |
 | 0 | any | 0 | brake |
 | any | any | 1 | off |
+
+`M-` is the upper terminal and `M+` the lower one, as on G2, so a motor wired by
+the marks turns the same way as on G2.
 
 The motors are off from reset, because BRAKE is pulled high. E-stop holds PWM
 low, so the motors are not driven.
@@ -78,8 +84,8 @@ duty, so firmware must scale by duty. The INA282 has the same pins and gain.
 
 ## Front edge, top to bottom
 
-J7 motor (`M+`/`M-`), J6 supply (`-`/`+` under `PWR`), J3 encoder, J2 encoder,
-J4 supply (`-`/`+` under `PWR`), J5 motor (`M+` above the block, `M-` below). The U3 channel uses J7/J6/J3, the
+J7 motor (`M-`/`M+`), J6 supply (`-`/`+` under `PWR`), J3 encoder, J2 encoder,
+J4 supply (`-`/`+` under `PWR`), J5 motor (`M-`/`M+`). The U3 channel uses J7/J6/J3, the
 U2 channel J4/J5/J2. For which firmware motor each one is, see
 [hardware revisions](docs/hardware-revisions.md).
 
