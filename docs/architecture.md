@@ -11,11 +11,12 @@ capabilities, refusals, watchdog, e-stop, faults) is in the
 
 ## 🧠 Purpose
 
-This Slice drives two brushed DC motors, each through an LMD18200 H-bridge,
-under commands from the BREAD controller over CRUMBS I2C. Both motors share one
-control mode: open loop (signed PWM per motor) or, with quadrature encoders
-fitted, closed-loop position or speed. A hardware e-stop, a command watchdog
-and latched stall faults each brake both motors.
+This Slice drives two brushed DC motors, each through an H-bridge (an LMD18200
+on G1 and G2, two IFX007T half-bridges on G3), under commands from the BREAD
+controller over CRUMBS I2C. Both motors share one control mode: open
+loop (signed PWM per motor) or, with quadrature encoders fitted, closed-loop
+position or speed. A hardware e-stop, a command watchdog and latched stall
+faults each brake both motors.
 
 ## 🔌 Interfaces
 
@@ -51,10 +52,10 @@ is `firmware/include/config_hardware.h`.
 - Logic power (5 V): on G1, the Nano's own regulator, fed +12V on VIN. On G2
   and G3, an AP63205 buck converter from +12V; the Nano's VIN is unconnected.
   The encoder headers, the status LED and the Qwiic connector take this rail.
-- High-current domain: each LMD18200 is fed from its motor's selector, either
-  backplane +12V or that motor's separate supply input. G1 and G2 share one
-  ground between logic and drivers. G3 separates driver ground (`GNDPWR`) and
-  joins it to logic ground at one net tie (NT1).
+- High-current domain: each motor's driver is fed from that motor's selector,
+  either backplane +12V or a separate supply input, on G3 through a 5 A
+  fuse. G1 and G2 share one ground between logic and drivers. G3 separates
+  driver ground (`GNDPWR`) and joins it to logic ground at one net tie (NT1).
 
 ## 🧱 Firmware
 

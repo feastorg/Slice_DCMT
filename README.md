@@ -1,26 +1,56 @@
 # DC Motor Driver IC Carrier
 
 DC Motor Driver IC Carrier Slice for BREAD: two brushed DC motor channels, each
-an LMD18200 H-bridge with current sense and a thermal flag, driven by an Arduino
-Nano, with two quadrature encoder inputs.
+an H-bridge of two Infineon IFX007T half-bridges with a fuse, current sense and
+a fault flag, driven by an Arduino Nano, with two quadrature encoder inputs.
 
 ## Ratings (G3 r1)
 
 | | Per channel | Condition |
 |---|---|---|
-| Continuous motor current, external supply (J4/J6, S1/S2 on `EXT`) | 3 A | the LMD18200's continuous rating (TI SNVS091F p.1), with a bolt-on heatsink of 6.4 °C/W or better (below), ambient up to 35 °C |
+| Continuous motor current, external supply (J4/J6, S1/S2 on `EXT`) | 3 A | no heatsink, ambient up to 35 °C |
 | Continuous motor current from the backplane (S1/S2 on `BUS`) | 1.5 A | the slot current is not defined in the slice interface; Loaf_x004's jack is 8 A for the whole loaf |
-| External supply voltage (VS) | 12-28 V | 12 V minimum for VS operation (SNVS091F p.3); 28 V is the slide-switch limit, which is not yet confirmed from a C&K datasheet |
+| External supply voltage (VS) | 12-28 V | 28 V is the S1/S2 rating (C&K 1000 series, 6 A at 28 V DC) |
 
-The 28 V limit comes from S1/S2's rating alone: nothing on the board enforces
-it. The LMD18200 runs to 55 V (SNVS091F p.3), but the bulk capacitors are
-rated 35 V, so an external supply above 28 V is outside this board's rating.
+Nothing on the board enforces the 28 V limit. The IFX007T runs to 40 V, but the
+bulk capacitors are rated 35 V and the fuses 32 V.
 
-The board is 2 oz copper on 1.6 mm. Motor and supply paths are sized for 3 A
-per channel and 6 A on the shared +12V run (IPC-2221, external layer, 10 °C
-rise: 0.67 mm and 1.75 mm at 2 oz). Each VS pour runs to its driver's pin 6:
-about 303 mm² of F.Cu for U2 and 195 mm² for U3, short of the 1 in² (645
-mm²) SNVS091F p.11 suggests, because B.Cu is the continuous GNDPWR plane.
+## Motor driver
+
+The IFX007T (datasheet Rev. 1.0) is an integrated half-bridge for 8-40 V. At 3 A
+a motor's pair loses about 0.45 W, so it needs no heatsink. It replaces the
+LMD18200, which loses up to 11.5 W at 3 A and cannot be cooled inside the case.
+
+- **What could replace it:** the BTN8982TA and BTN8962TA have the same pins and
+  footprint. They are specified for 8-18 V, so use them on 12 V supplies only.
+- **It has no useful current limit.** It limits at 55-98 A (p.15). F1 and F2
+  protect the wiring and tracks instead.
+- **Faults:** the thermal flag (THRM1, THRM2) goes low on over-temperature or
+  over-current. Over-temperature latches off until BRAKE goes high for 4 µs.
+
+| PWM | DIR | BRAKE | Motor |
+|---|---|---|---|
+| 1 | 1 | 0 | `M+` high, `M-` low |
+| 1 | 0 | 0 | `M+` low, `M-` high |
+| 0 | any | 0 | brake |
+| any | any | 1 | off |
+
+The motors are off from reset, because BRAKE is pulled high. E-stop holds PWM
+low, so the motors are not driven.
+
+**Firmware:** `brake()` in the LMD18200 library sets BRAKE high and PWM full on.
+On G3 that lets the motor coast. It must set BRAKE low and PWM 0, which brakes
+G1, G2 and G3.
+
+## Fuses
+
+F1 and F2 are 5 A, 32 V mini blade fuses (Littelfuse 0297005.WXNV) in Keystone
+3568 holders, one per motor supply. They hold 3 A continuous.
+
+Under PWM the supply current is lower than the motor current, so a motor stalled
+at part duty can draw more than 5 A without blowing the fuse.
+
+## Bulk capacitors
 
 Each channel's bulk capacitor (C5 at U2, C10 at U3) is a 680 µF 35 V low-ESR
 electrolytic, Panasonic EEUFC1V681S: 16 × 15 mm, so at most 16.5 mm tall under
@@ -37,50 +67,14 @@ So on a Nano at 3 A and 50 % duty the capacitor runs slightly past its rated
 ripple. The rating holds at 105 °C, and the catalogue gives no figure for lower
 temperatures; in a 35 °C lab the can runs well below 105 °C, so the expected
 cost is shorter life rather than failure, but no datasheet figure backs that.
-Below about 2.9 A, or away from 50 % duty, the ripple falls under 1.44 A. 680
-µF is above the LMD18200's 100 µF per amp (SNVS091F p.10).
-
-## Heatsinks and the case
-
-Each driver stands upright at one A end of the board with its tab (pin 7, GND)
-facing out through a window in the case end wall, so any off-the-shelf bolt-on
-TO-220 heatsink fits it: bolt it to the tab outside the case with thermal
-compound and no insulator.
-
-| | +A end (U3) | −A end (U2) |
-|---|---|---|
-| Tab back face | A +52.3 (the outer face of the end wall) | A −52.3 |
-| Tab across E | E 40.4-60.6, centre E 50.5 | E 46.3-66.5, centre E 56.4 |
-| Tab screw hole (Ø3.81) | E 50.5, about 17.8 mm above the board top (N +16.5) | E 56.4, N +16.5 |
-| Clear of | | the Nano USB port, E 30-43 |
-
-The tab top is about 20.6 mm above the board (N +19.3), 1 mm under the roof.
-A heatsink must stay inside the slice's 29.6 mm N band. The end-wall windows,
-and keeping the ear screws (slot interface `retention.driver_access`) reachable
-with a heatsink fitted, are a follow-up in bread-mechanical.
-
-### Rating
-
-At 3 A two switches conduct, at up to 0.6 Ω each over temperature, and the
-supply draws up to 25 mA (SNVS091F p.3-4): about 11.5 W per driver at VS 28 V.
-With θJC 1.0 °C/W (p.3), 0.4 °C/W of compound, a 35 °C lab and the 125 °C
-operating junction limit (p.3), that needs a heatsink of 6.4 °C/W or better.
-A common off-the-shelf bolt-on TO-220 heatsink of that class covers it; check
-its datasheet figure at about 10 W, natural convection, and that it fits the
-envelope above. 3 A is also the LMD18200's absolute maximum (p.3), so the
-board runs at the part's limit, not below it.
-
-The drivers protect themselves: the thermal flag (THRM1, THRM2) goes low at
-145 °C and the output shuts down at 170 °C (SNVS091F p.4).
+Below about 2.9 A, or away from 50 % duty, the ripple falls under 1.44 A.
 
 ## Current sense
 
-R1/R2 are 3.65 kΩ, so 3 A at the maximum 450 µA/A sensitivity stays at 5 V
-(SNVS091F p.3, p.10). With 300-450 µA/A over temperature, one amp reads 1.10-1.64 V,
-224-336 counts on the Nano's 10-bit ADC at 5 V (about 282 counts at the typical
-377 µA/A). A 10 kΩ series resistor sits at A6 and A7. The output only sources
-while the bridge drives, so the filtered reading is about current × PWM duty
-(SNVS091F p.10); firmware must scale by duty.
+A 10 mΩ shunt in each motor's supply and an INA240A2 (50 V/V) give 0.5 V/A at
+A6 and A7: 1.5 V at 3 A and 2.5 V at the fuse's 5 A. One ADC count (4.88 mV) is
+9.8 mA. The reading is the average supply current, about motor current × PWM
+duty, so firmware must scale by duty. The INA282 has the same pins and gain.
 
 ## Front edge, top to bottom
 

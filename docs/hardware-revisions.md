@@ -38,7 +38,8 @@ recoverable from git history if that provenance is ever wanted.
 ## Pin maps
 
 Nano footprint pad → Arduino pin: pad 5 = D2, pad 8 = D5, pad 13 = D10,
-pads 19–22 = A0–A3. LMD18200: pin 3 = DIRECTION, 4 = BRAKE, 5 = PWM.
+pads 19–22 = A0–A3. LMD18200 (G1 and G2): pin 3 = DIRECTION,
+4 = BRAKE, 5 = PWM. G3 uses two IFX007T half-bridges per motor.
 
 | Arduino pin | G1 | G2 (**as fabricated** — see reworks below) | G3 (r1, 11-2026) |
 |---|---|---|---|
@@ -327,6 +328,11 @@ Checked against `main` at 764396f.
   drops to motor 2's frequency. On the Nano Every, D6 is a TCB and D9 is TCA0,
   both 976.6 Hz (table above). Motor 1's speed-vs-PWM curve may shift, so the
   speed-loop feedforward needs a fresh sweep on G3.
+- **`brake()` must change.** It sets BRAKE high and PWM full on. On G3 BRAKE
+  high turns the outputs off, so the motor coasts. BRAKE low with PWM 0 brakes
+  every generation.
+- **Motor direction:** DIR high drives the upper motor terminal positive, as on
+  G2. The marks differ: that terminal is `M1-`/`M2-` on G2 and `M+` on G3.
 - **The A2/A3 encoder header (J3, the upper one) is firmware port 1.** It
   serves U3, which the schematic numbers channel 2, so the naming question
   from G1 (silk and nets numbered opposite to the firmware) carries over; the
