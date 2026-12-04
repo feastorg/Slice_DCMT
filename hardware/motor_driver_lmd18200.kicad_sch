@@ -2950,7 +2950,7 @@
 		(in_pos_files yes)
 		(dnp no)
 		(uuid "6e2e1878-5510-478f-94aa-cda0f57739c1")
-		(property "Reference" "C7"
+		(property "Reference" "C18"
 			(at 90.424 57.658 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3018,7 +3018,7 @@
 					(unit 1)
 				)
 				(path "/66043bca-a260-4915-9fce-8a51d324c687/634e2c90-e691-4993-8f8b-11c4020f0bdb"
-					(reference "C7")
+					(reference "C18")
 					(unit 1)
 				)
 			)
