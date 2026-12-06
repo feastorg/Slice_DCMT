@@ -8264,7 +8264,7 @@
 	)
 	(symbol
 		(lib_id "Motor:Motor_DC")
-		(at 241.3 99.06 0)
+		(at 241.3 101.6 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
