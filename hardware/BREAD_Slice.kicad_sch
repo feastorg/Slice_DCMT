@@ -6404,7 +6404,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Module:Arduino_Nano"
+		(property "Footprint" "KMLib_Boards_Modules:Arduino_Nano_Headers"
 			(at 40.64 143.51 0)
 			(hide yes)
 			(show_name no)
