@@ -11,11 +11,12 @@ capabilities, refusals, watchdog, e-stop, faults) is in the
 
 ## 🧠 Purpose
 
-This Slice drives two brushed DC motors, each through an LMD18200 H-bridge,
-under commands from the BREAD controller over CRUMBS I2C. Both motors share one
-control mode: open loop (signed PWM per motor) or, with quadrature encoders
-fitted, closed-loop position or speed. A hardware e-stop, a command watchdog
-and latched stall faults each brake both motors.
+This Slice drives two brushed DC motors, each through an H-bridge (an LMD18200
+on G1 and G2, two IFX007T half-bridges on G3), under commands from the BREAD
+controller over CRUMBS I2C. Both motors share one control mode: open
+loop (signed PWM per motor) or, with quadrature encoders fitted, closed-loop
+position or speed. A hardware e-stop, a command watchdog and latched stall
+faults each brake both motors.
 
 ## 🔌 Interfaces
 
@@ -35,13 +36,13 @@ both are used on G1 and G2.
 
 | MCU pin | Function |
 | --- | --- |
-| D2 | E-stop input (internal pull-up) |
+| D2 | E-stop input: the bus line itself on G1 and G2 (internal pull-up); on G3 r1 the buffered line through 1k, and a hardware gate also holds both PWMs low |
 | D5 | Status LED (G2, G3); motor DIRECTION on G1 |
-| D6, D10 | Motor 1 and motor 2 PWM (every generation, after the G2 reworks) |
-| D7–D9, D11–D13 | Direction, brake and thermal flag; assignment differs by generation |
+| D6, D9, D10 | Motor PWM: motor 1 on D6 and motor 2 on D10 on G1 and G2 (after the G2 reworks); motor 1 on D9 and motor 2 on D10 on G3 r1 |
+| D6–D9, D11–D13 | Direction, brake and thermal flag; assignment differs by generation |
 | A0–A3 | Encoder channels: motor 1 on A2/A3, motor 2 on A0/A1 |
 | A4, A5 | I2C data, clock |
-| A6, A7 | Driver current sense: passed to the driver library, never read by the firmware (#67) |
+| A6, A7 | Driver current sense, by firmware motor: G1 A6 = motor 2 (U1), A7 = motor 1 (U2); G2 A6 = motor 1 (U1), A7 = motor 2 (U3); G3 r1 A6 = motor 1 (U3), A7 = motor 2 (U2). Passed to the driver library, never read by the firmware (#67) |
 
 The full per-generation table is in Hardware Revisions, and the firmware's map
 is `firmware/include/config_hardware.h`.
@@ -51,10 +52,10 @@ is `firmware/include/config_hardware.h`.
 - Logic power (5 V): on G1, the Nano's own regulator, fed +12V on VIN. On G2
   and G3, an AP63205 buck converter from +12V; the Nano's VIN is unconnected.
   The encoder headers, the status LED and the Qwiic connector take this rail.
-- High-current domain: each LMD18200 is fed from its motor's selector, either
-  backplane +12V or that motor's separate supply input. G1 and G2 share one
-  ground between logic and drivers. G3 separates driver ground (`GNDPWR`) and
-  joins it to logic ground at one net tie (NT1).
+- High-current domain: each motor's driver is fed from that motor's selector,
+  either backplane +12V or a separate supply input, on G3 through a 5 A
+  fuse. G1 and G2 share one ground between logic and drivers. G3 separates
+  driver ground (`GNDPWR`) and joins it to logic ground at one net tie (NT1).
 
 ## 🧱 Firmware
 
