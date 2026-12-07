@@ -1,8 +1,85 @@
-# DC Motor Driver IC Carrier
+# DC Motor Driver IC Carrier (DCMT)
 
-DC Motor Driver IC Carrier Slice for BREAD: two brushed DC motor channels, each
-an H-bridge of two Infineon IFX007T half-bridges with a fuse, current sense and
-a fault flag, driven by an Arduino Nano, with two quadrature encoder inputs.
+DCMT drives two brushed DC motors for actuation experiments. Each
+channel is an H-bridge of two Infineon IFX007T half-bridges (U2 and U7
+for motor 1, U3 and U8 for motor 2) with a fuse, current sense and a
+fault flag, driven by an Arduino Nano, with a quadrature encoder input
+per motor.
+
+**Board:** S, 70 × 100 mm · **MCU:** Arduino Nano, socketed ·
+**Generation:** G3 · details in [`slice.yaml`](slice.yaml)
+
+**Site:** [schematic, board renders, fab outputs and case](https://feastorg.github.io/Slice_DCMT/)
+
+## Connections
+
+All on the front edge, starting from the end opposite the status LED
+(D1). The silkscreen marks each terminal.
+
+| Ref | Label on the board | What it carries |
+| --- | --- | --- |
+| J7 | `M-`, `M+` | Motor 2: pin 2 `M-` (OUTPUT1), pin 1 `M+` (OUTPUT2) |
+| J6 | `PWR`: `-`, `+` | Motor 2 external supply: pin 2 `-` (GNDPWR), **pin 1 `+`** |
+| J3 | `A`, `B`, `5V`, `0V` | Encoder 2: pin 4 A, pin 3 B, pin 2 +5V out, pin 1 GND |
+| J2 | `A`, `B`, `5V`, `0V` | Encoder 1: pin 4 A, pin 3 B, pin 2 +5V out, pin 1 GND |
+| J4 | `PWR`: `-`, `+` | Motor 1 external supply: pin 2 `-` (GNDPWR), **pin 1 `+`** |
+| J5 | `M-`, `M+` | Motor 1: pin 2 `M-` (OUTPUT1), pin 1 `M+` (OUTPUT2) |
+
+On J4 and J6 the `+` terminal, pin 1, is the one toward the status LED's
+end. Each supply terminal feeds its motor only with its slide
+switch (S1 for motor 1, S2 for motor 2) on `EXT`; on `BUS` the motor runs
+from the bus +12V. Each motor supply passes its fuse, F1 or F2. For which
+firmware motor each channel is on each board generation, see
+[hardware revisions](docs/hardware-revisions.md).
+
+## Nano pin map
+
+G3 (r1, 11-2026). G1 and G2 use other pins; see
+[hardware revisions](docs/hardware-revisions.md).
+
+| Pin | Net | Purpose |
+| --- | --- | --- |
+| D2 | ESTOP_SNS | E-stop input, LOW = stop: reads the gated e-stop through R12 (1k) |
+| D3 | INT | slot bus INT |
+| D4 | SYNC | slot bus SYNC |
+| D5 | LED | status LED D1 (WS2812B-4020) |
+| D6 | THRM2 | motor 2 fault flag |
+| D7 | DIR2 | motor 2 direction |
+| D8 | BR2 | motor 2 brake |
+| D9 | PWM2 | motor 2 PWM, through the e-stop gate U5 |
+| D10 | PWM1 | motor 1 PWM, through the e-stop gate U5 |
+| D11 | DIR1 | motor 1 direction |
+| D12 | BR1 | motor 1 brake |
+| D13 | THRM1_B | motor 1 fault flag, buffered by U6 |
+| A0 / A1 | B1 / A1 | encoder 1 (J2) |
+| A2 / A3 | B2 / A2 | encoder 2 (J3) |
+| A4 / A5 | I2C_DAT / I2C_CLK | slot bus I2C |
+| A6 | CSENS2 | motor 2 current sense |
+| A7 | CSENS1 | motor 1 current sense |
+
+**E-stop.** Bus pin 6 reaches U4 (SN74LVC1G17) through R9 (1k), with
+R10 (100k) to GND. U4's output, ESTOP_OK, gates both PWM lines in U5
+(SN74LVC2G08): an open, low or unwired line holds both drivers' PWM
+inputs low, and firmware cannot override the gate. JP1 (`BENCH`) ties
+the line high for bench use; the silkscreen reads `JP1 OPEN IN LOAF`.
+
+## Status
+
+- Built: G3 is not yet built. Its silkscreen title reads "G3 r1 11-2026".
+- Tested: the [bench records](docs/bench/README.md) cover the firmware on
+  G1 and G2 boards; none covers G3.
+- Known issues: G3 has no firmware profile yet
+  ([#18](https://github.com/feastorg/Slice_DCMT/issues/18)), `brake()`
+  does not brake on G3 ([#141](https://github.com/feastorg/Slice_DCMT/issues/141)),
+  and the template fix pack is not yet applied to the board
+  ([#121](https://github.com/feastorg/Slice_DCMT/issues/121)). The rest
+  are in [open issues](https://github.com/feastorg/Slice_DCMT/issues).
+
+## Use
+
+Firmware: [`firmware/`](firmware/README.md) in this repo (PlatformIO),
+with build environments for G1 and G2 boards. It has no G3 environment
+yet (#18).
 
 ## Ratings (G3 r1)
 
@@ -81,17 +158,6 @@ A 10 mΩ shunt in each motor's supply and an INA240A2 (50 V/V) give 0.5 V/A at
 A6 and A7: 1.5 V at 3 A and 2.5 V at the fuse's 5 A. One ADC count (4.88 mV) is
 9.8 mA. The reading is the average supply current, about motor current × PWM
 duty, so firmware must scale by duty. The INA282 has the same pins and gain.
-
-## Front edge, top to bottom
-
-J7 motor (`M-`/`M+`), J6 supply (`-`/`+` under `PWR`), J3 encoder, J2 encoder,
-J4 supply (`-`/`+` under `PWR`), J5 motor (`M-`/`M+`). The U3 channel uses J7/J6/J3, the
-U2 channel J4/J5/J2. For which firmware motor each one is, see
-[hardware revisions](docs/hardware-revisions.md).
-
-## Documentation
-
-Please refer to the [docs](/docs) for more info.
 
 ---
 
