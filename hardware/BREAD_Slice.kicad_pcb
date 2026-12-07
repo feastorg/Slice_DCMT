@@ -28000,7 +28000,7 @@
 		)
 	)
 	(gr_text "INT"
-		(at 127.2000 91.6900 315)
+		(at 127.8000 93.2900 315)
 		(layer "F.SilkS")
 		(uuid "1b69e4f8-0692-4f77-b4ee-2aa967934f3a")
 		(effects
@@ -28155,15 +28155,15 @@
 		)
 	)
 	(gr_text "ESTOP"
-		(at 128.6000 91.4500 315)
-		(layer "F.SilkS")
+		(at 130.543809 91.022 0)
+		(layer "B.SilkS")
 		(uuid "a4eb21c6-285b-40a9-9401-daa21a94bf6e")
 		(effects
 			(font
-				(size 0.8 0.6)
+				(size 0.8 0.8)
 				(thickness 0.15)
 			)
-			(justify left top)
+			(justify mirror)
 		)
 	)
 	(gr_text "12V->5V Reg"
