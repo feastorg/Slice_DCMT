@@ -28000,102 +28000,111 @@
 		)
 	)
 	(gr_text "INT"
-		(at 129.591428 93.572 0)
+		(at 127.2000 91.6900 315)
 		(layer "F.SilkS")
 		(uuid "1b69e4f8-0692-4f77-b4ee-2aa967934f3a")
 		(effects
 			(font
-				(size 0.8 0.8)
+				(size 0.8 0.6)
 				(thickness 0.15)
 			)
+			(justify left top)
 		)
 	)
 	(gr_text "12V"
-		(at 129.781905 80.872 0)
+		(at 127.8000 79.7900 315)
 		(layer "F.SilkS")
 		(uuid "c123b7b0-ae2a-4e7f-8f2f-2c1d5da3c633")
 		(effects
 			(font
-				(size 0.8 0.8)
+				(size 0.8 0.6)
 				(thickness 0.15)
 			)
+			(justify left top)
 		)
 	)
 	(gr_text "SCL"
-		(at 129.781905 83.422 0)
+		(at 127.3000 83.7300 315)
 		(layer "F.SilkS")
 		(uuid "cdbac3ad-7252-4da8-b1a5-17f3fd6da071")
 		(effects
 			(font
-				(size 0.8 0.8)
+				(size 0.8 0.6)
 				(thickness 0.15)
 			)
+			(justify left top)
 		)
 	)
 	(gr_text "12V"
-		(at 129.781905 98.672 0)
+		(at 127.7000 98.5700 315)
 		(layer "F.SilkS")
 		(uuid "9df668bf-bebf-4dec-966a-142dba02c17a")
 		(effects
 			(font
-				(size 0.8 0.8)
+				(size 0.8 0.6)
 				(thickness 0.15)
 			)
+			(justify left top)
 		)
 	)
 	(gr_text "SDA"
-		(at 129.800952 85.972 0)
+		(at 127.3000 86.2700 315)
 		(layer "F.SilkS")
 		(uuid "93d30b6c-2fda-4157-8fed-8b47de76622c")
 		(effects
 			(font
-				(size 0.8 0.8)
+				(size 0.8 0.6)
 				(thickness 0.15)
 			)
+			(justify left top)
 		)
 	)
 	(gr_text "GND"
-		(at 129.89619 78.322 0)
+		(at 128.0000 77.4500 315)
 		(layer "F.SilkS")
 		(uuid "e5ebaa88-8326-4332-bba7-177075b7e718")
 		(effects
 			(font
-				(size 0.8 0.8)
+				(size 0.8 0.6)
 				(thickness 0.15)
 			)
+			(justify left top)
 		)
 	)
 	(gr_text "GND"
-		(at 129.89619 88.522 0)
+		(at 127.6000 88.4100 315)
 		(layer "F.SilkS")
 		(uuid "ca43813f-cdeb-43ce-95f2-65d4fc1ba78c")
 		(effects
 			(font
-				(size 0.8 0.8)
+				(size 0.8 0.6)
 				(thickness 0.15)
 			)
+			(justify left top)
 		)
 	)
 	(gr_text "GND"
-		(at 129.89619 101.172 0)
+		(at 127.6000 101.1100 315)
 		(layer "F.SilkS")
 		(uuid "9726889f-03e5-4615-8c00-0f43fe96c449")
 		(effects
 			(font
-				(size 0.8 0.8)
+				(size 0.8 0.6)
 				(thickness 0.15)
 			)
+			(justify left top)
 		)
 	)
 	(gr_text "SYNC"
-		(at 130.22 96.122 0)
+		(at 127.8000 95.8300 315)
 		(layer "F.SilkS")
 		(uuid "60784696-3451-489b-94de-db0a22cdd884")
 		(effects
 			(font
-				(size 0.8 0.8)
+				(size 0.8 0.6)
 				(thickness 0.15)
 			)
+			(justify left top)
 		)
 	)
 	(gr_text "BREAD Slice\nDC Motor Driver IC Carrier\nSLC_DCMT\nG3 r1 11-2026"
@@ -28146,15 +28155,15 @@
 		)
 	)
 	(gr_text "ESTOP"
-		(at 130.543809 91.022 0)
-		(layer "B.SilkS")
+		(at 128.6000 91.4500 315)
+		(layer "F.SilkS")
 		(uuid "a4eb21c6-285b-40a9-9401-daa21a94bf6e")
 		(effects
 			(font
-				(size 0.8 0.8)
+				(size 0.8 0.6)
 				(thickness 0.15)
 			)
-			(justify mirror)
+			(justify left top)
 		)
 	)
 	(gr_text "12V->5V Reg"
