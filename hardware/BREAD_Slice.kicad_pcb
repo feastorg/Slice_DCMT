@@ -6880,7 +6880,7 @@
 				(pins "1")
 			)
 		)
-		(attr smd)
+		(attr smd exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_text user "Heat Sink"
 			(at 0 -6.7 0)
@@ -16151,6 +16151,17 @@
 			(uuid "4d37388b-522c-4c03-bdb7-3508473c8fa6")
 		)
 		(embedded_fonts no)
+		(model "${KMLIB_LOCAL}/3dmodels/IC_SMD.3dshapes/WS2812B-4020.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
