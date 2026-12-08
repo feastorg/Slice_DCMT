@@ -32,15 +32,15 @@ jobs:
   # (error-severity) schematic-parity gate, every library reference resolving,
   # and un-swapped Makefile targets. Green here means the board is done.
   validate-board:
-    uses: feastorg/bread-infra/.github/workflows/validate-board.yml@v1.10.0
+    uses: feastorg/bread-infra/.github/workflows/validate-board.yml@v1.11.0
 
   kibot:
-    uses: feastorg/bread-infra/.github/workflows/kibot-ci.yml@v1.10.0
+    uses: feastorg/bread-infra/.github/workflows/kibot-ci.yml@v1.11.0
 
   # The board's 3D-printed case, from its format, core and slice.yaml. Fails if the case does not fit the board:
   # remove this job, and build-case from deploy-pages' needs and with_case, for a board with no format.
   build-case:
-    uses: feastorg/bread-infra/.github/workflows/build-case.yml@v1.10.0
+    uses: feastorg/bread-infra/.github/workflows/build-case.yml@v1.11.0
 
   # Publishing only makes sense for the canonical branch.
   gen-kibot-index:
@@ -48,7 +48,7 @@ jobs:
     # It commits the KiBot index and board renders to main.
     permissions:
       contents: write
-    uses: feastorg/bread-infra/.github/workflows/publish-kibot.yml@v1.10.0
+    uses: feastorg/bread-infra/.github/workflows/publish-kibot.yml@v1.11.0
     needs: [kibot]
     with:
       kibot_run_id: ${{ needs.kibot.outputs.kibot_run_id }}
@@ -60,7 +60,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    uses: feastorg/bread-infra/.github/workflows/deploy-pages.yml@v1.10.0
+    uses: feastorg/bread-infra/.github/workflows/deploy-pages.yml@v1.11.0
     needs: [gen-kibot-index, kibot, build-case]
     with:
       kibot_run_id: ${{ needs.kibot.outputs.kibot_run_id }}
