@@ -6,15 +6,16 @@ description: "High-level architecture: electrical, firmware, and mechanical desi
 Overview of the electrical, firmware, and mechanical design of this Slice.
 Generation-specific detail (pin maps, reworks, connector order) is in
 [Hardware Revisions](hardware-revisions.md); firmware behaviour (modes,
-capabilities, refusals, watchdog, e-stop, faults) is in the
+refusals, watchdog, e-stop, faults) is drawn in [Firmware](firmware/index.md),
+and the serial commands are in the
 [firmware README](https://github.com/feastorg/Slice_DCMT/blob/main/firmware/README.md).
 
 ## 🧠 Purpose
 
 This Slice drives two brushed DC motors, each through an H-bridge (an LMD18200
 on G1 and G2, two IFX007T half-bridges on G3), under commands from the BREAD
-controller over CRUMBS I2C. Both motors share one control mode: open
-loop (signed PWM per motor) or, with quadrature encoders fitted, closed-loop
+controller over CRUMBS I2C. Each motor runs its own control mode: open
+loop (signed PWM) or, with a quadrature encoder fitted, closed-loop
 position or speed. A hardware e-stop, a command watchdog and latched stall
 faults each brake both motors.
 
@@ -59,9 +60,10 @@ is `firmware/include/config_hardware.h`.
 
 ## 🧱 Firmware
 
-PlatformIO, Arduino framework. One build per board generation and MCU:
-`gen1_nano`, `gen2_nano`, `gen1_nanoevery`, `gen2_nanoevery`. Closed-loop speed
-is built by default on the Nano Every only (`DCMT_ENABLE_SPEED_LOOP`).
+PlatformIO, Arduino framework. [Firmware](firmware/index.md) draws the
+structure, the loop, the modes and the holds, and lists every build. The
+base builds are `gen1_nano`, `gen2_nano`, `gen1_nanoevery` and
+`gen2_nanoevery`; G3 has no build yet.
 
 - `setup()` enables the e-stop input, starts CRUMBS on the I2C address and
   registers the command handlers, starts both drivers at zero output, then

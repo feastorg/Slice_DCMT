@@ -1,0 +1,15 @@
+flowchart TD
+    S(["motor control"]):::start --> H{{"hold?"}}:::dec
+    H -- yes --> HB["brake both,<br/>setpoints follow encoders"]:::safe
+    H -- no --> V{{"modes built?"}}:::dec
+    V -- no --> FO["both open loop,<br/>both braked"]:::safe
+    V -- yes --> T["apply mode changes"]:::act
+    T --> M1["motor 1 in its mode"]:::ctrl
+    M1 --> M2["motor 2 in its mode"]:::ctrl
+    M2 --> P["publish positions,<br/>speeds"]:::act
+    classDef start fill:#E4EDF8,stroke:#2F5C8F,stroke-width:1.5px,color:#222
+    classDef dec fill:#FFF5DB,stroke:#B7791F,stroke-width:1.5px,color:#222
+    classDef act fill:#FFFFFF,stroke:#555555,stroke-width:1.2px,color:#222
+    classDef ctrl fill:#E4EDF8,stroke:#2F5C8F,stroke-width:1.5px,color:#222
+    classDef sens fill:#E5F2E5,stroke:#3B7A3B,stroke-width:1.5px,color:#222
+    classDef safe fill:#FBE5E2,stroke:#A8382C,stroke-width:1.5px,color:#222

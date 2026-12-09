@@ -1,0 +1,108 @@
+% House style for the Slice DCMT documentation figures.
+% Each figure is a `standalone` document; scripts/build_figures.sh turns it
+% into the SVG next to this directory.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{dcmt-fig}
+%
+% Block diagrams in the textbook manner: a block carries a gain, a transfer
+% function or a drawn nonlinearity, a signal carries one symbol, and the
+% explanation stays in the text around the figure. Colour says what a block
+% is: blue the control law, green sensing and estimation, grey a shaping
+% nonlinearity, warm the plant and hardware, red a protection.
+
+% T1 + Latin Modern: a real underscore glyph in typewriter labels
+% (OT1 draws \_ as a detached rule) and vector fonts in the SVG.
+\RequirePackage[T1]{fontenc}
+\RequirePackage{lmodern}
+\RequirePackage{amsmath}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,calc,fit,positioning}
+
+% A white page, so the figure stays readable on a dark-themed viewer.
+\pagecolor{white}
+
+\definecolor{figInk}{HTML}{222222}
+\definecolor{figGrey}{HTML}{8A8A8A}
+\definecolor{ctrlFill}{HTML}{E4EDF8}  \definecolor{ctrlLine}{HTML}{2F5C8F}
+\definecolor{sensFill}{HTML}{E5F2E5}  \definecolor{sensLine}{HTML}{3B7A3B}
+\definecolor{shapFill}{HTML}{F2F2F2}  \definecolor{shapLine}{HTML}{555555}
+\definecolor{plntFill}{HTML}{FBEBD9}  \definecolor{plntLine}{HTML}{A0582A}
+\definecolor{grdFill}{HTML}{FBE5E2}   \definecolor{grdLine}{HTML}{A8382C}
+
+% Draws in a nonlinearity block: light axes, then the characteristic.
+% Coordinates are in cm from the block's centre.
+\newcommand{\nlaxes}{%
+  \draw[figGrey, very thin] ($(path picture bounding box.center)+(-0.36,0)$) -- ++(0.72,0);
+  \draw[figGrey, very thin] ($(path picture bounding box.center)+(0,-0.34)$) -- ++(0,0.68);}
+\newcommand{\nlcurve}[1]{%
+  \draw[thick, figInk, line join=round] \foreach \p [count=\i] in {#1} {
+    \ifnum\i=1 ($(path picture bounding box.center)+(\p)$) \else -- ($(path picture bounding box.center)+(\p)$) \fi};}
+
+\tikzset{
+  >={Stealth[length=2mm]},
+  every picture/.style={color=figInk},
+  blk/.style={draw, thick, minimum height=0.95cm, minimum width=1.0cm,
+              inner sep=4pt, align=center},
+  ctrl/.style={blk, draw=ctrlLine, fill=ctrlFill},
+  sens/.style={blk, draw=sensLine, fill=sensFill},
+  plant/.style={blk, draw=plntLine, fill=plntFill},
+  guard/.style={blk, draw=grdLine, fill=grdFill},
+  ext/.style={blk, draw=shapLine, fill=white},
+  nl/.style={draw=shapLine, fill=shapFill, thick, minimum size=0.95cm, inner sep=0pt},
+  % saturation: flat, ramp, flat
+  sat/.style={nl, path picture={\nlaxes
+    \nlcurve{{-0.36,-0.22},{-0.18,-0.22},{0.18,0.22},{0.36,0.22}}}},
+  % saturation to [0, P]: 0, ramp, flat
+  sat0/.style={nl, path picture={\nlaxes
+    \nlcurve{{-0.36,0},{0,0},{0.22,0.24},{0.36,0.24}}}},
+  % dead zone: 0 inside, slope 1 outside
+  dz/.style={nl, path picture={\nlaxes
+    \nlcurve{{-0.36,-0.22},{-0.14,0},{0.14,0},{0.36,0.22}}}},
+  % deadband with a jump: passes the input outside, 0 inside
+  dbj/.style={nl, path picture={\nlaxes
+    \nlcurve{{-0.36,-0.3},{-0.14,-0.1}}
+    \nlcurve{{-0.14,0},{0.14,0}}
+    \nlcurve{{0.14,0.1},{0.36,0.3}}}},
+  % offset: 0 at 0, a jump of s either side
+  skip/.style={nl, path picture={\nlaxes
+    \nlcurve{{-0.36,-0.3},{-0.05,-0.13}}
+    \nlcurve{{0.05,0.13},{0.36,0.3}}
+    \fill[figInk] ($(path picture bounding box.center)$) circle (1.3pt);}},
+  % a switch, opened by a dashed control input
+  switch/.style={draw=grdLine, fill=grdFill, thick, minimum size=0.95cm, inner sep=0pt, path picture={
+    \fill[figInk] ($(path picture bounding box.center)+(-0.25,0)$) circle (1.1pt);
+    \fill[figInk] ($(path picture bounding box.center)+(0.25,0)$) circle (1.1pt);
+    \draw[thick, figInk] ($(path picture bounding box.center)+(-0.36,0)$) -- ++(0.11,0);
+    \draw[thick, figInk] ($(path picture bounding box.center)+(0.25,0)$) -- ++(0.11,0);
+    \draw[thick, figInk] ($(path picture bounding box.center)+(-0.25,0)$) -- ++(0.42,0.2);}},
+  % a two-way selector: the left input on the line, the other from below
+  select/.style={nl, path picture={
+    \fill[figInk] ($(path picture bounding box.center)+(-0.25,0)$) circle (1.1pt);
+    \fill[figInk] ($(path picture bounding box.center)+(-0.12,-0.28)$) circle (1.1pt);
+    \fill[figInk] ($(path picture bounding box.center)+(0.25,0)$) circle (1.1pt);
+    \draw[thick, figInk] ($(path picture bounding box.center)+(-0.36,0)$) -- ++(0.11,0);
+    \draw[thick, figInk] ($(path picture bounding box.center)+(-0.12,-0.28)$) -- ++(0,-0.2);
+    \draw[thick, figInk] ($(path picture bounding box.center)+(-0.25,0)$) -- ++(0.61,0);}},
+  % time-proportioned relay: on for the first part of each period
+  window/.style={draw=plntLine, fill=plntFill, thick, minimum height=0.95cm,
+    minimum width=1.3cm, inner sep=0pt, path picture={
+    \nlcurve{{-0.55,-0.2},{-0.55,0.2},{-0.3,0.2},{-0.3,-0.2},{-0.05,-0.2},{-0.05,0.2},{0.2,0.2},{0.2,-0.2},{0.45,-0.2}}}},
+  sum/.style={draw=figInk, fill=white, thick, circle, inner sep=0pt, minimum size=0.5cm},
+  dot/.style={circle, fill=figInk, inner sep=0pt, minimum size=3.5pt},
+  sig/.style={->, thick, draw=figInk},
+  ctl/.style={->, dashed, draw=figGrey},
+  grd/.style={->, dashed, thick, draw=grdLine},
+  pm/.style={font=\scriptsize, inner sep=1pt},
+  grdtxt/.style={font=\scriptsize, inner sep=1pt, text=grdLine},
+  region/.style={draw=figGrey, dashed, inner sep=8pt},
+  % state diagrams: rounded states, labelled transitions
+  st/.style={draw, thick, rounded corners=7pt, minimum height=0.85cm,
+             minimum width=2.1cm, inner sep=4pt, align=center},
+  stgood/.style={st, draw=sensLine, fill=sensFill},
+  stctrl/.style={st, draw=ctrlLine, fill=ctrlFill},
+  stsafe/.style={st, draw=grdLine, fill=grdFill},
+  tr/.style={->, thick, draw=figInk},
+  trl/.style={font=\small, inner sep=2pt, fill=white},
+  init/.style={circle, fill=figInk, inner sep=0pt, minimum size=6pt},
+}
