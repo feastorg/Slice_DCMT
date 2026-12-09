@@ -24,7 +24,7 @@ outputs:
     dir: .
     options:
       output_name: PCB.pdf
-      scaling: 2.2
+      scaling: 0
       pages:
         - sheet: Top
           layers:
