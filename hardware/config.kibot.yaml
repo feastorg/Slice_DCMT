@@ -25,6 +25,8 @@ outputs:
     options:
       output_name: PCB.pdf
       scaling: 0
+      autoscale_margin_x: 20
+      autoscale_margin_y: 50
       pages:
         - sheet: Top
           layers:
