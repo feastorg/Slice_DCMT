@@ -18,7 +18,7 @@ in service.
 |---|---|---|
 | **G1** | `archive/hw_archive/g1-2021-06-08-mtu/` | Superseded, still **supported**. In service on the reference rig. |
 | **G2** | `archive/hw_archive/g2-2024-02-13-finn/` | On the bench; the records in `docs/bench/` use it. **Requires hand rework — see below.** |
-| **G3** | `hardware/` (current KiCad) | **Not deployed.** Still in bench testing. No firmware profile exists. |
+| **G3** | `hardware/` (current KiCad) | **Not yet built.** No firmware profile exists. |
 
 Archive directory names carry the generation, the board date and where the
 boards came from. The G2 date was read off a physical board — a JLCPCB date
@@ -38,30 +38,39 @@ recoverable from git history if that provenance is ever wanted.
 ## Pin maps
 
 Nano footprint pad → Arduino pin: pad 5 = D2, pad 8 = D5, pad 13 = D10,
-pads 19–22 = A0–A3. LMD18200: pin 3 = DIRECTION, 4 = BRAKE, 5 = PWM.
+pads 19–22 = A0–A3. LMD18200 (G1 and G2): pin 3 = DIRECTION,
+4 = BRAKE, 5 = PWM. G3 uses two IFX007T half-bridges per motor.
 
-| Arduino pin | G1 | G2 (**as fabricated** — see reworks below) | G3 |
+| Arduino pin | G1 | G2 (**as fabricated** — see reworks below) | G3 (r1, 11-2026) |
 |---|---|---|---|
 | D5 | `/DIR2` | `/LED` | `/LED` |
-| D6 | `/MC2` (PWM) | `/DIR1` | `/PWM2` |
+| D6 | `/MC2` (PWM) | `/DIR1` | `/THRM2` |
 | D7 | `/BR2` | `/MC1` (PWM) | `/DIR2` |
 | D8 | `/THRM2` | `/BR1` | `/BR2` |
-| D9 | `/DIR1` | `/THRM1` | `/THRM2` |
-| D10 | `/MC1` (PWM) | `/DIR2` | `/PWM1` |
+| D9 | `/DIR1` | `/THRM1` | `/PWM2` (via U5 gate) |
+| D10 | `/MC1` (PWM) | `/DIR2` | `/PWM1` (via U5 gate) |
 | D11 | `/BR1` | `/MC2` (PWM) | `/DIR1` |
 | D12 | `/THRM1` | `/BR2` | `/BR1` |
-| D13 | — | `/THRM2` | `/THRM1` |
+| D13 | — | `/THRM2` | `/THRM1_B` (U6 buffer of `/THRM1`) |
 | A0–A3 | `/A1 /B1 /A2 /B2` | `/B2 /A2 /B1 /A1` | `/B1 /A1 /B2 /A2` |
+| A6 | `/CSEN1` (U1) | `/CSEN1` (U1) | `/CSENS2` (U3, through 10k) |
+| A7 | `/CSEN2` (U2) | `/CSEN2` (U3) | `/CSENS1` (U2, through 10k) |
+| AREF | — | — | — |
 
 Every column above was regenerated from the board files on 2026-09-10 by
 reading each `A1` pad's net out of the PCB, so it is the boards' own account of
-themselves rather than a transcription.
+themselves rather than a transcription. The G3 column, and the A6, A7 and
+AREF rows, were read from the G3 r1 schematic netlist on 2026-12-01. G3 r1
+moves `/PWM2` from D6 to D9 and `/THRM2` from D9 to D6 (#68), and gates both
+PWM lines with the E-stop in U5, so the driver-side nets are `/PWM1_G` and
+`/PWM2_G`. D2 reads the buffered E-stop (`/ESTOP_SNS`) through 1k. AREF is
+unconnected on all three, so the ADC reference is AVCC.
 
 **The table names the board's nets, and on G1 those run opposite to the
 firmware's motor numbering.** Firmware `MOTOR1_*` (D6, D5, D7) lands on `/MC2`,
 `/DIR2`, `/BR2` — driver U2, whose outputs go to J7 — while `MOTOR2_*` (D10, D9,
 D11) lands on U1 and J6. On G2 the two agree. On G3 they run opposite again:
-firmware motor 1 (D6, D7, D8) lands on `/PWM2`, `/DIR2`, `/BR2`. All are
+firmware motor 1 lands on `/PWM2`, `/DIR2`, `/BR2` (D9, D7, D8 on G3 r1). All are
 correct; it means the G1 row of the PWM table below, which uses firmware
 numbering, refers to the opposite driver from the G1 column here.
 
@@ -143,18 +152,19 @@ write at a threshold of 128 (`wiring_analog.c`). So the failure is silent.
 | G1 | D6 | D10 | ok | ok |
 | G2 as fabricated (never run) | D7 | D11 | no | no |
 | G2 after both reworks | D6 | D10 | ok | ok |
-| G3 | D6 | D10 | ok | ok |
+| G3 r1 | D9 | D10 | ok | ok |
 
 Before its second rework, G2 + Nano Every gave motor 2 no proportional control —
 off below 128, full output at or above — in exactly the configuration chosen for
-closed loop. The D10↔D11 swap resolved it; **G3 was already laid out that way.**
+closed loop. The D10↔D11 swap resolved it; **G3 was already laid out that way**,
+and G3 r1 moves motor 1's PWM on to D9 (next section).
 
 The guard added alongside that fix means a map putting PWM on a non-timer pin now
 fails the build rather than shipping. Resolved; see #18 for the history.
 
 ## The two motors run at different PWM frequencies on the Nano
 
-Every generation puts motor 1's PWM on D6 and motor 2's on D10 (table above).
+G1 and G2 put motor 1's PWM on D6 and motor 2's on D10 (table above).
 On the Nano those pins are on different timers, set up differently by the
 Arduino core:
 
@@ -173,17 +183,18 @@ motor 1: a different current ripple and response, so closed-loop gains tuned
 on one motor don't transfer exactly to the other. Both frequencies are
 audible. On the Nano Every the two match.
 
-Not changed in firmware. Matching them on the Nano means retiming Timer1,
-which `millis()` doesn't use, or putting both PWMs on one timer in a board
-revision. Decide with the next board revision (#68).
+Not changed in firmware for G1 and G2. G3 r1 puts motor 1's PWM on D9, so
+both PWMs are Timer1 outputs on the Nano (OC1A, OC1B) and TCA0 outputs on the
+Nano Every: one frequency per board on either MCU (#68).
 
 ## The encoder headers, by generation
 
 Each board has two 4-terminal encoder headers. The positions below are given in
 one frame, which all three boards share: component side up, backplane connector
 J1 on the left. The terminals then run down the right-hand edge, motor output
-and supply terminals at the top and the encoder headers below them, and each
-list reads from top to bottom.
+and supply terminals at the top and the encoder headers below them (on G3 r1
+only U3's J7/J6 sit above the encoder headers; U2's J4/J5 sit below them, next
+to U2 at the bottom edge), and each list reads from top to bottom.
 Without a stated frame, the same header reads in either order.
 
 | | Upper header | Lower header |
@@ -191,7 +202,7 @@ Without a stated frame, the same header reads in either order.
 | Firmware motor | **1** | **2** |
 | G1 | J3, silk `ENC 2`: `GND, 5V, B, A` | J2, silk `ENC 1`: `GND, 5V, B, A` |
 | G2 | J6–J9, silk `ENCODER 1` (terminal labels on the back): `A, B, 5V, GND` | J2–J5, silk `ENCODER 2`: `A, B, 5V, GND` |
-| G3 | J3, no silk labels: `A, B, 5V, GND` | J2, no silk labels: `A, B, 5V, GND` |
+| G3 | J3, silk `A, B, 5V, 0V`: `A, B, 5V, GND` | J2, silk `A, B, 5V, 0V`: `A, B, 5V, GND` |
 
 The MCU pin each signal terminal reaches:
 
@@ -292,10 +303,11 @@ and header. The `A1` terminal reaches the MCU's A3 (table above).
 
 ## G3 has no firmware profile
 
-`DCMT_HW_GEN` accepts only 1 or 2. Since the G2 D10↔D11 rework, a `gen2` build
-puts every drive pin where G3 expects it: motor 1 on D6, D7 and D8 (`/PWM2`,
-`/DIR2`, `/BR2`), motor 2 on D10, D11 and D12 (`/PWM1`, `/DIR1`, `/BR1`). That
-is a coincidence of layout, not a compatibility guarantee, and G3 also
+`DCMT_HW_GEN` accepts only 1 or 2. **A `gen2` build does not fit G3 r1:** it
+drives motor 1's PWM on D6, which G3 r1 wires to `/THRM2` (a pulled-up flag
+input), and leaves D9 (`/PWM2`) alone, so motor 1 never runs; motor 2 (D10,
+D11, D12) still lands right. Before the D6↔D9 move a `gen2` build happened to
+fit, which was a coincidence of layout, not a compatibility guarantee. G3 also
 transposes the encoder channels as G2 does, so closed loop on G3 needs the same
 compensating wiring. Nothing declares a `gen2` binary acceptable on G3. Tracked
 in #18.
@@ -303,6 +315,29 @@ in #18.
 `DCMT_HW_GEN` has no default: a build without the flag fails with an `#error`
 in `firmware/include/config.h` rather than picking a pin map (#17). Build one
 of the `gen*` environments in `firmware/platformio.ini`.
+
+### Firmware impact
+
+Checked against `main` at 764396f.
+
+- **A G3 firmware block is the `gen2` block with two pins swapped:**
+  `MOTOR1_PWM_PIN` 6 → 9 and `MOTOR1_THERMAL_PIN` 9 → 6. Firmware motor 1 is
+  schematic channel 2 (U3). Motor 2 (D10, D11, D12, D13) is unchanged.
+- **Motor 1's PWM frequency changes.** On the Nano (ATmega328P), D6 is Timer0
+  fast PWM at 976.6 Hz and D9 is Timer1 phase-correct at 490.2 Hz, so motor 1
+  drops to motor 2's frequency. On the Nano Every, D6 is a TCB and D9 is TCA0,
+  both 976.6 Hz (table above). Motor 1's speed-vs-PWM curve may shift, so the
+  speed-loop feedforward needs a fresh sweep on G3.
+- **`brake()` must change.** It sets BRAKE high and PWM full on. On G3 BRAKE
+  high turns the outputs off, so the motor coasts. BRAKE low with PWM 0 brakes
+  every generation.
+- **Motor direction:** DIR high drives the upper motor terminal positive, and the
+  upper terminal is marked `M-`, both as on G2. A motor wired by the marks turns
+  the same way on both.
+- **The A2/A3 encoder header (J3, the upper one) is firmware port 1.** It
+  serves U3, which the schematic numbers channel 2, so the naming question
+  from G1 (silk and nets numbered opposite to the firmware) carries over; the
+  G3 silk avoids it by carrying no channel numbers.
 
 ## Firmware version cannot identify the build
 
