@@ -32,21 +32,21 @@ jobs:
   # (error-severity) schematic-parity gate, every library reference resolving,
   # and un-swapped Makefile targets. Green here means the board is done.
   validate-board:
-    uses: feastorg/bread-infra/.github/workflows/validate-board.yml@v1.12.0
+    uses: feastorg/bread-infra/.github/workflows/validate-board.yml@v1.12.2
 
   kibot:
-    uses: feastorg/bread-infra/.github/workflows/kibot-ci.yml@v1.12.0
+    uses: feastorg/bread-infra/.github/workflows/kibot-ci.yml@v1.12.2
 
   # The board's 3D-printed case, from its format, core and slice.yaml. Fails if the case does not fit the board:
   # remove this job, and build-case from deploy-pages' needs and with_case, for a board with no format.
   build-case:
-    uses: feastorg/bread-infra/.github/workflows/build-case.yml@v1.12.0
+    uses: feastorg/bread-infra/.github/workflows/build-case.yml@v1.12.2
 
   # The board's Pages site: its KiBot outputs, renders and case, and redirects to its pages on
   # feastorg.github.io, which publishes its docs. Only for the canonical branch.
   deploy-pages:
     if: github.event_name != 'pull_request'
-    uses: feastorg/bread-infra/.github/workflows/deploy-pages.yml@v1.12.0
+    uses: feastorg/bread-infra/.github/workflows/deploy-pages.yml@v1.12.2
     permissions:
       contents: read
       pages: write
