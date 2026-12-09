@@ -9,8 +9,8 @@
   \node[ctrl, right=1.35cm of s] (l) {main\\loop};
   \node[ctrl, right=0.8cm of l, yshift=0.85cm] (m1) {motor 1\\loops};
   \node[ctrl, right=0.8cm of l, yshift=-0.85cm] (m2) {motor 2\\loops};
-  \node[plant, right=1.25cm of m1] (d1) {LMD18200,\\motor 1};
-  \node[plant, right=1.25cm of m2] (d2) {LMD18200,\\motor 2};
+  \node[plant, right=1.25cm of m1] (d1) {driver,\\motor 1};
+  \node[plant, right=1.25cm of m2] (d2) {driver,\\motor 2};
   \node[guard, above=1.3cm of l] (e) {e-stop};
   \node[region, fit=(h) (s) (l) (m1) (m2)] (mcu) {};
   \node[font=\scriptsize, text=figGrey, anchor=south west] at (mcu.north west) {Nano / Nano Every};

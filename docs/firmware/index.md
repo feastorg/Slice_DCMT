@@ -18,9 +18,10 @@ gives their equations and block diagrams.
 The CRUMBS handlers run in the I2C interrupt and only write the shared
 command state. The main loop copies the fields it needs in short
 interrupt-masked windows, under about 10 µs, and acts on the copy, so a
-handler never drives a motor itself.
+handler never drives a motor itself. Serial commands, read one line per pass
+of the main loop, write the same state and pass the same hold checks.
 
-![The firmware's parts: the BREAD controller talks I2C to the CRUMBS handlers, which write the shared state; the main loop and the shared state exchange a snapshot; the e-stop feeds the main loop, which runs motor 1's and motor 2's loops; each loop sends PWM to its LMD18200 and motor and reads back the encoder count. The handlers, shared state, main loop and motor loops run on the Nano or Nano Every.](figures/structure.svg)
+![The firmware's parts: the BREAD controller talks I2C to the CRUMBS handlers, which write the shared state; the main loop and the shared state exchange a snapshot; the e-stop feeds the main loop, which runs motor 1's and motor 2's loops; each loop sends PWM to its driver (an LMD18200 on G1 and G2) and motor and reads back the encoder count. The handlers, shared state, main loop and motor loops run on the Nano or Nano Every.](figures/structure.svg)
 
 `setup()` enables the e-stop input, starts CRUMBS and registers the
 handlers, starts both drivers at zero output, then samples the e-stop for
@@ -62,7 +63,7 @@ open loop zeroes that motor's PWM.
 | `SET_MODE` | `NOT_BUILT` | a closed mode for a motor whose port is not an encoder, or speed in a build without the speed loop |
 | `SET_MODE` | `UNDEFINED_VALUE` | a mode value the contract does not define |
 | `SET_OPEN_LOOP` | `WRONG_MODE` | a nonzero PWM for a motor in a closed mode; neither PWM is applied |
-| any actuating command | `ESTOP`, `WATCHDOG_TRIP`, `FAULT` | while that hold is in force, in that order of precedence |
+| `SET_OPEN_LOOP`, `SET_MODE`, `SET_SETPOINT`, or a `SET_BRAKE` release | `ESTOP`, `WATCHDOG_TRIP`, `FAULT` | while that hold is in force, in that order of precedence; engaging a brake is always accepted |
 
 ## Holds and faults
 
@@ -71,18 +72,35 @@ latched stall fault. Each brakes both motors, zeroes the PWM commands and
 speed setpoints, and keeps the position setpoints on the encoders while the
 shafts coast. The e-stop holds while pressed. The watchdog trip clears with
 `CLEAR_WATCHDOG_TRIP` or serial `WDCLEAR`, the fault with `CLEAR_FAULTS` or
-serial `FAULTCLEAR`. Nothing resumes when a hold ends: the controller sends
-new commands.
+serial `FAULTCLEAR`. The holds can overlap, and clearing one does not lift
+the others. Nothing resumes when a hold ends: the controller sends new
+commands. A motor whose brake is still set keeps its position setpoint on
+its encoder until that brake is released or a position `SET_SETPOINT`
+arrives, so `SET_BRAKE(0, 0)` after a clear holds position rather than
+driving back to the old target.
 
-![The holds: from Running, a press goes to EStop, which returns on release; a silent bus goes to WatchdogTrip, which returns on CLEAR_WATCHDOG_TRIP; a stall goes to StallFault, which returns on CLEAR_FAULTS.](figures/holds.svg)
+The command watchdog is off at boot. `SET_WATCHDOG` arms it, or a build
+with `DCMT_WATCHDOG_BOOT_MS` arms it from the start. Armed plainly, any
+valid command frame, state poll or serial line feeds it. Armed as a
+commands-only lease, only `SET_OPEN_LOOP`, `SET_BRAKE`, `SET_MODE`,
+`SET_SETPOINT` and `SET_WATCHDOG` do, so it trips while state polls still
+arrive.
 
-A stall is the library's: a motor driven for `DCMT_STALL_TIMEOUT_MS`
+![The holds: from Running, a press goes to EStop, which returns on release; a lapsed watchdog goes to WatchdogTrip, which returns on CLEAR_WATCHDOG_TRIP; a stall goes to StallFault, which returns on CLEAR_FAULTS.](figures/holds.svg)
+
+On G2 the status LED shows the hold: red while the e-stop is held, amber
+for a watchdog trip or a stall fault, green otherwise, and blue through the
+boot wait. G1 has no status LED.
+
+A stall is the library's: a motor in closed loop driven for `DCMT_STALL_TIMEOUT_MS`
 (1000 ms) without moving `DCMT_STALL_MIN_COUNTS` (4) encoder counts. The
-library brakes that motor, and the firmware latches the fault and holds both.
+library brakes that motor, and the firmware latches the fault and holds both
+until `CLEAR_FAULTS`, `FAULTCLEAR` or a reboot.
 
 ## Builds
 
-One PlatformIO environment per board generation, MCU and port wiring. Each
+One PlatformIO environment per board generation, MCU and port wiring, for
+G1 and G2 only: the G3 board in `hardware/` has no firmware profile yet. Each
 port is built as an encoder, an analog input or nothing, and a motor runs
 closed loop only when its port is an encoder.
 

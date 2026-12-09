@@ -12,7 +12,7 @@
   \draw[tr] (i) -- (run);
   \draw[tr] ([xshift=-0.25cm]run.north) -- node[trl, fill=none, left] {pressed} ([xshift=-0.25cm]es.south);
   \draw[tr] ([xshift=0.25cm]es.south) -- node[trl, fill=none, right] {released} ([xshift=0.25cm]run.north);
-  \draw[tr] ([yshift=0.15cm]run.east) -- node[trl, fill=none, above=1pt] {bus silent} ([yshift=0.15cm]wd.west);
+  \draw[tr] ([yshift=0.15cm]run.east) -- node[trl, fill=none, above=1pt] {watchdog lapsed} ([yshift=0.15cm]wd.west);
   \draw[tr] ([yshift=-0.15cm]wd.west) -- node[trl, fill=none, below=1pt] {\texttt{CLEAR\_WATCHDOG\_TRIP}} ([yshift=-0.15cm]run.east);
   \draw[tr] ([xshift=-0.25cm]run.south) -- node[trl, fill=none, left] {stall} ([xshift=-0.25cm]f.north);
   \draw[tr] ([xshift=0.25cm]f.north) -- node[trl, fill=none, right] {\texttt{CLEAR\_FAULTS}} ([xshift=0.25cm]run.south);
