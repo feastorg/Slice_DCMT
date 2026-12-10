@@ -97,8 +97,9 @@ bulk capacitors are rated 35 V and the fuses 32 V.
 The IFX007T (datasheet Rev. 1.0) is an integrated half-bridge for 8-40 V. At 3 A
 a motor's pair loses about 0.45 W, so it needs no heatsink. It replaces the
 LMD18200, which loses up to 11.5 W at 3 A and cannot be cooled inside the case.
-The board is 2 oz copper on 1.6 mm. The motor and supply paths are at least 2.5 mm
-wide.
+The board is 2 oz copper on 1.6 mm. The motor and external supply paths are at
+least 2.3 mm wide (VS at the IFX007T pins); the backplane +12 V feed narrows to
+1.4 mm, for its 1.5 A.
 
 - **What could replace it:** the BTN8982TA and BTN8962TA have the same pins and
   footprint. They are specified for 8-18 V, so use them on 12 V supplies only.
