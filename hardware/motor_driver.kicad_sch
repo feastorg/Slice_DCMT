@@ -3978,6 +3978,30 @@
 				(justify bottom)
 			)
 		)
+		(property "MPN" "1101M2S3CQE2"
+			(at 63.5 27.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify bottom)
+			)
+		)
+		(property "LCSC" "hand"
+			(at 63.5 27.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify bottom)
+			)
+		)
 		(property "Datasheet" ""
 			(at 63.5 27.94 0)
 			(hide yes)
@@ -4070,6 +4094,28 @@
 			)
 		)
 		(property "Footprint" "TerminalBlock_4Ucon:TerminalBlock_4Ucon_1x02_P3.50mm_Horizontal"
+			(at 33.02 33.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "19963"
+			(at 33.02 33.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "hand"
 			(at 33.02 33.02 0)
 			(hide yes)
 			(show_name no)
@@ -4309,7 +4355,7 @@
 				)
 			)
 		)
-		(property "Description" "Mini blade fuse in a PCB holder"
+		(property "Description" "Mini blade fuse in a PCB holder: holder Keystone 3568; fuse Littelfuse 0297005.WXNV (5 A 32 V), hand list"
 			(at 76.2 27.94 0)
 			(hide yes)
 			(show_name no)
@@ -4320,7 +4366,18 @@
 				)
 			)
 		)
-		(property "MPN" "Keystone 3568 + Littelfuse 0297005.WXNV"
+		(property "MPN" "3568"
+			(at 76.2 27.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "hand"
 			(at 76.2 27.94 0)
 			(hide yes)
 			(show_name no)
@@ -4425,7 +4482,18 @@
 				)
 			)
 		)
-		(property "MPN" "Vishay WSL2512R0100FEA"
+		(property "MPN" "WSL2512R0100FEA"
+			(at 91.44 27.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C844901"
 			(at 91.44 27.94 0)
 			(hide yes)
 			(show_name no)
@@ -4604,6 +4672,17 @@
 			)
 		)
 		(property "MPN" "EEUFC1V681S"
+			(at 134.62 31.75 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "hand"
 			(at 134.62 31.75 0)
 			(hide yes)
 			(show_name no)
@@ -4802,7 +4881,18 @@
 				)
 			)
 		)
-		(property "MPN" "TI INA240A2DR"
+		(property "MPN" "INA240A2DR"
+			(at 104.14 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C2060768"
 			(at 104.14 50.8 0)
 			(hide yes)
 			(show_name no)
@@ -5053,6 +5143,28 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 111.76 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CC0805KRX7R9BB104"
+			(at 111.76 39.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C49678"
 			(at 111.76 39.37 0)
 			(hide yes)
 			(show_name no)
@@ -5352,6 +5464,28 @@
 				)
 			)
 		)
+		(property "MPN" "0805W8F1002T5E"
+			(at 127 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17414"
+			(at 127 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Datasheet" ""
 			(at 127 50.8 0)
 			(hide yes)
@@ -5449,6 +5583,28 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 140.6652 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CL21B105KBFNNNE"
+			(at 140.6652 58.42 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C28323"
 			(at 140.6652 58.42 0)
 			(hide yes)
 			(show_name no)
@@ -5746,6 +5902,28 @@
 				)
 			)
 		)
+		(property "MPN" "0805W8F1002T5E"
+			(at 40.64 87.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17414"
+			(at 40.64 87.63 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Datasheet" ""
 			(at 40.64 87.63 0)
 			(hide yes)
@@ -5934,7 +6112,18 @@
 				)
 			)
 		)
-		(property "MPN" "TI SN74LVC1G14DBVR"
+		(property "MPN" "SN74LVC1G14DBVR"
+			(at 93.98 91.44 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C7835"
 			(at 93.98 91.44 0)
 			(hide yes)
 			(show_name no)
@@ -6114,6 +6303,28 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 104.14 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CC0805KRX7R9BB104"
+			(at 104.14 81.28 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C49678"
 			(at 104.14 81.28 0)
 			(hide yes)
 			(show_name no)
@@ -6393,7 +6604,18 @@
 				)
 			)
 		)
-		(property "MPN" "TI SN74LVC1G86DBVR"
+		(property "MPN" "SN74LVC1G86DBVR"
+			(at 93.98 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C402161"
 			(at 93.98 127 0)
 			(hide yes)
 			(show_name no)
@@ -6569,6 +6791,28 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 104.14 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CC0805KRX7R9BB104"
+			(at 104.14 116.84 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C49678"
 			(at 104.14 116.84 0)
 			(hide yes)
 			(show_name no)
@@ -6848,7 +7092,18 @@
 				)
 			)
 		)
-		(property "MPN" "Infineon IFX007TAUMA1"
+		(property "MPN" "IFX007TAUMA1"
+			(at 170.18 73.66 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "hand"
 			(at 170.18 73.66 0)
 			(hide yes)
 			(show_name no)
@@ -6962,7 +7217,18 @@
 				)
 			)
 		)
-		(property "MPN" "Infineon IFX007TAUMA1"
+		(property "MPN" "IFX007TAUMA1"
+			(at 170.18 129.54 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "hand"
 			(at 170.18 129.54 0)
 			(hide yes)
 			(show_name no)
@@ -7042,6 +7308,28 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 133.35 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0805W8F1002T5E"
+			(at 133.35 71.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17414"
 			(at 133.35 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -7201,6 +7489,28 @@
 				)
 			)
 		)
+		(property "MPN" "0805W8F1002T5E"
+			(at 147.32 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17414"
+			(at 147.32 68.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Datasheet" ""
 			(at 147.32 68.58 0)
 			(hide yes)
@@ -7285,6 +7595,28 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 147.32 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0805W8F1002T5E"
+			(at 147.32 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17414"
 			(at 147.32 124.46 0)
 			(hide yes)
 			(show_name no)
@@ -7390,6 +7722,28 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 133.35 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0805W8F1002T5E"
+			(at 133.35 127 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17414"
 			(at 133.35 127 0)
 			(hide yes)
 			(show_name no)
@@ -7551,7 +7905,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1u 50V X7R"
+		(property "Value" "1u 100V X7R"
 			(at 186.69 63.5 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7563,6 +7917,28 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 185.1152 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "TCC0805X7R105K101FT"
+			(at 185.1152 66.04 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C22392392"
 			(at 185.1152 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -7717,7 +8093,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1u 50V X7R"
+		(property "Value" "1u 100V X7R"
 			(at 186.69 119.38 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7729,6 +8105,28 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 184.15 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "TCC0805X7R105K101FT"
+			(at 184.15 118.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C22392392"
 			(at 184.15 118.11 0)
 			(hide yes)
 			(show_name no)
@@ -8221,6 +8619,28 @@
 				)
 			)
 		)
+		(property "MPN" "19963"
+			(at 223.52 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "hand"
+			(at 223.52 99.06 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Datasheet" ""
 			(at 223.52 99.06 0)
 			(hide yes)
@@ -8513,6 +8933,28 @@
 				)
 			)
 		)
+		(property "MPN" "0805W8F1001T5E"
+			(at 154.94 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17513"
+			(at 154.94 95.25 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Datasheet" ""
 			(at 154.94 95.25 0)
 			(hide yes)
@@ -8670,6 +9112,28 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 142.24 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "2N7002"
+			(at 142.24 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C8545"
 			(at 142.24 88.9 0)
 			(hide yes)
 			(show_name no)
@@ -8899,6 +9363,28 @@
 				)
 			)
 		)
+		(property "MPN" "0805W8F1001T5E"
+			(at 154.94 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17513"
+			(at 154.94 151.13 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Datasheet" ""
 			(at 154.94 151.13 0)
 			(hide yes)
@@ -9056,6 +9542,28 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 142.24 144.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "2N7002"
+			(at 142.24 144.78 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C8545"
 			(at 142.24 144.78 0)
 			(hide yes)
 			(show_name no)
@@ -9297,6 +9805,28 @@
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+			(at 53.34 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0805W8F1002T5E"
+			(at 53.34 146.05 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C17414"
 			(at 53.34 146.05 0)
 			(hide yes)
 			(show_name no)
