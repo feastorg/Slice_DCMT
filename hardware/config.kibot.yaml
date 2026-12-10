@@ -10,6 +10,32 @@ preflight:
   drc:
     schematic_parity: true
 
+# A fitted part's LCSC field holds a JLC/LCSC part number (C25804) or `hand`.
+# JLC places the first kind; the rest go on the hand-assembly list.
+filters:
+  - name: jlc_parts
+    comment: "Parts JLC places: LCSC holds a C-number"
+    type: generic
+    include_only:
+      - column: LCSC
+        regex: '^C\d+$'
+
+  - name: hand_parts
+    comment: "Parts soldered by hand: LCSC is `hand`, empty or missing"
+    type: generic
+    exclude_any:
+      - column: LCSC
+        regex: '^C\d+$'
+
+  # The CPL's rotations. Here KiBot's built-in JLC table, as `_rot_footprint_jlcpcb`; pcb_fab's panel run replaces
+  # this filter with one rule per C-number from bread-infra's data/jlc-placement.csv (scripts/jlc_align.py,
+  # docs/jlc-ordering.md "Placement alignment").
+  - name: jlc_rotations
+    comment: "JLC's rotations: KiBot's built-in table, replaced in the panel run"
+    type: rot_footprint
+    negative_bottom: false
+    mirror_bottom: true
+
 outputs:
   - name: "print_sch"
     comment: "Print schematic (PDF)"
@@ -152,6 +178,187 @@ outputs:
       separate_files_for_front_and_back: true
       only_smd: true
 
+  # JLC assembly order: the Gerber zip, the BOM and the placement (CPL) file JLC asks for, and the list of
+  # parts JLC does not place. Every file is named <board>_JLC_* or <board>_hand_assembly.csv, so no other
+  # output shares its name, and the files of two boards never do. @BOARD@ is the board's repo name, which
+  # hardware/Makefile passes with -E BOARD=...; without it, the KiCad file name (definitions, at the end).
+  # DNP parts are in none of them. See docs/jlc-ordering.md.
+  #
+  # The Gerbers and the CPL are made from the panel (jlc_panel), in a second KiBot run on the panel's PCB that
+  # hardware/Makefile's pcb_fab does; the BOM and the hand-assembly list from the board.
+  - name: jlc_panel
+    comment: "The board in a JLC panel: 5 mm rails on its two side edges, mouse bites, fiducials, tooling holes"
+    type: panelize
+    dir: Panel
+    run_by_default: false
+    options:
+      output: "@BOARD@_panel.%x"
+      configs:
+        - name: jlc
+          layout:
+            type: grid
+            rows: 1
+            cols: 1
+          # The side edges are the board's top and bottom in KiCad: x runs from the bus edge to the front
+          # edge (spec/slice/formats.yaml, "Board frame"). No rail on the bus or front edge.
+          framing:
+            type: railstb
+            width: 5
+            space: 2
+          tabs:
+            type: spacing
+            width: 3
+            spacing: 25
+          # Holes tangent to the board edge, so the board's outline stays as drawn.
+          cuts:
+            type: mousebites
+            drill: 0.5
+            spacing: 0.8
+            offset: -0.25
+          # 3 per side, on the rails: KiKit puts them on both sides, at three of the four corners.
+          fiducials:
+            type: 3fid
+            hoffset: 15
+            voffset: 3.85
+            coppersize: 1
+            opening: 2
+          tooling:
+            type: 4hole
+            hoffset: 5
+            voffset: 2.5
+            size: 2
+          # KiKit works on a polygon of the board; this puts the outline's arcs back, so it stays as drawn.
+          post:
+            reconstructarcs: true
+
+  - name: jlc_gerbers
+    comment: "Gerbers for JLC (zipped by jlc_zip)"
+    type: gerber
+    dir: JLC
+    options:
+      exclude_edge_layer: true
+      exclude_pads_from_silkscreen: false
+      use_aux_axis_as_origin: false
+      plot_sheet_reference: false
+      plot_footprint_refs: true
+      plot_footprint_values: true
+      force_plot_invisible_refs_vals: false
+      tent_vias: true
+      line_width: 0.1
+      subtract_mask_from_silk: false
+      use_protel_extensions: true
+      gerber_precision: 4.6
+      create_gerber_job_file: false
+      disable_aperture_macros: true
+      use_gerber_x2_attributes: false
+      use_gerber_net_attributes: false
+      inner_extension_pattern: ".g%n"
+    layers:
+      - copper
+      - F.Paste
+      - B.Paste
+      - F.SilkS
+      - B.SilkS
+      - F.Mask
+      - B.Mask
+      - Edge.Cuts
+
+  - name: jlc_drill
+    comment: "Drill files for JLC (zipped by jlc_zip)"
+    type: excellon
+    dir: JLC
+    options:
+      pth_and_npth_single_file: false
+      pth_id: "-PTH"
+      npth_id: "-NPTH"
+      metric_units: true
+      map: gerber
+      route_mode_for_oval_holes: false
+      use_aux_axis_as_origin: false
+      output: "%f%i.%x"
+
+  - name: jlc_zip
+    comment: "Gerber and drill zip to upload to JLC"
+    type: compress
+    dir: JLC
+    options:
+      output: "@BOARD@_JLC_gerbers.%x"
+      move_files: true
+      files:
+        - from_output: jlc_gerbers
+          dest: /
+        - from_output: jlc_drill
+          dest: /
+
+  - name: jlc_bom
+    comment: "JLC BOM: the fitted parts whose LCSC is a C-number"
+    type: bom
+    dir: JLC
+    options:
+      output: "@BOARD@_JLC_BOM.%x"
+      format: CSV
+      exclude_filter: [_mechanical, jlc_parts]
+      ref_separator: ","
+      # One line per C-number: JLC orders by it, so parts from different symbols share a line.
+      group_fields: [LCSC, value]
+      columns:
+        - field: Value
+          name: Comment
+        - field: References
+          name: Designator
+        - Footprint
+        - field: LCSC
+          name: "LCSC Part #"
+      csv:
+        hide_pcb_info: true
+        hide_stats_info: true
+        quote_all: true
+
+  - name: jlc_cpl
+    comment: "JLC placement (CPL) file for the parts in the JLC BOM, with JLC's rotations and origins"
+    type: position
+    dir: JLC
+    options:
+      output: "@BOARD@_JLC_CPL.%x"
+      format: CSV
+      units: millimeters
+      separate_files_for_front_and_back: false
+      only_smd: false
+      exclude_filter: jlc_parts
+      pre_transform: jlc_rotations
+      use_aux_axis_as_origin: false
+      columns:
+        - id: Ref
+          name: Designator
+        - id: PosX
+          name: "Mid X"
+        - id: PosY
+          name: "Mid Y"
+        - id: Side
+          name: Layer
+        - id: Rot
+          name: Rotation
+
+  - name: hand_assembly
+    comment: "Fitted parts JLC does not place: LCSC is `hand`, empty or missing"
+    type: bom
+    dir: JLC
+    options:
+      output: "@BOARD@_hand_assembly.%x"
+      format: CSV
+      exclude_filter: [_mechanical, hand_parts]
+      group_fields: [part, part lib, value, footprint, footprint lib, voltage, tolerance, current, power, MPN, LCSC]
+      columns:
+        - field: References
+          name: Reference
+        - Value
+        - Footprint
+        - MPN
+        - Description
+      csv:
+        hide_pcb_info: true
+        hide_stats_info: true
+
   - name: "board_top_png"
     type: pcbdraw
     dir: Images
@@ -169,3 +376,30 @@ outputs:
       bottom: true
       mirror: true
       output: "board_bottom.png"
+
+  # The JLC panel, top and bottom, to see the rails: made in the panel run, like the JLC Gerbers.
+  - name: jlc_panel_top
+    type: pcbdraw
+    dir: JLC
+    run_by_default: false
+    options:
+      format: png
+      dpi: 150
+      output: "@BOARD@_JLC_panel_top.png"
+
+  - name: jlc_panel_bottom
+    type: pcbdraw
+    dir: JLC
+    run_by_default: false
+    options:
+      format: png
+      dpi: 150
+      bottom: true
+      mirror: true
+      output: "@BOARD@_JLC_panel_bottom.png"
+
+# Default values for the @NAME@ tags above; `kibot -E NAME=value` overrides them.
+...
+---
+definitions:
+  BOARD: "%f"
