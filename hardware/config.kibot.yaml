@@ -11,19 +11,12 @@ preflight:
     schematic_parity: true
 
 # A fitted part's LCSC field holds a JLC/LCSC part number (C25804) or `hand`.
-# JLC places the first kind; the rest go on the hand-assembly list.
+# JLC places the first kind; the rest go on the hand-assembly list, which jlc_align.py writes.
 filters:
   - name: jlc_parts
     comment: "Parts JLC places: LCSC holds a C-number"
     type: generic
     include_only:
-      - column: LCSC
-        regex: '^C\d+$'
-
-  - name: hand_parts
-    comment: "Parts soldered by hand: LCSC is `hand`, empty or missing"
-    type: generic
-    exclude_any:
       - column: LCSC
         regex: '^C\d+$'
 
@@ -185,7 +178,8 @@ outputs:
   # DNP parts are in none of them. See docs/jlc-ordering.md.
   #
   # The Gerbers and the CPL are made from the panel (jlc_panel), in a second KiBot run on the panel's PCB that
-  # hardware/Makefile's pcb_fab does; the BOM and the hand-assembly list from the board.
+  # hardware/Makefile's pcb_fab does; the BOM from the board. The hand-assembly list is jlc_align.py's, by the
+  # pre-fab check's rule for what is a part to buy (a net tie or a solder jumper is not).
   - name: jlc_panel
     comment: "The board in a JLC panel: 5 mm rails on its two side edges, mouse bites, fiducials, tooling holes"
     type: panelize
@@ -338,26 +332,6 @@ outputs:
           name: Layer
         - id: Rot
           name: Rotation
-
-  - name: hand_assembly
-    comment: "Fitted parts JLC does not place: LCSC is `hand`, empty or missing"
-    type: bom
-    dir: JLC
-    options:
-      output: "@BOARD@_hand_assembly.%x"
-      format: CSV
-      exclude_filter: [_mechanical, hand_parts]
-      group_fields: [part, part lib, value, footprint, footprint lib, voltage, tolerance, current, power, MPN, LCSC]
-      columns:
-        - field: References
-          name: Reference
-        - Value
-        - Footprint
-        - MPN
-        - Description
-      csv:
-        hide_pcb_info: true
-        hide_stats_info: true
 
   - name: "board_top_png"
     type: pcbdraw
