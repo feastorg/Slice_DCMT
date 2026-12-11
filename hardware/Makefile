@@ -41,17 +41,18 @@ sch_fab:
 	$(KIBOT) $(EXTRA_OPS) -e $(PRJ_SCH) -b $(PRJ_PCB) -d $(OUT_DIR) \
 		print_sch interactive_bom bom_html bom_csv
 
-# pcb_fab also makes the JLC order files in Generated/JLC (docs/jlc-ordering.md): the BOM and the
-# hand-assembly list from the board, then the Gerber zip, the CPL and the renders from the JLC panel.
+# pcb_fab also makes the JLC order files in Generated/JLC (docs/jlc-ordering.md): the BOM from the board,
+# then the Gerber zip, the CPL and the renders from the JLC panel.
 # It starts by checking every JLC part against JLC's own footprint (jlc_align.py): it fails on a part
-# not yet checked or not aligned, and writes the alignment report and the panel run's rotation rules.
+# not yet checked or not aligned, and writes the alignment report, the panel run's rotation rules and the
+# hand-assembly list.
 pcb_fab:
 	python3 $(INFRA)/scripts/jlc_align.py check .. --kibot $(JLC_ALIGN) \
-		--report $(OUT_DIR)/JLC/$(BOARD)_JLC_alignment.csv
+		--report $(OUT_DIR)/JLC/$(BOARD)_JLC_alignment.csv --hand $(OUT_DIR)/JLC/$(BOARD)_hand_assembly.csv
 	$(KIBOT) $(EXTRA_OPS) -e $(PRJ_SCH) -b $(PRJ_PCB) -d $(OUT_DIR) \
 		print_pcb gerbers excellon_drill gerber_drills position \
 		board_top_png board_bottom_png \
-		jlc_bom hand_assembly jlc_panel
+		jlc_bom jlc_panel
 	$(KIBOT) $(PANEL_OPS) -c $(JLC_ALIGN) -e $(PRJ_SCH) -b $(PANEL_PCB) -d $(OUT_DIR) \
 		jlc_zip jlc_cpl jlc_panel_top jlc_panel_bottom
 
