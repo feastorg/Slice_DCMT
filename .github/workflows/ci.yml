@@ -17,6 +17,6 @@ permissions:
 
 jobs:
   validate:
-    uses: feastorg/bread-infra/.github/workflows/validate-manifest.yml@v1.18.0
+    uses: feastorg/bread-infra/.github/workflows/validate-manifest.yml@v1.19.0
     with:
       schema_ref: schema-v2.2
