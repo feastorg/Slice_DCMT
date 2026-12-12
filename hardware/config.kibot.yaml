@@ -6,6 +6,11 @@ import:
   - file: 3DRender_top
 
 preflight:
+  # The silkscreen's ${SOURCE_STAMP}: the repo, revision and commit this build is from (scripts/source_stamp.py).
+  # hardware/Makefile passes it with -E; quoted here because it holds spaces.
+  set_text_variables:
+    - name: SOURCE_STAMP
+      text: "@SOURCE_STAMP@"
   erc: true
   drc:
     schematic_parity: true
@@ -377,3 +382,4 @@ outputs:
 ---
 definitions:
   BOARD: "%f"
+  SOURCE_STAMP: "UNSTAMPED"
