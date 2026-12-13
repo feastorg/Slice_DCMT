@@ -170,3 +170,4 @@ duty, so firmware must scale by duty. The INA282 has the same pins and gain.
     <img src="https://img.shields.io/badge/Powered_by-Open_Source-blue" alt="Powered by Open Source">
   </p>
 </div>
+
