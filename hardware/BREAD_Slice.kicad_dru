@@ -1,0 +1,8 @@
+(version 1)
+
+# The bus socket sits on the bus edge by design, so its silk outline reaches the board edge
+# (bread-infra #83). Only that footprint's silk, and only against the board edge.
+(rule "bus socket silk at the bus edge"
+	(constraint silk_clearance)
+	(severity ignore)
+	(condition "A.memberOfFootprint('Connector_PinSocket_2.54mm:PinSocket_1x10_P2.54mm_Horizontal') && B.Layer == 'Edge.Cuts'"))
