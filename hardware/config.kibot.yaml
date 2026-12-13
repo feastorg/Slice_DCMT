@@ -353,7 +353,6 @@ outputs:
       format: png
       dpi: 300
       bottom: true
-      mirror: true
       output: "board_bottom.png"
 
   # The JLC panel, top and bottom, to see the rails: made in the panel run, like the JLC Gerbers.
@@ -374,7 +373,6 @@ outputs:
       format: png
       dpi: 150
       bottom: true
-      mirror: true
       output: "@BOARD@_JLC_panel_bottom.png"
 
 # Default values for the @NAME@ tags above; `kibot -E NAME=value` overrides them.
