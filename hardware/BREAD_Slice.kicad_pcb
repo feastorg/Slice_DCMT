@@ -5617,7 +5617,7 @@
 		(descr "Terminal Block 4Ucon ItemNo. 19963, 2 pins, pitch 3.5mm, size 7.7x7mm, drill diameter 1.2mm, pad diameter 2.4mm, http://www.4uconnector.com/online/object/4udrawing/19963.pdf")
 		(tags "THT Terminal Block 4Ucon ItemNo. 19963 pitch 3.5mm size 7.7x7mm drill 1.2mm pad 2.4mm")
 		(property "Reference" "J7"
-			(at 6.695 0.1 0)
+			(at 6.695 3 0)
 			(layer "F.SilkS")
 			(uuid "114a84d2-2ed4-4765-8392-2e162d90c31e")
 			(effects
@@ -9253,7 +9253,7 @@
 		(descr "TO-263/D2PAK/DDPAK SMD package, http://www.infineon.com/cms/en/product/packages/PG-TO263/PG-TO263-7-1/")
 		(tags "D2PAK DDPAK TO-263 D2PAK-7 TO-263-7 SOT-427")
 		(property "Reference" "U3"
-			(at 7.38 0 0)
+			(at -11.13 0 0)
 			(layer "F.SilkS")
 			(uuid "8a4e527f-1055-4211-a69e-fe7a75950950")
 			(effects
