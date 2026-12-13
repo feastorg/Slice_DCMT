@@ -4,21 +4,15 @@
 # and DRC only on `push: main` -- so hardware checks ran *after* a change had
 # already merged. They could report that main was broken; they could never stop
 # it from breaking. A gate that only fires post-merge is a notification, not a gate.
+#
+# Branch protection requires the `ok` job below, so every pull request runs this
+# workflow, with no path filter: a required check that never reports blocks the PR.
+# A push to main stays filtered, since it only rebuilds and deploys.
 
 name: Docs Pipeline
 
 on:
   pull_request:
-    paths:
-      - "hardware/**"
-      - "docs/**"
-      - "scripts/**"
-      - ".github/workflows/**"
-      # The manifest, at the repo root: build-case reads slice.yaml (format, heights), so a manifest-only change
-      # rebuilds the case.
-      - "slice.yaml"
-      - "loaf.yaml"
-      - "grain.yaml"
   push:
     branches: [main]
     paths:
@@ -38,6 +32,12 @@ permissions:
   contents: read
 
 jobs:
+  # Validates the board's manifest. A Loaf passes `manifest_path: loaf.yaml`.
+  validate-manifest:
+    uses: feastorg/bread-infra/.github/workflows/validate-manifest.yml@v1.19.1
+    with:
+      schema_ref: schema-v2.2
+
   # Fails if the board is not aligned with BREADS: KiCad 10 file format, a real
   # (error-severity) schematic-parity gate, every library reference resolving,
   # and un-swapped Makefile targets. Green here means the board is done.
@@ -48,7 +48,7 @@ jobs:
     uses: feastorg/bread-infra/.github/workflows/kibot-ci.yml@v1.19.1
 
   # The board's 3D-printed case, from its format, core and slice.yaml. Fails if the case does not fit the board:
-  # remove this job, and build-case from deploy-pages' needs and with_case, for a board with no format.
+  # remove this job, and build-case from ok's and deploy-pages' needs and with_case, for a board with no format.
   build-case:
     uses: feastorg/bread-infra/.github/workflows/build-case.yml@v1.19.1
 
@@ -65,3 +65,24 @@ jobs:
     with:
       kibot_run_id: ${{ needs.kibot.outputs.kibot_run_id }}
       with_case: true
+
+  # The one check branch protection requires. It passes only if every job it
+  # needs ended as success or skipped. A job added above joins `needs:`.
+  ok:
+    if: always()
+    needs: [validate-manifest, validate-board, kibot, build-case]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every needed job passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          status=0
+          for result in $RESULTS; do
+            case "$result" in
+              success | skipped) ;;
+              *) echo "::error::a needed job ended as '$result'"; status=1 ;;
+            esac
+          done
+          exit "$status"
