@@ -1,5 +1,5 @@
 # slice.yaml: BREAD Slice manifest, schema 2.2 (bread-infra spec/slice/slice-manifest-spec.md)
-schema_version: '2.2'
+schema_version: 2.2-broken-probe
 id: slice-dcmt
 name: DC Motor Driver IC Carrier
 summary: Dual-channel DC motor driver slice using IFX007T half-bridges.
