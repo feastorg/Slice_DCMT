@@ -1,0 +1,23 @@
+21:22:37.439 Version(crumbs_version=1700, major=3, minor=0, patch=0)
+21:22:37.783 sent 0x7C  -> ack Ack(counter=1, opcode=124, status=1, reason=0)
+21:22:38.108 sent 0x7B  -> ack Ack(counter=2, opcode=123, status=1, reason=0)
+21:22:38.433 sent 0x7E e80300 -> ack Ack(counter=3, opcode=126, status=1, reason=0)
+21:22:38.760 sent 0x03 02 -> ack Ack(counter=4, opcode=3, status=1, reason=0)
+21:22:39.086 sent 0x04 0278000000 -> ack Ack(counter=5, opcode=4, status=1, reason=0)
+21:22:39.411 sent 0x02 0001 -> ack Ack(counter=6, opcode=2, status=1, reason=0)
+21:25:40.162 sent 0x02 0101 -> ack Ack(counter=7, opcode=2, status=1, reason=0)
+21:25:40.489 sent 0x04 0200000000 -> ack Ack(counter=8, opcode=4, status=1, reason=0)
+21:25:40.816 sent 0x7E 0000 -> ack Ack(counter=9, opcode=126, status=1, reason=0)
+21:25:41.130 wdog [armed][timeout_ms][tripped][trips] 0000000000
+21:25:41.464 faults 0x00 none
+== 145-run1 events
+21:22:39.683 start addr=21
+21:22:39.701 state mode=2 m1_pwm=70 m2_pwm=0 brakes=0b10
+21:22:39.718 wdog 01e8030000
+polls=1335 failed=186 max_gap_ms=136
+== 145-run1 pass scan
+21:25:39.156 WDOG 027d0501e8030000d7
+21:25:39.426 WDOG 027d0501e8030000d7
+21:25:39.560 WDOG 027d0501e8030000d7
+21:25:39.695 WDOG 027d0501e8030000d7
+{'crc pass': 2377, 'wdog passed CRC but wrong': 1228, 'crc fail': 265, 'bad length': 28}
