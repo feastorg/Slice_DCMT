@@ -374,6 +374,12 @@ This project did not use formal release tags through most of its history, so thi
 
 ### Changed
 
+- **Requires CRUMBS `^0.18.0` and bread-crumbs-contracts `^0.17.0`**
+  (#166). CRUMBS 0.18.0 reserves opcode `0x00` for the version query, which
+  the firmware already answers with `crumbs_build_version_reply()`, and
+  contracts 0.16.0 and 0.17.0 change only RLHT and the controller-side
+  getters, so no source changes. Every env's image is the same size as
+  before.
 - **Breaking: 32-bit positions (module major 4, bread-crumbs-contracts
   0.14.0, bread-crumbs-contracts#73).** A controller built for major 3 refuses this firmware, and
   one built for major 4 refuses major 3.
