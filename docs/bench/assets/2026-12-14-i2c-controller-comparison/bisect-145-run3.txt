@@ -1,0 +1,6 @@
+22:12:03.073 start addr=21
+22:12:03.091 state mode=2 m1_pwm=61 m2_pwm=0 brakes=0b10
+22:12:03.108 wdog 01e8030000
+22:13:12.405 state mode=2 m1_pwm=0 m2_pwm=0 brakes=0b11
+22:13:12.423 wdog 01e8030101
+polls=1324 failed=0 max_gap_ms=137

@@ -1,0 +1,280 @@
+21:49:49.819 start addr=21
+21:49:49.837 fail FrameError('CRC 0x64 does not match 0x50') 028014023b00000078000000ff7f80005d00000002000064ffffffffffffff
+21:49:49.854 wdog 01e8030000
+21:49:49.971 state mode=2 m1_pwm=63 m2_pwm=0 brakes=0b10
+21:49:50.510 fail FrameError('CRC 0x6F does not match 0xB0') 020014024400000078000000ff7f0000750000000200006fffffffffffffff
+21:49:50.779 fail FrameError('CRC 0x22 does not match 0xA2') 028014024600000078000000ff7f00007600000002000022ffffffffffffff
+21:49:51.721 fail FrameError('CRC 0x52 does not match 0x39') 028014024780000078000000ff7f00007800000002000052ffffffffffffff
+21:49:51.855 fail FrameError('CRC 0x52 does not match 0xDE') 028014024700000078000000ffff00007800000002000052ffffffffffffff
+21:49:52.681 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:49:53.895 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:49:54.148 fail FrameError('CRC 0xFA does not match 0x91') 028014024880000078000000ff7f000076000000020000faffffffffffffff
+21:49:54.552 fail FrameError('CRC 0x9C does not match 0x70') 028014024800000078000000ff7f0000758000000200009cffffffffffffff
+21:49:54.688 fail FrameError('CRC 0x52 does not match 0xFF') 0280140247000000780000007f7f00007800000002000052ffffffffffffff
+21:49:55.514 wdog read failed FrameError('CRC 0xD7 does not match 0xDC')
+21:49:56.441 fail FrameError('CRC 0x5B does not match 0xD7') 028014024600000078000000ffff0000790000000200005bffffffffffffff
+21:49:56.459 wdog read failed FrameError('CRC 0xD7 does not match 0xDC')
+21:49:56.577 fail FrameError('CRC 0xFF does not match 0xC6') 0280140223ffffffffffffffffffffffffffffffffffffffffffffffffffff
+21:49:56.847 fail FrameError('CRC 0x2B does not match 0xAB') 028014024700000078000000ff7f0000770000000200002bffffffffffffff
+21:49:57.269 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:49:57.387 fail FrameError('CRC 0x84 does not match 0xEF') 028014024680000078000000ff7f00007800000002000084ffffffffffffff
+21:49:58.079 wdog read failed FrameError('CRC 0xD7 does not match 0xDC')
+21:49:59.680 fail FrameError('CRC 0x04 does not match 0x84') 028014024600000078000000ff7f00007800000002000004ffffffffffffff
+21:50:00.354 fail FrameError('CRC 0x52 does not match 0xFF') 0280140247000000780000007f7f00007800000002000052ffffffffffffff
+21:50:00.507 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:50:00.894 fail FrameError('CRC 0x12 does not match 0x79') 028014024780000078000000ff7f00007500000002000012ffffffffffffff
+21:50:01.029 fail FrameError('CRC 0x52 does not match 0x66') 028014024700000078000000ff7f80007800000002000052ffffffffffffff
+21:50:03.322 fail FrameError('CRC 0x9C does not match 0x70') 028014024800000078000000ff7f0000758000000200009cffffffffffffff
+21:50:03.474 wdog read failed FrameError('CRC 0xD7 does not match 0xDC')
+21:50:03.609 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:50:03.862 fail FrameError('CRC 0x5B does not match 0x6F') 028014024600000078000000ff7f8000790000000200005bffffffffffffff
+21:50:04.131 fail FrameError('CRC 0x52 does not match 0x39') 028014024780000078000000ff7f00007800000002000052ffffffffffffff
+21:50:04.419 wdog read failed FrameError('CRC 0xD7 does not match 0xDC')
+21:50:04.537 fail FrameError('CRC 0x84 does not match 0xEF') 028014024680000078000000ff7f00007800000002000084ffffffffffffff
+21:50:04.672 fail FrameError('CRC 0xFF does not match 0xDB') 028014024600000078000000ffffffffffffffffffffffffffffffffffffff
+21:50:04.959 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:50:05.076 fail FrameError('CRC 0x52 does not match 0x66') 028014024700000078000000ff7f80007800000002000052ffffffffffffff
+21:50:05.481 fail FrameError('CRC 0x52 does not match 0xFF') 0280140247000000780000007f7f00007800000002000052ffffffffffffff
+21:50:07.369 fail FrameError('CRC 0x52 does not match 0x39') 028014024780000078000000ff7f00007800000002000052ffffffffffffff
+21:50:07.387 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:50:08.179 fail FrameError('CRC 0x52 does not match 0x39') 028014024780000078000000ff7f00007800000002000052ffffffffffffff
+21:50:09.662 fail FrameError('CRC 0x9C does not match 0xA8') 028014024800000078000000ff7f8000750000000200009cffffffffffffff
+21:50:10.471 fail FrameError('CRC 0xFA does not match 0x76') 028014024800000078000000ffff000076000000020000faffffffffffffff
+21:50:10.624 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:50:11.973 wdog read failed FrameError('CRC 0xD7 does not match 0xE6')
+21:50:12.225 fail FrameError('CRC 0x74 does not match 0x1F') 028014024780000078000000ff7f00007600000002000074ffffffffffffff
+21:50:12.647 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:50:13.709 fail FrameError('CRC 0x15 does not match 0x38') 0280140249000000780000007f7f00007400000002000015ffffffffffffff
+21:50:13.844 fail FrameError('CRC 0x52 does not match 0xFF') 0280140247000000780000007f7f00007800000002000052ffffffffffffff
+21:50:14.248 fail FrameError('CRC 0x84 does not match 0x5D') 028014024600000078800000ff7f00007800000002000084ffffffffffffff
+21:50:16.271 fail FrameError('CRC 0xAB does not match 0xF4') 028014024780000078000000ff7f800077000000020000abffffffffffffff
+21:50:16.541 fail FrameError('CRC 0x84 does not match 0x5B') 020014024600000078000000ff7f00007800000002000084ffffffffffffff
+21:50:17.368 wdog read failed FrameError('CRC 0xD7 does not match 0xDC')
+21:50:17.638 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:50:18.025 fail FrameError('CRC 0x52 does not match 0xFF') 0280140247000000780000007f7f00007800000002000052ffffffffffffff
+21:50:18.160 fail FrameError('CRC 0x52 does not match 0xDE') 028014024700000078000000ffff00007800000002000052ffffffffffffff
+21:50:18.295 fail FrameError('CRC 0x52 does not match 0xFF') 0280140247000000780000007f7f00007800000002000052ffffffffffffff
+21:50:18.717 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:50:20.318 fail FrameError('CRC 0xFF does not match 0xA8') 028014024600000078000000ff7f0000790000000200ffffffffffffffffff
+21:50:20.605 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:50:21.667 fail FrameError('CRC 0x84 does not match 0x29') 0280140246000000780000007f7f00007800000002000084ffffffffffffff
+21:50:21.802 fail FrameError('CRC 0x9C does not match 0x10') 028014024800000078000000ffff0000750000000200009cffffffffffffff
+21:50:22.207 fail FrameError('CRC 0x84 does not match 0x29') 0280140246000000780000007f7f000078000000020000847fffffffffffff
+21:50:22.477 fail FrameError('CRC 0x74 does not match 0x98') 028014024700000078000000ff7f00007680000002000074ffffffffffffff
+21:50:22.764 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:50:23.438 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:50:25.578 fail FrameError('CRC 0x84 does not match 0xEF') 028014024680000078000000ff7f00007800000002000084ffffffffffffff
+21:50:26.118 fail FrameError('CRC 0xFF does not match 0xCB') 028014024700000078000000ff7f00007800000001ffffffffffffffffffff
+21:50:27.062 fail FrameError('CRC 0x84 does not match 0xEF') 028014024680000078000000ff7f00007800000002000084ffffffffffffff
+21:50:27.199 fail FrameError('CRC 0x84 does not match 0x68') 028014024600000078000000ff7f00007880000002000084ffffffffffffff
+21:50:28.413 fail FrameError('CRC 0x52 does not match 0xBE') 028014024700000078000000ff7f00007880000002000052ffffffffffffff
+21:50:28.548 fail FrameError('CRC 0x2B does not match 0xAB') 028014024700000078000000ff7f0000770000000200002bffffffffffffff
+21:50:30.588 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:50:30.706 fail FrameError('CRC 0x52 does not match 0x39') 028014024780000078000000ff7f00007800000002000052ffffffffffffff
+21:50:31.651 fail FrameError('CRC 0x5B does not match 0x82') 028014024600000078800000ff7f0000790000000200005bffffffffffffff
+21:50:32.325 fail FrameError('CRC 0x04 does not match 0x84') 028014024600000078000000ff7f00007800000002000004ffffffffffffff
+21:50:33.134 fail FrameError('CRC 0xFF does not match 0x76') 0280140246000000780000007fffffffffffffffffffffffffffffffffffff
+21:50:33.152 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:50:33.961 wdog read failed FrameError('CRC 0xD7 does not match 0xE6')
+21:50:34.349 fail FrameError('CRC 0x84 does not match 0xEF') 028014024680000078000000ff7f00007800000002000084ffffffffffffff
+21:50:34.888 fail FrameError('CRC 0x84 does not match 0xB0') 028014024600000078000000ff7f80007800000002000084ffffffffffffff
+21:50:35.310 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:50:35.985 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:50:36.507 fail FrameError('CRC 0x74 does not match 0xF8') 028014024700000078000000ffff00007600000002000074ffffffffffffff
+21:50:37.586 fail FrameError('CRC 0x84 does not match 0xEF') 028014024680000078000000ff7f00007800000002000084ffffffffffffff
+21:50:37.991 fail FrameError('CRC 0xAB does not match 0x27') 028014024700000078000000ffff000077000000020000abffffffffffffff
+21:50:38.126 fail FrameError('CRC 0x84 does not match 0x68') 028014024600000078000000ff7f00007880000002000084ffffffffffffff
+21:50:38.396 fail FrameError('CRC 0x84 does not match 0xB0') 028014024600000078000000ff7f80007800000002000084ffffffffffffff
+21:50:38.683 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:50:39.762 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:50:39.880 fail FrameError('CRC 0x84 does not match 0x5D') 028014024600000078800000ff7f000078000000020000847fffffffffffff
+21:50:40.419 fail FrameError('CRC 0x84 does not match 0x5D') 028014024600000078800000ff7f00007800000002000084ffffffffffffff
+21:50:40.689 fail FrameError('CRC 0x84 does not match 0xB0') 028014024600000078000000ff7f80007800000002000084ffffffffffffff
+21:50:41.381 wdog read failed FrameError('CRC 0xD7 does not match 0xDC')
+21:50:41.516 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:50:42.173 fail FrameError('CRC 0x84 does not match 0xB0') 028014024600000078000000ff7f80007800000002000084ffffffffffffff
+21:50:42.308 fail FrameError('CRC 0x84 does not match 0x68') 028014024600000078000000ff7f00007880000002000084ffffffffffffff
+21:50:42.713 fail FrameError('CRC 0x74 does not match 0x1F') 028014024780000078000000ff7f00007600000002000074ffffffffffffff
+21:50:42.983 fail FrameError('CRC 0x74 does not match 0x98') 028014024700000078000000ff7f00007680000002000074ffffffffffffff
+21:50:43.118 fail FrameError('CRC 0x84 does not match 0x5D') 028014024600000078800000ff7f00007800000002000084ffffffffffffff
+21:50:43.387 fail FrameError('CRC 0x9C does not match 0xA8') 028014024800000078000000ff7f8000750000000200009cffffffffffffff
+21:50:45.275 fail FrameError('CRC 0x84 does not match 0x29') 0280140246000000780000007f7f00007800000002000084ffffffffffffff
+21:50:45.545 fail FrameError('CRC 0x26 does not match 0x8B') 0280140245000000780000007f7f00007900000002000026ffffffffffffff
+21:50:45.950 fail FrameError('CRC 0x84 does not match 0x29') 0280140246000000780000007f7f00007800000002000084ffffffffffffff
+21:50:45.967 wdog read failed FrameError('CRC 0x6B does not match 0xD7')
+21:50:46.490 fail FrameError('CRC 0x74 does not match 0x40') 028014024700000078000000ff7f80007600000002000074ffffffffffffff
+21:50:47.181 wdog read failed FrameError('CRC 0xD7 does not match 0xE6')
+21:50:48.109 fail FrameError('CRC 0x9C does not match 0x43') 020014024800000078000000ff7f0000750000000200009cffffffffffffff
+21:50:49.611 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:50:50.674 fail FrameError('CRC 0x84 does not match 0x5D') 028014024600000078800000ff7f00007800000002000084ffffffffffffff
+21:50:51.905 wdog read failed FrameError('CRC 0xD7 does not match 0xDC')
+21:50:52.023 fail FrameError('CRC 0x84 does not match 0x5D') 028014024600000078800000ff7f00007800000002000084ffffffffffffff
+21:50:52.040 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:50:52.562 fail FrameError('CRC 0x84 does not match 0x1D') 0280140246000000780000007f7f80007800000002000084ffffffffffffff
+21:50:52.697 fail FrameError('CRC 0x84 does not match 0xB0') 028014024600000078000000ff7f80007800000002000084ffffffffffffff
+21:50:54.046 fail FrameError('CRC 0xFF does not match 0x0E') 028014024680ffffffffffffffffffffffffffffffffffffffffffffffffff
+21:50:54.856 fail FrameError('CRC 0xFF does not match 0x0E') 028014024680ffffffffffffffffffffffffffffffffffffffffffffffffff
+21:50:55.143 wdog read failed FrameError('CRC 0xD7 does not match 0xDC')
+21:50:57.958 fail FrameError('CRC 0x26 does not match 0x4D') 028014024580000078000000ff7f00007900000002000026ffffffffffffff
+21:50:58.246 wdog read failed FrameError('CRC 0xFF does not match 0x02')
+21:50:58.633 fail FrameError('CRC 0x84 does not match 0xB0') 028014024600000078000000ff7f80007800000002000084ffffffffffffff
+21:50:59.173 fail FrameError('CRC 0x84 does not match 0x08') 028014024600000078000000ffff00007800000002000084ffffffffffffff
+21:51:00.404 wdog read failed FrameError('CRC 0xD7 does not match 0xE6')
+21:51:01.601 fail FrameError('CRC 0x84 does not match 0x68') 028014024600000078000000ff7f00007880000002000084ffffffffffffff
+21:51:04.973 fail FrameError('CRC 0x43 does not match 0xAF') 028014024800000078000000ff7f00007480000002000043ffffffffffffff
+21:51:04.991 wdog read failed FrameError('CRC 0xD7 does not match 0xE6')
+21:51:08.498 wdog read failed FrameError('CRC 0xD7 does not match 0xE6')
+21:51:09.155 fail FrameError('CRC 0x84 does not match 0xB0') 028014024600000078000000ff7f80007800000002000084ffffffffffffff
+21:51:10.100 fail FrameError('CRC 0x84 does not match 0xB0') 028014024600000078000000ff7f80007800000002000084ffffffffffffff
+21:51:10.235 fail FrameError('CRC 0x84 does not match 0x5B') 020014024600000078000000ff7f00007800000002000084ffffffffffffff
+21:51:12.259 fail FrameError('CRC 0x84 does not match 0xEF') 028014024680000078000000ff7f00007800000002000084ffffffffffffff
+21:51:13.086 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:51:14.147 fail FrameError('CRC 0x84 does not match 0x08') 028014024600000078000000ffff00007800000002000084ffffffffffffff
+21:51:15.227 fail FrameError('CRC 0x84 does not match 0x08') 028014024600000078000000ffff00007800000002000084ffffffffffffff
+21:51:15.767 fail FrameError('CRC 0x84 does not match 0x5B') 020014024600000078000000ff7f00007800000002000084ffffffffffffff
+21:51:16.037 fail FrameError('CRC 0x04 does not match 0x84') 028014024600000078000000ff7f00007800000002000004ffffffffffffff
+21:51:16.441 fail FrameError('CRC 0x84 does not match 0x5B') 020014024600000078000000ff7f00007800000002000084ffffffffffffff
+21:51:16.577 fail FrameError('CRC 0xF9 does not match 0x15') 028014024500000078000000ff7f000078800000020000f9ffffffffffffff
+21:51:16.981 fail FrameError('CRC 0x12 does not match 0x9E') 028014024700000078000000ffff00007500000002000012ffffffffffffff
+21:51:16.999 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:51:17.926 fail FrameError('CRC 0x84 does not match 0x29') 0280140246000000780000007f7f00007800000002000084ffffffffffffff
+21:51:18.331 fail FrameError('CRC 0xF9 does not match 0x54') 0280140245000000780000007f7f000078000000020000f9ffffffffffffff
+21:51:19.275 fail FrameError('CRC 0xA2 does not match 0x7B') 028014024600000078800000ff7f000076000000020000a2ffffffffffffff
+21:51:20.102 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:51:21.030 fail FrameError('CRC 0x84 does not match 0x29') 0280140246000000780000007f7f00007800000002000084ffffffffffffff
+21:51:21.839 fail FrameError('CRC 0x04 does not match 0x84') 028014024600000078000000ff7f00007800000002000004ffffffffffffff
+21:51:22.801 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:51:23.323 fail FrameError('CRC 0x12 does not match 0x9E') 028014024700000078000000ffff00007500000002000012ffffffffffffff
+21:51:23.880 wdog read failed FrameError('CRC 0xFF does not match 0x02')
+21:51:25.212 fail FrameError('CRC 0x26 does not match 0xAA') 028014024500000078000000ffff00007900000002000026ffffffffffffff
+21:51:25.347 fail FrameError('CRC 0x84 does not match 0x68') 028014024600000078000000ff7f00007880000002000084ffffffffffffff
+21:51:25.365 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:51:26.427 fail FrameError('CRC 0xF9 does not match 0x54') 0280140245000000780000007f7f000078000000020000f9ffffffffffffff
+21:51:26.444 wdog read failed FrameError('CRC 0xFF does not match 0x2E')
+21:51:27.911 fail FrameError('CRC 0x84 does not match 0xEF') 028014024680000078000000ff7f00007800000002000084ffffffffffffff
+21:51:28.990 fail FrameError('CRC 0x12 does not match 0xCB') 028014024700000078800000ff7f00007500000002000012ffffffffffffff
+21:51:29.395 fail FrameError('CRC 0x22 does not match 0xA2') 028014024600000078000000ff7f00007600000002000022ffffffffffffff
+21:51:29.952 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:51:30.069 fail FrameError('CRC 0xFF does not match 0x27') 02801402460000003cffffffffffffffffffffffffffffffffffffffffffff
+21:51:30.087 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:51:30.474 fail FrameError('CRC 0xA2 does not match 0x7B') 028014024600000078800000ff7f000076000000020000a2ffffffffffffff
+21:51:30.879 fail FrameError('CRC 0x96 does not match 0x7A') 028014024400000078000000ff7f00007a80000002000096ffffffffffffff
+21:51:31.149 fail FrameError('CRC 0x79 does not match 0xF9') 028014024500000078000000ff7f00007800000002000079ffffffffffffff
+21:51:32.111 wdog read failed FrameError('CRC 0xD7 does not match 0xE6')
+21:51:32.364 fail FrameError('CRC 0x79 does not match 0x26') 020014024500000078000000ff7f00007800000002000079ffffffffffffff
+21:51:32.633 fail FrameError('CRC 0x26 does not match 0x4D') 028014024580000078000000ff7f00007900000002000026ffffffffffffff
+21:51:32.903 fail FrameError('CRC 0x12 does not match 0x26') 028014024700000078000000ff7f80007500000002000012ffffffffffffff
+21:51:33.308 fail FrameError('CRC 0x26 does not match 0xF9') 020014024500000078000000ff7f00007900000002000026ffffffffffffff
+21:51:33.730 wdog read failed FrameError('CRC 0xD7 does not match 0xE6')
+21:51:33.848 fail FrameError('CRC 0x84 does not match 0x68') 028014024600000078000000ff7f00007880000002000084ffffffffffffff
+21:51:33.983 fail FrameError('CRC 0x26 does not match 0xAA') 028014024500000078000000ffff00007900000002000026ffffffffffffff
+21:51:35.484 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:51:35.619 wdog read failed FrameError('CRC 0xD7 does not match 0xDC')
+21:51:36.294 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:51:36.547 fail FrameError('CRC 0x84 does not match 0x08') 028014024600000078000000ffff00007800000002000084ffffffffffffff
+21:51:37.761 fail FrameError('CRC 0x12 does not match 0xFE') 028014024700000078000000ff7f00007580000002000012ffffffffffffff
+21:51:38.570 fail FrameError('CRC 0x26 does not match 0xFF') 028014024500000078800000ff7f00007900000002000026ffffffffffffff
+21:51:39.127 wdog read failed FrameError('CRC 0xD7 does not match 0xE6')
+21:51:39.245 fail FrameError('CRC 0x26 does not match 0xCA') 028014024500000078000000ff7f00007980000002000026ffffffffffffff
+21:51:39.667 wdog read failed FrameError('CRC 0xD7 does not match 0xE6')
+21:51:41.134 fail FrameError('CRC 0x84 does not match 0xEF') 028014024680000078000000ff7f00007800000002000084ffffffffffffff
+21:51:41.404 fail FrameError('CRC 0x84 does not match 0xEF') 028014024680000078000000ff7f00007800000002000084ffffffffffffff
+21:51:41.944 fail FrameError('CRC 0x26 does not match 0xF9') 020014024500000078000000ff7f00007900000002000026ffffffffffffff
+21:51:42.079 fail FrameError('CRC 0x84 does not match 0x08') 028014024600000078000000ffff00007800000002000084ffffffffffffff
+21:51:44.237 fail FrameError('CRC 0xFF does not match 0xF9') 02801402450000ffffffffffffffffffffffffffffffffffffffffffffffff
+21:51:44.372 fail FrameError('CRC 0xF9 does not match 0x92') 028014024580000078000000ff7f000078000000020000f9ffffffffffffff
+21:51:44.642 fail FrameError('CRC 0xF9 does not match 0xCD') 028014024500000078000000ff7f800078000000020000f9ffffffffffffff
+21:51:46.396 fail FrameError('CRC 0xA2 does not match 0x0F') 0280140246000000780000007f7f000076000000020000a2ffffffffffffff
+21:51:46.818 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:51:47.206 fail FrameError('CRC 0x26 does not match 0xFF') 028014024500000078800000ff7f00007900000002000026ffffffffffffff
+21:51:48.168 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:51:48.420 fail FrameError('CRC 0x26 does not match 0xCA') 028014024500000078000000ff7f00007980000002000026ffffffffffffff
+21:51:49.095 fail FrameError('CRC 0x84 does not match 0x29') 0280140246000000780000007f7f00007800000002000084ffffffffffffff
+21:51:50.309 fail FrameError('CRC 0x7D does not match 0xD0') 0280140246000000780000007f7f0000770000000200007dffffffffffffff
+21:51:51.254 fail FrameError('CRC 0x12 does not match 0xBF') 0280140247000000780000007f7f00007500000002000012ffffffffffffff
+21:51:52.333 fail FrameError('CRC 0xF9 does not match 0x26') 020014024500000078000000ff7f000078000000020000f9ffffffffffffff
+21:51:52.738 fail FrameError('CRC 0xF9 does not match 0x92') 028014024580000078000000ff7f000078000000020000f9ffffffffffffff
+21:51:53.007 fail FrameError('CRC 0x79 does not match 0xF9') 028014024500000078000000ff7f00007800000002000079ffffffffffffff
+21:51:53.412 fail FrameError('CRC 0xF9 does not match 0x75') 028014024500000078000000ffff000078000000020000f9ffffffffffffff
+21:51:53.835 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:51:54.627 fail FrameError('CRC 0x16 does not match 0x96') 028014024400000078000000ff7f00007a00000002000016ffffffffffffff
+21:51:54.897 fail FrameError('CRC 0xF9 does not match 0x20') 028014024500000078800000ff7f000078000000020000f9ffffffffffffff
+21:51:55.859 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:51:56.516 fail FrameError('CRC 0x26 does not match 0xF9') 020014024500000078000000ff7f00007900000002000026ffffffffffffff
+21:51:57.191 fail FrameError('CRC 0x79 does not match 0xF9') 028014024500000078000000ff7f00007800000002000079ffffffffffffff
+21:51:57.343 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:51:59.636 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:51:59.889 fail FrameError('CRC 0xF9 does not match 0x75') 028014024500000078000000ffff000078000000020000f9ffffffffffffff
+21:52:00.041 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:52:02.334 wdog read failed FrameError('CRC 0xD7 does not match 0xDC')
+21:52:03.548 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:52:04.492 wdog read failed FrameError('CRC 0xD7 does not match 0xE6')
+21:52:05.959 fail FrameError('CRC 0xF9 does not match 0x92') 028014024580000078000000ff7f000078000000020000f9ffffffffffffff
+21:52:06.094 fail FrameError('CRC 0xF9 does not match 0x15') 028014024500000078000000ff7f000078800000020000f9ffffffffffffff
+21:52:08.657 fail FrameError('CRC 0xF9 does not match 0x20') 028014024500000078800000ff7f000078000000020000f9ffffffffffffff
+21:52:09.079 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:52:10.545 fail FrameError('CRC 0xA2 does not match 0xC9') 028014024680000078000000ff7f000076000000020000a2ffffffffffffff
+21:52:11.642 wdog read failed FrameError('CRC 0xD7 does not match 0xDC')
+21:52:13.530 wdog read failed FrameError('CRC 0xD7 does not match 0xE6')
+21:52:13.648 fail FrameError('CRC 0xF9 does not match 0xCD') 028014024500000078000000ff7f800078000000020000f9ffffffffffffff
+21:52:13.918 fail FrameError('CRC 0xF9 does not match 0x92') 028014024580000078000000ff7f000078000000020000f9ffffffffffffff
+21:52:14.609 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:52:14.727 fail FrameError('CRC 0xF0 does not match 0xC4') 028014024400000078000000ff7f800079000000020000f0ffffffffffffff
+21:52:15.824 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:52:16.077 fail FrameError('CRC 0xF9 does not match 0xCD') 028014024500000078000000ff7f800078000000020000f9ffffffffffffff
+21:52:16.364 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:52:17.291 fail FrameError('CRC 0xF9 does not match 0x92') 028014024580000078000000ff7f000078000000020000f9ffffffffffffff
+21:52:17.965 fail FrameError('CRC 0xFF does not match 0xEC') 028014024500000078000000ffff00007800000001ffffffffffffffffffff
+21:52:18.370 fail FrameError('CRC 0xF9 does not match 0x92') 028014024580000078000000ff7f000078000000020000f9ffffffffffffff
+21:52:19.719 fail FrameError('CRC 0xA2 does not match 0xC9') 028014024680000078000000ff7f000076000000020000a2ffffffffffffff
+21:52:19.871 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:52:19.989 fail FrameError('CRC 0xA2 does not match 0x0F') 0280140246000000780000007f7f000076000000020000a2ffffffffffffff
+21:52:20.664 fail FrameError('CRC 0xF9 does not match 0x54') 0280140245000000780000007f7f000078000000020000f9ffffffffffffff
+21:52:20.799 fail FrameError('CRC 0xF0 does not match 0x2F') 020014024400000078000000ff7f000079000000020000f0ffffffffffffff
+21:52:22.147 fail FrameError('CRC 0xA2 does not match 0x7D') 020014024600000078000000ff7f000076000000020000a2ffffffffffffff
+21:52:22.687 fail FrameError('CRC 0xF9 does not match 0x75') 028014024500000078000000ffff000078000000020000f9ffffffffffffff
+21:52:23.497 fail FrameError('CRC 0xC4 does not match 0x48') 028014024600000078000000ffff000075000000020000c4ffffffffffffff
+21:52:24.171 fail FrameError('CRC 0xA2 does not match 0x7D') 020014024600000078000000ff7f000076000000020000a2ffffffffffffff
+21:52:25.133 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:52:25.385 fail FrameError('CRC 0x79 does not match 0xF9') 028014024500000078000000ff7f00007800000002000079ffffffffffffff
+21:52:26.060 fail FrameError('CRC 0x79 does not match 0xF9') 028014024500000078000000ff7f00007800000002000079ffffffffffffff
+21:52:26.330 fail FrameError('CRC 0xF9 does not match 0x54') 0280140245000000780000007f7f000078000000020000f9ffffffffffffff
+21:52:27.139 fail FrameError('CRC 0xF9 does not match 0x15') 028014024500000078000000ff7f000078800000020000f9ffffffffffffff
+21:52:28.910 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:52:29.297 fail FrameError('CRC 0x79 does not match 0xF9') 028014024500000078000000ff7f00007800000002000079ffffffffffffff
+21:52:30.242 fail FrameError('CRC 0xA2 does not match 0x4E') 028014024600000078000000ff7f000076800000020000a2ffffffffffffff
+21:52:30.647 fail FrameError('CRC 0x12 does not match 0xBF') 0280140247000000780000007f7f00007500000002000012ffffffffffffff
+21:52:31.051 fail FrameError('CRC 0xF9 does not match 0xCD') 028014024500000078000000ff7f800078000000020000f9ffffffffffffff
+21:52:31.743 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:52:32.401 fail FrameError('CRC 0x26 does not match 0x12') 028014024500000078000000ff7f80007900000002000026ffffffffffffff
+21:52:34.828 fail FrameError('CRC 0xA2 does not match 0x7B') 028014024600000078800000ff7f000076000000020000a2ffffffffffffff
+21:52:35.233 fail FrameError('CRC 0xF9 does not match 0x15') 028014024500000078000000ff7f000078800000020000f9ffffffffffffff
+21:52:35.503 fail FrameError('CRC 0xC4 does not match 0x69') 0280140246000000780000007f7f000075000000020000c4ffffffffffffff
+21:52:35.908 fail FrameError('CRC 0xF9 does not match 0x54') 0280140245000000780000007f7f000078000000020000f9ffffffffffffff
+21:52:36.061 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:52:36.853 fail FrameError('CRC 0xF9 does not match 0x26') 020014024500000078000000ff7f000078000000020000f9ffffffffffffff
+21:52:37.410 wdog read failed FrameError('CRC 0xD7 does not match 0xE6')
+21:52:37.798 fail FrameError('CRC 0xC4 does not match 0x48') 028014024600000078000000ffff000075000000020000c4ffffffffffffff
+21:52:37.933 fail FrameError('CRC 0xF0 does not match 0x7C') 028014024400000078000000ffff000079000000020000f0ffffffffffffff
+21:52:38.742 fail FrameError('CRC 0xA2 does not match 0x7D') 020014024600000078000000ff7f000076000000020000a2ffffffffffffff
+21:52:39.821 fail FrameError('CRC 0xF9 does not match 0x75') 028014024500000078000000ffff000078000000020000f9ffffffffffffff
+21:52:40.496 fail FrameError('CRC 0xF0 does not match 0x2F') 020014024400000078000000ff7f000079000000020000f0ffffffffffffff
+21:52:40.631 fail FrameError('CRC 0xF9 does not match 0x26') 020014024500000078000000ff7f000078000000020000f9ffffffffffffff
+21:52:42.267 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:52:42.520 fail FrameError('CRC 0x79 does not match 0x20') 028014024500000078800000ff7f00007800000002000079ffffffffffffff
+21:52:43.060 fail FrameError('CRC 0xF0 does not match 0x7C') 028014024400000078000000ffff000079000000020000f0ffffffffffffff
+21:52:43.329 fail FrameError('CRC 0xF0 does not match 0xC4') 028014024400000078000000ff7f800079000000020000f0ffffffffffffff
+21:52:43.734 fail FrameError('CRC 0xF9 does not match 0x20') 028014024500000078800000ff7f000078000000020000f9ffffffffffffff
+21:52:43.887 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:52:44.139 fail FrameError('CRC 0xF9 does not match 0xCD') 028014024500000078000000ff7f800078000000020000f9ffffffffffffff
+21:52:44.274 fail FrameError('CRC 0x12 does not match 0xFE') 028014024700000078000000ff7f00007580000002000012ffffffffffffff
+21:52:44.814 fail FrameError('CRC 0x79 does not match 0xF9') 028014024500000078000000ff7f00007800000002000079ffffffffffffff
+21:52:46.703 fail FrameError('CRC 0xC4 does not match 0xAF') 028014024680000078000000ff7f000075000000020000c4ffffffffffffff
+21:52:46.838 fail FrameError('CRC 0xF9 does not match 0x92') 028014024580000078000000ff7f000078000000020000f9ffffffffffffff
+21:52:47.664 wdog read failed FrameError('the header declares 133 payload bytes, more than 27')
+21:52:48.052 fail FrameError('CRC 0xFF does not match 0x10') 0280140222ffffffffffffffffffffffffffffffffffffffffffffffffffff
+21:52:48.339 wdog read failed FrameError('CRC 0x57 does not match 0xD7')
+21:52:48.996 fail FrameError('CRC 0x79 does not match 0xF9') 028014024500000078000000ff7f00007800000002000079ffffffffffffff
+21:52:49.131 fail FrameError('CRC 0xC4 does not match 0x69') 0280140246000000780000007f7f000075000000020000c4ffffffffffffff
+21:52:49.823 wdog read failed FrameError('CRC 0xD7 does not match 0xDC')
+polls=1335 failed=193 max_gap_ms=137
