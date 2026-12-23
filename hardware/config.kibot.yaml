@@ -88,10 +88,14 @@ outputs:
     options:
       format: HTML
       normalize_values: true
+      # A value alone hides the voltage: 50 V and 100 V parts of one value would share a line.
+      group_fields: &bom_group [value, footprint, MPN]
       columns: &bom_cols
         - Row
         - References
         - Value
+        - MPN
+        - LCSC
         - Footprint
         - Quantity Per PCB
 
@@ -101,6 +105,7 @@ outputs:
     dir: BoM
     options:
       format: CSV
+      group_fields: *bom_group
       columns: *bom_cols
 
   - name: "gerbers"
