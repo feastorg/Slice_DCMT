@@ -66,6 +66,8 @@ the line high for bench use; the silkscreen reads `JP1 OPEN IN LOAF`.
 ## Status
 
 - Built: G3 is not yet built. Its silkscreen title reads "G3 r1 11-2026".
+- Assembly: snap the JLC panel's rails off and sand the edge before soldering the
+  hand parts; a break-off tab sits partly in front of D1.
 - Tested: the [bench records](docs/bench/README.md) cover the firmware on
   G1 and G2 boards; none covers G3.
 - Known issues: G3 has no firmware profile yet
