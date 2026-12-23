@@ -36,7 +36,7 @@ jobs:
   validate-manifest:
     uses: feastorg/bread-infra/.github/workflows/validate-manifest.yml@v1.21.6
     with:
-      schema_ref: schema-v2.2
+      schema_ref: schema-v2.3
 
   # Fails if the board is not aligned with BREADS: KiCad 10 file format, a real
   # (error-severity) schematic-parity gate, every library reference resolving,
