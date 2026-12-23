@@ -71,11 +71,9 @@ the line high for bench use; the silkscreen reads `JP1 OPEN IN LOAF`.
 - Tested: the [bench records](docs/bench/README.md) cover the firmware on
   G1 and G2 boards; none covers G3.
 - Known issues: G3 has no firmware profile yet
-  ([#18](https://github.com/feastorg/Slice_DCMT/issues/18)), `brake()`
-  does not brake on G3 ([#141](https://github.com/feastorg/Slice_DCMT/issues/141)),
-  and the template fix pack is not yet applied to the board
-  ([#121](https://github.com/feastorg/Slice_DCMT/issues/121)). The rest
-  are in [open issues](https://github.com/feastorg/Slice_DCMT/issues).
+  ([#18](https://github.com/feastorg/Slice_DCMT/issues/18)), and `brake()`
+  does not brake on G3 ([#141](https://github.com/feastorg/Slice_DCMT/issues/141)).
+  The rest are in [open issues](https://github.com/feastorg/Slice_DCMT/issues).
 
 ## Use
 
