@@ -17,4 +17,4 @@ permissions:
 
 jobs:
   release:
-    uses: feastorg/bread-infra/.github/workflows/board-release.yml@v1.21.27
+    uses: feastorg/bread-infra/.github/workflows/board-release.yml@v1.21.30
