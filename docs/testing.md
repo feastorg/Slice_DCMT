@@ -18,6 +18,9 @@ Testing procedures for this Slice. Covers manual validation and optional automat
    USB, take it off the Loaf first (see the README).
 2. Confirm LED heartbeat (G2/G3 only — G1 has no LED, see [Hardware Revisions](hardware-revisions.md)).
 3. Measure +5V between `5V` and `0V` at J2 or J3. The board has no test points.
+4. With this Slice alone on the Loaf and nothing on its outputs: USB in, then switch the 12 V
+   on, with an oscilloscope on +5V. The peak stays under 5.5 V. This once: normally switch the
+   Loaf on first.
 
 ## First thermal check (G3)
 

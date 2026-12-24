@@ -107,9 +107,9 @@ yet (#18).
 
 ### USB and an unpowered Loaf
 
-With the Loaf unpowered, do not plug USB into the Nano. Its 5 V reaches the +5V rail and, through
-the upper switch in U1 (AP63205), the bus +12V at about 4 V. The USB port then feeds every Slice on
-the Loaf. Power the Loaf first, or take this Slice off it.
+The 5 V buck starts at about 7.6 V on the bus (8.1 V at most) and stops at about 6.7 V (7.4 V at most), so it
+stays off while only USB feeds the Slice. USB still puts about 4 V on the bus of an unpowered Loaf: do not plug
+USB into a Slice there. Unplug it before you switch the Loaf off: other Slices may lack this protection.
 
 ## Ratings (G3 r1)
 
