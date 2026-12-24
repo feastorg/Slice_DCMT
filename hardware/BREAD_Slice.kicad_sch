@@ -9549,7 +9549,7 @@
 		(exclude_from_sim no)
 		(in_bom no)
 		(on_board yes)
-		(in_pos_files yes)
+		(in_pos_files no)
 		(dnp no)
 		(uuid "fd75ebd3-3a98-4158-9319-7f5092913f7e")
 		(property "Reference" "NT1"

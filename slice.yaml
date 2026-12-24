@@ -1,5 +1,5 @@
-# slice.yaml: BREAD Slice manifest, schema 2.2 (bread-infra spec/slice/slice-manifest-spec.md)
-schema_version: '2.2'
+# slice.yaml: BREAD Slice manifest, schema 2.3 (bread-infra spec/slice/slice-manifest-spec.md)
+schema_version: '2.3'
 id: slice-dcmt
 name: DC Motor Driver IC Carrier
 summary: Dual-channel DC motor driver slice using IFX007T half-bridges.
@@ -17,6 +17,15 @@ hardware:
   mcu:
     form_factor: nano
   core: v1
+  heights:
+    C5: 16.5
+    C10: 16.5
+    J2: 10.3
+    J3: 10.3
+    J4: 8.6
+    J5: 8.6
+    J6: 8.6
+    J7: 8.6
 interfaces:
   host:
     address_default: 21
