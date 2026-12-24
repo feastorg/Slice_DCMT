@@ -69,10 +69,10 @@ figures for 1 oz copper at 40 °C, not bench readings.
   (IPC-2221). Each driver's GND pin has five 0.8/0.4 mm vias to B.Cu. The drop
   from a GND pin to its terminal is at most 4.7 mV.
 - **Motor return from the backplane, 1.5 A per channel:** 6.3 mm, under 1 °C, at
-  most 7.6 mV from a GND pin to J1.
+  most 8 mV from a GND pin to J1.
 - **NT1** is the only join between `GND` and `GNDPWR`, and no motor current goes
   through it. Logic ground and a driver's GND pin differ by at most 3.9 mV on
-  J4/J6 power and 7.6 mV on backplane power.
+  J4/J6 power and 8 mV on backplane power.
 - **Current sense:** each INA240 input has its own track from the inner edge of
   its shunt pad, and its reference pins are on `GND`. The 16 Hz filters
   (10k, 1u) sit at the Nano's A6 and A7 and return to `GND`.
