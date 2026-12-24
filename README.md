@@ -32,6 +32,16 @@ from the bus +12V. Each motor supply passes its fuse, F1 or F2. For which
 firmware motor each channel is on each board generation, see
 [hardware revisions](docs/hardware-revisions.md).
 
+**Set S1 and S2 with both supplies off, and only once `+` to `-` at J4 or J6
+reads under 12 V with the switch on `EXT`.** C5 and C10 stay charged for a
+minute or more. Moving a switch to `BUS` puts that charge on the Loaf's +12V: with C5 at
+24 V the rail of every Slice jumps to more than 20 V.
+
+**J2 and J3 are for 5 V encoders only. Never put 12 V or 24 V on them.** They go
+straight to the Nano's A0 to A3 and to the +5V rail, so a higher voltage reaches
+the Nano and every logic chip. They sit next to J4 and J6: check each plug. Take
+at most 100 mA from the two `5V` pins together.
+
 ## Nano pin map
 
 G3 (r1, 11-2026). G1 and G2 use other pins; see
@@ -63,6 +73,13 @@ R10 (100k) to GND. U4's output, ESTOP_OK, gates both PWM lines in U5
 inputs low, and firmware cannot override the gate. JP1 (`BENCH`) ties
 the line high for bench use; the silkscreen reads `JP1 OPEN IN LOAF`.
 
+What the motor does in a stop depends on BRAKE. With BRAKE low the driver shorts
+the motor, which brakes it. With BRAKE high, or when +5V is lost or the Nano
+resets, the motor coasts, and a held load drops. The stop does not remove the
+motor supply: VS stays live. If U4 fails with its output high, neither the gate
+nor D2 sees a stop, since both read that output. Where a moving load can hurt
+someone, cut the motor supply as well.
+
 ## Status
 
 - Built: G3 is not yet built. Its silkscreen title reads "G3 r1 11-2026".
@@ -93,10 +110,52 @@ the Loaf. Power the Loaf first, or take this Slice off it.
 |---|---|---|
 | Continuous motor current, external supply (J4/J6, S1/S2 on `EXT`) | 3 A | no heatsink, ambient up to 35 °C |
 | Continuous motor current from the backplane (S1/S2 on `BUS`) | 1.5 A | the slot current is not defined in the slice interface; Loaf_x004's jack is 8 A for the whole loaf |
-| External supply voltage (VS) | 12-28 V | 28 V is the S1/S2 rating (C&K 1000 series, 6 A at 28 V DC) |
+| External supply voltage (VS) | 12-24 V nominal, up to 26.4 V | a battery, or a supply that can sink current: see [Slowing a motor down](#slowing-a-motor-down) |
 
-Nothing on the board enforces the 28 V limit. The IFX007T runs to 40 V, but the
-bulk capacitors are rated 35 V and the fuses 32 V.
+**24 V is the nominal maximum, and nothing on the board enforces it.** S1 and S2
+are rated 28 V DC (C&K 1000 series, 6 A), the fuses 32 V, the bulk capacitors
+35 V and the IFX007T 40 V absolute maximum (p.6). The room above 24 V is needed
+when a motor slows down, and when the IFX007T switches off a shorted motor lead:
+I estimate a spike of 31-39 V at 24 V.
+
+### Slowing a motor down
+
+**To slow a motor down, set PWM 0 with BRAKE low. Do not lower the duty while it
+is turning fast.** At a lower duty the half-bridges work as a boost converter:
+the turning motor charges the bulk capacitor, and most supplies cannot take that
+current. Once the motor has slowed, set the lower duty. Ramp the duty when you
+raise it. A ramp down is safe only if it is slower than the motor would slow by
+itself.
+
+In a model with a supply that cannot sink current, 680 µF and an assumed motor of
+1 Ω and 0.07 V·s/rad at 24 V, VS peaks at:
+
+| From 90 % duty | No clamp | With D20 or D21, at most | Energy in the TVS |
+|---|---|---|---|
+| to 30 % in 2 ms, bare rotor | 49 V | 33 V | 0.8 J |
+| to 30 % in 2 ms, 10 times the inertia | 66 V | 33 V | 9 J |
+| to 30 % in 1 s, 10 times the inertia | 46 V | 32 V | 4-6 J |
+| to 0 in 0.5 s, 10 times the inertia | 134 V | 33 V | 10 J |
+| straight to 0 with BRAKE low, either | 24 V | 24 V | 0 |
+
+The TVS diodes D20 (at C5) and D21 (at C10), SMCJ26A, stay off up to 28.9 V, so a
+24 V supply at +10 % does not turn them on. They hold about 33 V, under the
+capacitors' 35 V.
+
+**What the TVS does not cover:**
+
+- A motor with a heavy load. The part is rated 1500 W for a 1 ms pulse, which is
+  about 2 J. 9 J is far past that: it can fail, most likely as a short, and the
+  fuse then blows.
+- Repeated braking by lowering the duty, even with a small motor. It is there for
+  the occasional mistake.
+- `BUS`. There the motor charges the Loaf's +12V, where C1 and other Slices'
+  parts are rated 25 V, and D20 and D21 do not conduct below 28.9 V. The model
+  gives 19-32 V. Use only small motors with little inertia on `BUS`.
+- A supply above 26.4 V, or a wrong one.
+
+For a motor with inertia use a battery, a supply that can sink current, or an
+external brake chopper or clamp.
 
 ## Motor driver
 
