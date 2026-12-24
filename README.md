@@ -50,7 +50,7 @@ G3 (r1, 11-2026). G1 and G2 use other pins; see
 | D10 | PWM1 | motor 1 PWM, through the e-stop gate U5 |
 | D11 | DIR1 | motor 1 direction |
 | D12 | BR1 | motor 1 brake |
-| D13 | THRM1_B | motor 1 fault flag, buffered by U6 through R27 (430 Ω), because the boot loader drives D13 at every reset |
+| D13 | THRM1_B | motor 1 fault flag, buffered by U6 through R27 (430 Ω), because the boot loader drives D13 at every reset. The Nano's D13 LED needs its own series resistor (1k on the usual boards): with a bare LED, D13 cannot read high and shows a false motor 1 fault |
 | A0 / A1 | B1 / A1 | encoder 1 (J2) |
 | A2 / A3 | B2 / A2 | encoder 2 (J3) |
 | A4 / A5 | I2C_DAT / I2C_CLK | slot bus I2C |
