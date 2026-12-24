@@ -37,6 +37,9 @@ reads under 12 V with the switch on `EXT`.** C5 and C10 stay charged for a
 minute or more. Moving a switch to `BUS` puts that charge on the Loaf's +12V: with C5 at
 24 V the rail of every Slice jumps to more than 20 V.
 
+**The Loaf must be off too.** Empty, C5 and C10 (680 µF each) do the opposite: moved to `BUS` on a live
+Loaf they pull its +12V down, to about 4 V with both by my estimate, and every Slice on it can reset.
+
 **J2 and J3 are for 5 V encoders only. Never put 12 V or 24 V on them.** They go
 straight to the Nano's A0 to A3 and to the +5V rail, so a higher voltage reaches
 the Nano and every logic chip. They sit next to J4 and J6: check each plug. Take
@@ -109,7 +112,7 @@ the Loaf. Power the Loaf first, or take this Slice off it.
 | | Per channel | Condition |
 |---|---|---|
 | Continuous motor current, external supply (J4/J6, S1/S2 on `EXT`) | 3 A | no heatsink, ambient up to 35 °C |
-| Continuous motor current from the backplane (S1/S2 on `BUS`) | 1.5 A | the slot current is not defined in the slice interface; Loaf_x004's jack is 8 A for the whole loaf |
+| Continuous motor current from the backplane (S1/S2 on `BUS`) | 1.5 A | two motors take up to 3 A from the Loaf, half of the 6 A it supplies in all: add up the stack first, as the [Loaf's README](https://github.com/feastorg/Loaf_x004#power) shows, or use `EXT` |
 | External supply voltage (VS) | 12-24 V nominal, up to 26.4 V | a battery that stays under 26.4 V, or a supply that can sink current: see [Slowing a motor down](#slowing-a-motor-down) |
 
 **24 V is the nominal maximum, and nothing on the board enforces it.** S1 and S2
