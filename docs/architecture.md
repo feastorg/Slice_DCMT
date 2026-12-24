@@ -58,6 +58,36 @@ is `firmware/include/config_hardware.h`.
   fuse. G1 and G2 share one ground between logic and drivers. G3 separates
   driver ground (`GNDPWR`) and joins it to logic ground at one net tie (NT1).
 
+### Grounding on G3
+
+Checked on the G3 r1 board file on 2026-12-23
+([#33](https://github.com/feastorg/Slice_DCMT/issues/33)). These are calculated
+figures for 1 oz copper at 40 °C, not bench readings.
+
+- **Motor return, 3 A per channel from J4 or J6:** the narrowest `GNDPWR`
+  copper is 5.4 mm for motor 1 and 4.7 mm for motor 2, a rise of about 1 °C
+  (IPC-2221). Each driver's GND pin has five 0.8/0.4 mm vias to B.Cu. The drop
+  from a GND pin to its terminal is at most 4.7 mV.
+- **Motor return from the backplane, 1.5 A per channel:** 6.3 mm, under 1 °C, at
+  most 7.6 mV from a GND pin to J1.
+- **NT1** is the only join between `GND` and `GNDPWR`, and no motor current goes
+  through it. Logic ground and a driver's GND pin differ by at most 3.9 mV on
+  J4/J6 power and 7.6 mV on backplane power.
+- **Current sense:** each INA240 input has its own track from the inner edge of
+  its shunt pad, and its reference pins are on `GND`. The 16 Hz filters
+  (10k, 1u) sit at the Nano's A6 and A7 and return to `GND`.
+- **Driver decoupling:** a 1 µF capacitor sits under each driver, 0.1 mm from
+  the VS pin and 5.6 mm from the GND pin. The 680 µF capacitors are 18 and 30 mm
+  from motor 1's VS pins.
+- **Signals over the split:** 19 nets run over both grounds. The longest runs
+  over `GNDPWR` are motor 2's INH (49 mm of 81), DIR2 (47 of 96) and THRM2 (45 of
+  99). They are slow or static, so I left them.
+- **Encoder ground:** J2 and J3 share one 0.2 mm track, 60 mm long and about
+  0.16 Ω, so 50 mA of encoder current shifts it by 8 mV.
+
+Not checked: the ground shift during a switching edge. Measure it on the first
+board, `GND` to `GNDPWR` at a driver, with both motors running.
+
 ## 🧱 Firmware
 
 PlatformIO, Arduino framework. [Firmware](firmware/index.md) draws the
