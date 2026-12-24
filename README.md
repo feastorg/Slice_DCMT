@@ -110,7 +110,7 @@ the Loaf. Power the Loaf first, or take this Slice off it.
 |---|---|---|
 | Continuous motor current, external supply (J4/J6, S1/S2 on `EXT`) | 3 A | no heatsink, ambient up to 35 °C |
 | Continuous motor current from the backplane (S1/S2 on `BUS`) | 1.5 A | the slot current is not defined in the slice interface; Loaf_x004's jack is 8 A for the whole loaf |
-| External supply voltage (VS) | 12-24 V nominal, up to 26.4 V | a battery, or a supply that can sink current: see [Slowing a motor down](#slowing-a-motor-down) |
+| External supply voltage (VS) | 12-24 V nominal, up to 26.4 V | a battery that stays under 26.4 V, or a supply that can sink current: see [Slowing a motor down](#slowing-a-motor-down) |
 
 **24 V is the nominal maximum, and nothing on the board enforces it.** S1 and S2
 are rated 28 V DC (C&K 1000 series, 6 A), the fuses 32 V, the bulk capacitors
@@ -126,6 +126,14 @@ the turning motor charges the bulk capacitor, and most supplies cannot take that
 current. Once the motor has slowed, set the lower duty. Ramp the duty when you
 raise it. A ramp down is safe only if it is slower than the motor would slow by
 itself.
+
+The brake current is the motor's voltage over its winding resistance, up to 24 A
+for 1 Ω at 24 V. **Keep it under 50 A, the IFX007T's rating: use no motor under
+0.6 Ω at 24 V,** measured cold, since a warm winding has more resistance. At
+26.4 V that is 44 A. The current flows only through the motor and the drivers, so
+the current sense reads 0 and the fuse does not protect it. Above about 9 A it can
+pull THRM low while DIR is high. Firmware must not answer that with BRAKE high,
+which lets the motor coast.
 
 In a model with a supply that cannot sink current, 680 µF and an assumed motor of
 1 Ω and 0.07 V·s/rad at 24 V, VS peaks at:
@@ -144,18 +152,22 @@ capacitors' 35 V.
 
 **What the TVS does not cover:**
 
-- A motor with a heavy load. The part is rated 1500 W for a 1 ms pulse, which is
-  about 2 J. 9 J is far past that: it can fail, most likely as a short, and the
-  fuse then blows.
+- A motor with a heavy load. The part takes about 2 J in 1 ms and about 8 J in
+  10 ms, where its datasheet curve ends. 9 J over 0.3 s is outside the curve: it
+  can fail, most likely as a short, and the fuse then blows if the supply can
+  deliver well over 5 A.
 - Repeated braking by lowering the duty, even with a small motor. It is there for
   the occasional mistake.
 - `BUS`. There the motor charges the Loaf's +12V, where C1 and other Slices'
   parts are rated 25 V, and D20 and D21 do not conduct below 28.9 V. The model
   gives 19-32 V. Use only small motors with little inertia on `BUS`.
-- A supply above 26.4 V, or a wrong one.
+- A supply above 26.4 V, or a wrong one. That includes a 24 V lead-acid battery
+  while it is charged (about 28.8 V) and a full 7S lithium pack (29.4 V).
 
-For a motor with inertia use a battery, a supply that can sink current, or an
-external brake chopper or clamp.
+For a motor with inertia use one of these, and still slow it with PWM 0 and BRAKE
+low: a battery that stays under 26.4 V (a 24 V lead-acid one off its charger, or a
+6S lithium pack), a supply that can sink current, or an external brake chopper or
+clamp.
 
 ## Motor driver
 
