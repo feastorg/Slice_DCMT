@@ -241,14 +241,13 @@ J4 and J6 have this fuse but no reverse-polarity protection: a reversed supply
 conducts through the drivers' body diodes and the bulk capacitor until the fuse
 blows. Check the polarity first.
 
-**F1 and F2 do not help if the external supply shares its negative with the
-Loaf's supply or a laptop.** Swapped wires at J4 or J6 then short that supply
-through the bus ground, with S1 and S2 in either position. Fit a 5 A fuse in each
-terminal's + wire as well, at the supply.
-
-Connect the `-` of J4 and J6 first and remove it last, with the supply off. With
-`-` loose and the negatives joined, the motor current returns through the bus
-ground.
+**Use an external supply whose negative is not joined to the Loaf's,** also not by a
+laptop on USB. Joined, the bus ground carries motor current even with correct wiring: by
+calculation 2.3 of 3 A with 1 m of AWG18 as minus lead, 1.3 A with 5 mΩ. Readings on other
+Slices may then shift. If you must join them, keep that lead short and thick. Connect the
+`-` of J4 and J6 first and remove it last, supply off: with it loose, the bus ground
+carries all of it. Swapped wires short the supply through it, past F1 and F2, in either
+position of S1 and S2. So fit a 5 A fuse in each `+` wire as well, at the supply.
 
 ## Bulk capacitors
 
