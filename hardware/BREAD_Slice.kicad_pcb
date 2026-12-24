@@ -6924,7 +6924,7 @@
 		(descr "Resistor SMD 2512 (6332 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R2"
-			(at 4.425 0 0)
+			(at 0.1 2.55 90)
 			(layer "F.SilkS")
 			(uuid "9ade6c0e-498d-4d7f-8c92-afcdf5cb1280")
 			(effects
