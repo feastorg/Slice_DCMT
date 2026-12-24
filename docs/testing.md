@@ -13,9 +13,11 @@ Testing procedures for this Slice. Covers manual validation and optional automat
 
 ## Power-On Verification
 
-1. Apply logic power (e.g., 5V).
+1. Set S1 and S2 to `EXT`, with nothing on J4 to J7, and plug the Slice into a Loaf with its
+   12 V on. The board has no separate logic power input. To run it on the bench from the Nano's
+   USB, take it off the Loaf first (see the README).
 2. Confirm LED heartbeat (G2/G3 only — G1 has no LED, see [Hardware Revisions](hardware-revisions.md)).
-3. Measure voltage rails at test points.
+3. Measure +5V between `5V` and `0V` at J2 or J3. The board has no test points.
 
 ## Functional Tests
 
