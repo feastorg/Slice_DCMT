@@ -51,7 +51,7 @@ pads 19–22 = A0–A3. LMD18200 (G1 and G2): pin 3 = DIRECTION,
 | D10 | `/MC1` (PWM) | `/DIR2` | `/PWM1` (via U5 gate) |
 | D11 | `/BR1` | `/MC2` (PWM) | `/DIR1` |
 | D12 | `/THRM1` | `/BR2` | `/BR1` |
-| D13 | — | `/THRM2` | `/THRM1_B` (U6 buffer of `/THRM1`) |
+| D13 | — | `/THRM2` | `/THRM1_B` (U6 buffer of `/THRM1`, through R27 430 Ω) |
 | A0–A3 | `/A1 /B1 /A2 /B2` | `/B2 /A2 /B1 /A1` | `/B1 /A1 /B2 /A2` |
 | A6 | `/CSEN1` (U1) | `/CSEN1` (U1) | `/CSENS2` (U3, through 10k) |
 | A7 | `/CSEN2` (U2) | `/CSEN2` (U3) | `/CSENS1` (U2, through 10k) |
