@@ -87,7 +87,11 @@ someone, cut the motor supply as well.
 
 - Built: G3 is not yet built. Its silkscreen title reads "G3 r1 11-2026".
 - Assembly: snap the JLC panel's rails off and sand the edge before soldering the
-  hand parts; a break-off tab sits partly in front of D1.
+  hand parts; a break-off tab sits partly in front of D1. The hand parts are A1, C5, C10, D1, F1, F2,
+  J1-J7, S1, S2, U2, U3, U7 and U8. U2, U3, U7 and U8 (IFX007T) have a tab on a large copper area. Do not
+  use a hot plate: the back carries parts. Preheat the whole board from below with hot air or infrared,
+  well under solder's melting point, and solder the tab from above with hot air. Solder them before the
+  through-hole parts.
 - Tested: the [bench records](docs/bench/README.md) cover the firmware on
   G1 and G2 boards; none covers G3.
 - Known issues: G3 has no firmware profile yet
@@ -116,7 +120,7 @@ the Loaf. Power the Loaf first, or take this Slice off it.
 | External supply voltage (VS) | 12-24 V nominal, up to 26.4 V | a battery that stays under 26.4 V, or a supply that can sink current: see [Slowing a motor down](#slowing-a-motor-down) |
 
 **24 V is the nominal maximum, and nothing on the board enforces it.** S1 and S2
-are rated 28 V DC (C&K 1000 series, 6 A), the fuses 32 V, the bulk capacitors
+are rated 28 V DC and up to 65 °C (C&K 1000 series, 6 A), the fuses 32 V, the bulk capacitors
 35 V and the IFX007T 40 V absolute maximum (p.6). The room above 24 V is needed
 when a motor slows down, and when the IFX007T switches off a shorted motor lead:
 I estimate a spike of 31-39 V at 24 V.
@@ -171,6 +175,23 @@ For a motor with inertia use one of these, and still slow it with PWM 0 and BRAK
 low: a battery that stays under 26.4 V (a 24 V lead-acid one off its charger, or a
 6S lithium pack), a supply that can sink current, or an external brake chopper or
 clamp.
+
+### Reversing a motor
+
+**Stop the motor before you change DIR: PWM 0 with BRAKE low, until it stands still.** If DIR changes
+while it turns, the supply and the motor's own voltage add, and the current can reach twice the supply
+voltage over the winding resistance. Unlike the brake current it comes from the supply. In a model at
+24 V and 90 % duty, with 1 mH, 0.07 V·s/rad and 10 times the rotor's inertia, all assumed:
+
+| Motor | Peak, motor and supply | Supply I²t in 100 ms |
+|---|---|---|
+| 0.6 Ω | 56 A, 5.6 ms of it over 50 A | 48 A²s |
+| 1 Ω | 38 A | 30 A²s |
+| 1 Ω on 12 V, as on `BUS` | 19 A | 8 A²s |
+
+Expect a blown F1 or F2 on `EXT`. On `BUS` the Loaf's +12V dips, to about 10.5 V in the model, and other
+Slices can reset. The 0.6 Ω limit above covers braking only: **if anything may reverse the motor while it
+turns, use no motor under 1 Ω at 24 V, or 1.1 Ω at 26.4 V** (48 A at most).
 
 ## Motor driver
 

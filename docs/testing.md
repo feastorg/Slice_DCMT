@@ -19,6 +19,12 @@ Testing procedures for this Slice. Covers manual validation and optional automat
 2. Confirm LED heartbeat (G2/G3 only — G1 has no LED, see [Hardware Revisions](hardware-revisions.md)).
 3. Measure +5V between `5V` and `0V` at J2 or J3. The board has no test points.
 
+## First thermal check (G3)
+
+Run one motor, then both, at 3 A from J4 and J6 in the closed case until the temperatures settle. Record
+the room temperature and the temperature of S1 and S2, U2, U3, U7 and U8, C5 and C10, and F1 and F2. **S1
+and S2 may reach 65 °C at the most** (C&K 1000 series). They sit beside the shunts.
+
 ## Functional Tests
 
 | Test        | Method                            | Expected Result                     |
