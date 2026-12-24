@@ -88,8 +88,10 @@ someone, cut the motor supply as well.
 - Built: G3 is not yet built. Its silkscreen title reads "G3 r1 11-2026".
 - Assembly: snap the JLC panel's rails off and sand the edge before soldering the
   hand parts; a break-off tab sits partly in front of D1. The hand parts are A1, C5, C10, D1, F1, F2,
-  J1-J7, S1, S2, U2, U3, U7 and U8. U2, U3, U7 and U8 (IFX007T) have a tab on a large copper area: use a hot
-  plate, or preheat the board. Solder them before the through-hole parts.
+  J1-J7, S1, S2, U2, U3, U7 and U8. U2, U3, U7 and U8 (IFX007T) have a tab on a large copper area. Do not
+  use a hot plate: the back carries parts. Preheat the whole board from below with hot air or infrared,
+  well under solder's melting point, and solder the tab from above with hot air. Solder them before the
+  through-hole parts.
 - Tested: the [bench records](docs/bench/README.md) cover the firmware on
   G1 and G2 boards; none covers G3.
 - Known issues: G3 has no firmware profile yet
@@ -189,7 +191,7 @@ voltage over the winding resistance. Unlike the brake current it comes from the 
 
 Expect a blown F1 or F2 on `EXT`. On `BUS` the Loaf's +12V dips, to about 10.5 V in the model, and other
 Slices can reset. The 0.6 Ω limit above covers braking only: **if anything may reverse the motor while it
-turns, use no motor under 1 Ω at 24 V** (48 A at most).
+turns, use no motor under 1 Ω at 24 V, or 1.1 Ω at 26.4 V** (48 A at most).
 
 ## Motor driver
 
