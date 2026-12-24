@@ -6222,6 +6222,106 @@
 		(uuid "fec93da2-514e-4b3e-8adf-f01ba62a215a")
 	)
 	(symbol
+		(lib_id "Device:R")
+		(at 213.36 177.8 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "db2b74aa-448e-5b2a-a39e-a15dd53fd572")
+		(property "Reference" "R27"
+			(at 213.36 174.584 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "430R 1%"
+			(at 213.36 181.216 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 213.36 177.8 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 213.36 177.8 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 213.36 177.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0603WAF4300T5E"
+			(at 213.36 177.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C23170"
+			(at 213.36 177.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "85da25d4-7bbf-54f6-b43e-4c81c28eb9f9")
+		)
+		(pin "2"
+			(uuid "f2e8eb4c-ea81-5259-bb12-56e155a70738")
+		)
+		(instances
+			(project "BREAD_Slice"
+				(path "/66043bca-a260-4915-9fce-8a51d324c687"
+					(reference "R27")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Mechanical:MountingHole")
 		(at 49.53 185.42 0)
 		(unit 1)
@@ -12468,14 +12568,23 @@
 	)
 	(wire
 		(pts
-			(xy 205.74 177.8) (xy 220.98 177.8)
+			(xy 205.74 177.8) (xy 209.55 177.8)
 		)
 		(stroke
 			(width 0)
 			(type default)
-			(color 119 0 211 1)
 		)
-		(uuid "f2866d15-06c1-444c-899f-fc3d8420962b")
+		(uuid "293282c6-7681-52d4-aba1-272b42430572")
+	)
+	(wire
+		(pts
+			(xy 217.17 177.8) (xy 220.98 177.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "518780d3-b10c-54b8-b872-68435dc9a08d")
 	)
 	(label "THRM1_B"
 		(at 220.98 177.8 0)
@@ -12847,7 +12956,7 @@
 			)
 		)
 	)
-	(text "D13 carries the Nano LED, which clamps\na pulled-up input near 1.8 V. U6 drives\nD13 from the flag (R7 10k pull-up on the\ndriver sheet), so it reads high when clear."
+	(text "D13 carries the Nano LED, which clamps\na pulled-up input near 1.8 V. U6 drives\nD13 from the flag (R7 10k pull-up on the\ndriver sheet), so it reads high when clear.\nR27 keeps U6 and the Nano under 12 mA when\nthe boot loader drives D13 at a reset."
 		(exclude_from_sim no)
 		(at 232.41 166.37 0)
 		(effects

@@ -50,7 +50,7 @@ G3 (r1, 11-2026). G1 and G2 use other pins; see
 | D10 | PWM1 | motor 1 PWM, through the e-stop gate U5 |
 | D11 | DIR1 | motor 1 direction |
 | D12 | BR1 | motor 1 brake |
-| D13 | THRM1_B | motor 1 fault flag, buffered by U6 |
+| D13 | THRM1_B | motor 1 fault flag, buffered by U6 through R27 (430 Ω), because the boot loader drives D13 at every reset |
 | A0 / A1 | B1 / A1 | encoder 1 (J2) |
 | A2 / A3 | B2 / A2 | encoder 2 (J3) |
 | A4 / A5 | I2C_DAT / I2C_CLK | slot bus I2C |
@@ -80,6 +80,12 @@ the line high for bench use; the silkscreen reads `JP1 OPEN IN LOAF`.
 Firmware: [`firmware/`](firmware/README.md) in this repo (PlatformIO),
 with build environments for G1 and G2 boards. It has no G3 environment
 yet (#18).
+
+### USB and an unpowered Loaf
+
+With the Loaf unpowered, do not plug USB into the Nano. Its 5 V reaches the +5V rail and, through
+the upper switch in U1 (AP63205), the bus +12V at about 4 V. The USB port then feeds every Slice on
+the Loaf. Power the Loaf first, or take this Slice off it.
 
 ## Ratings (G3 r1)
 
@@ -135,6 +141,10 @@ F1 and F2 are 5 A, 32 V mini blade fuses (Littelfuse 0297005.WXNV) in Keystone
 
 Under PWM the supply current is lower than the motor current, so a motor stalled
 at part duty can draw more than 5 A without blowing the fuse.
+
+J4 and J6 have this fuse but no reverse-polarity protection: a reversed supply
+conducts through the drivers' body diodes and the bulk capacitor until the fuse
+blows. Check the polarity first.
 
 ## Bulk capacitors
 
