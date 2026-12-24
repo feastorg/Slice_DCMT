@@ -148,8 +148,8 @@ blows. Check the polarity first.
 
 **F1 and F2 do not help if the external supply shares its negative with the
 Loaf's supply or a laptop.** Swapped wires at J4 or J6 then short that supply
-through the bus ground, with S1 and S2 in either position. Fit a 5 A fuse at the
-supply's + as well.
+through the bus ground, with S1 and S2 in either position. Fit a 5 A fuse in each
+terminal's + wire as well, at the supply.
 
 Connect the `-` of J4 and J6 first and remove it last, with the supply off. With
 `-` loose and the negatives joined, the motor current returns through the bus
