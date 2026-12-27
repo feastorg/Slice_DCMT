@@ -815,6 +815,43 @@ void updateStatusLed()
 #endif
 }
 
+// Both motors braked, in every mode, and no motion left pending: for an e-stop
+// press, a watchdog trip, a motor fault and serial OFF. PWM and speed setpoints
+// zeroed, both brake flags set, and the position setpoints moved to where the
+// shafts are now, so a later brake release holds position instead of finishing
+// an interrupted move (motorControlLogic() keeps them synced while the shafts
+// coast). The modes and gains stay.
+uint8_t motorsOffCount = 0;
+void motorsOff()
+{
+    motorsOffCount++;
+    stop_control_loops();
+    motor1_brake();
+    motor2_brake();
+
+    // Read the encoders here, outside the masked window (Encoder::read()
+    // re-enables interrupts), not from slice.motorNPosition, which is one
+    // loop stale.
+    const int32_t pos1 = static_cast<int32_t>(servo1.getActualPosition());
+    const int32_t pos2 = static_cast<int32_t>(servo2.getActualPosition());
+
+    noInterrupts();
+    slice.motor1PWM = 0;
+    slice.motor2PWM = 0;
+    slice.motor1Speed = 0;
+    slice.motor2Speed = 0;
+    slice.motor1SpeedSetpoint = 0;
+    slice.motor2SpeedSetpoint = 0;
+    slice.motor1Brake = true;
+    slice.motor2Brake = true;
+    slice.motor1PositionSetpoint = pos1;
+    slice.motor2PositionSetpoint = pos2;
+    slice.motor1Position = pos1;
+    slice.motor2Position = pos2;
+    holdResyncMask = HOLD_RESYNC_M1 | HOLD_RESYNC_M2;
+    interrupts();
+}
+
 // The line is sampled every pass by estopInput.poll(), not edge-triggered.
 // The first LOW sample asserts the e-stop, so bounce or an edge train cannot
 // postpone a stop (#39); release needs the line HIGH for 25 ms without a
@@ -825,35 +862,9 @@ void processEStop(bsc::EStop::Event e)
 {
     if (e == bsc::EStop::Pressed)
     {
-        stop_control_loops();
-        motor1_brake();
-        motor2_brake();
-
-        // The press holds like a watchdog trip (DCMT_CAP_ESTOP_HOLD): both
-        // brake flags set and the position setpoints at the encoders, so the
-        // release moves nothing and a later brake release holds position.
-        // Read the encoders outside the masked window (Encoder::read()
-        // re-enables interrupts).
-        const int32_t pos1 = static_cast<int32_t>(servo1.getActualPosition());
-        const int32_t pos2 = static_cast<int32_t>(servo2.getActualPosition());
-
         // The handlers have refused actuating commands since the press was
-        // asserted, so none can be stored after these fields are reset.
-        noInterrupts();
-        slice.motor1PWM = 0;
-        slice.motor2PWM = 0;
-        slice.motor1Speed = 0;
-        slice.motor2Speed = 0;
-        slice.motor1SpeedSetpoint = 0;
-        slice.motor2SpeedSetpoint = 0;
-        slice.motor1Brake = true;
-        slice.motor2Brake = true;
-        slice.motor1PositionSetpoint = pos1;
-        slice.motor2PositionSetpoint = pos2;
-        slice.motor1Position = pos1;
-        slice.motor2Position = pos2;
-        holdResyncMask = HOLD_RESYNC_M1 | HOLD_RESYNC_M2;
-        interrupts();
+        // asserted, so none can be stored after the reset.
+        motorsOff();
         SLICE_DEBUG_PRINTLN(F("ESTOP PRESSED!"));
     }
     else if (e == bsc::EStop::Released)
@@ -876,36 +887,10 @@ void watchdogLogic()
     if (!commandWatchdog.check(millis()))
         return;
 
-    stop_control_loops();
-    motor1_brake();
-    motor2_brake();
-
     // Clearing a trip resumes nothing: the operator re-commands afterwards.
-    // So the trip leaves no motion pending: PWM and speed setpoints zeroed,
-    // both brake flags set, and the position setpoints moved to where the
-    // shafts are now, so a later brake release holds position instead of
-    // finishing an interrupted move (motorControlLogic() keeps them synced
-    // while the shafts coast during the hold). Read the encoders here,
-    // outside the masked window (Encoder::read() re-enables interrupts), not
-    // from slice.motorNPosition, which is one loop stale.
-    const int32_t pos1 = static_cast<int32_t>(servo1.getActualPosition());
-    const int32_t pos2 = static_cast<int32_t>(servo2.getActualPosition());
-
     // The handlers have refused actuating commands since the trip latched,
-    // so none can be stored after these fields are reset.
-    noInterrupts();
-    slice.motor1PWM = 0;
-    slice.motor2PWM = 0;
-    slice.motor1Speed = 0;
-    slice.motor2Speed = 0;
-    slice.motor1SpeedSetpoint = 0;
-    slice.motor2SpeedSetpoint = 0;
-    slice.motor1Brake = true;
-    slice.motor2Brake = true;
-    slice.motor1PositionSetpoint = pos1;
-    slice.motor2PositionSetpoint = pos2;
-    holdResyncMask = HOLD_RESYNC_M1 | HOLD_RESYNC_M2;
-    interrupts();
+    // so none can be stored after the reset.
+    motorsOff();
     SLICE_DEBUG_PRINTLN(F("WATCHDOG TRIPPED: bus silent, motors braked"));
 }
 
@@ -1077,28 +1062,7 @@ static void latchFaults(uint8_t bits)
     motorFaults |= bits;
     interrupts();
 
-    stop_control_loops();
-    motor1_brake();
-    motor2_brake();
-
-    // Read the encoders outside the masked window (Encoder::read()
-    // re-enables interrupts).
-    const int32_t pos1 = static_cast<int32_t>(servo1.getActualPosition());
-    const int32_t pos2 = static_cast<int32_t>(servo2.getActualPosition());
-
-    noInterrupts();
-    slice.motor1PWM = 0;
-    slice.motor2PWM = 0;
-    slice.motor1Speed = 0;
-    slice.motor2Speed = 0;
-    slice.motor1SpeedSetpoint = 0;
-    slice.motor2SpeedSetpoint = 0;
-    slice.motor1Brake = true;
-    slice.motor2Brake = true;
-    slice.motor1PositionSetpoint = pos1;
-    slice.motor2PositionSetpoint = pos2;
-    holdResyncMask = HOLD_RESYNC_M1 | HOLD_RESYNC_M2;
-    interrupts();
+    motorsOff();
     SLICE_DEBUG_PRINTLN(F("MOTOR STALL: motors braked until FAULTCLEAR"));
 }
 

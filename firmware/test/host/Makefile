@@ -74,7 +74,7 @@ M2ENC_ENVS := gen1_nano_m2enc gen2_nanoevery_m2enc
 M2ENC      := -DDCMT_PORT1_INPUT=DCMT_INPUT_NONE -DDCMT_PORT2_INPUT=DCMT_INPUT_ENCODER
 FLAGS_gen1_nano_m2enc      := $(FLAGS_gen1_nano) $(M2ENC)
 FLAGS_gen2_nanoevery_m2enc := $(FLAGS_gen2_nanoevery) $(M2ENC)
-M2ENC_SINGLE := test_encoder_caps test_per_motor_modes test_dispatch test_estop_hold test_watchdog_trip test_watchdog_lease test_hold_brakes test_status_led_hold
+M2ENC_SINGLE := test_encoder_caps test_per_motor_modes test_dispatch test_estop_hold test_watchdog_trip test_watchdog_lease test_hold_brakes test_status_led_hold test_serial_off test_serial_stale
 
 # The *_m1enc envs: port 1 an encoder, port 2 empty (bread-crumbs-contracts#88):
 # motor 1 runs closed loop beside an open-loop motor 2.
@@ -94,9 +94,9 @@ CRUMBS_SRC := $(CRUMBS)/core/crumbs_core.c $(CRUMBS)/crc/crumbs_crc.c $(CRUMBS)/
 CRUMBS_OBJ := $(OUT)/crumbs_core.o $(OUT)/crumbs_crc.o $(OUT)/crc8_nibble.o
 # test_status_led runs once per e-stop case (the test target); the others
 # run once.
-SINGLE   := test_per_motor_modes test_dispatch test_mode_pwm test_applied_pwm test_serial_burst test_speed_ff test_tunings_change test_estop_hold test_watchdog_trip test_serial_numbers test_setpoint_loop test_watchdog_lease test_stall_fault test_hold_brakes test_status_led_hold test_encoder_invert test_hold_past_i16 test_encoder_caps test_speed_max_pwm
+SINGLE   := test_per_motor_modes test_dispatch test_mode_pwm test_applied_pwm test_serial_burst test_speed_ff test_tunings_change test_estop_hold test_watchdog_trip test_serial_numbers test_setpoint_loop test_watchdog_lease test_stall_fault test_hold_brakes test_status_led_hold test_encoder_invert test_hold_past_i16 test_encoder_caps test_speed_max_pwm test_serial_off test_serial_stale
 TESTS    := $(SINGLE) test_status_led
-NOENC_SINGLE := test_noenc test_per_motor_modes test_dispatch test_speed_ff test_serial_burst test_estop_hold test_watchdog_trip test_watchdog_lease test_hold_brakes test_status_led_hold test_encoder_caps
+NOENC_SINGLE := test_noenc test_per_motor_modes test_dispatch test_speed_ff test_serial_burst test_estop_hold test_watchdog_trip test_watchdog_lease test_hold_brakes test_status_led_hold test_encoder_caps test_serial_off test_serial_stale
 NOENC_TESTS  := $(NOENC_SINGLE) test_status_led
 ANALOG_SINGLE := test_analog $(filter-out test_noenc,$(NOENC_SINGLE))
 ANALOG_TESTS  := $(ANALOG_SINGLE) test_status_led

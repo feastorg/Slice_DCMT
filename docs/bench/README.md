@@ -22,6 +22,9 @@ wasn't there tell what was tested and how far to trust it:
 - the raw output, pasted or attached;
 - what wasn't checked.
 
+On G3 a jumper from D2 to GND only shows the sketch a stop, it does not stop the
+driver. Test the e-stop at J1 pin 6.
+
 Add the record's row below in the same PR, and link it from the issue or PR it
 verifies. The full guide is
 [Bench Records](https://github.com/feastorg/bread-infra/blob/main/spec/slice/bench-records.md)

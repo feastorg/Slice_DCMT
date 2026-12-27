@@ -40,6 +40,10 @@ This firmware separates three concerns:
 
 ## Environment Matrix
 
+**Do not load a `gen1` or `gen2` build onto a G3 board.** Its pins are other
+ones, and its `brake()` lets a G3 motor coast. For the first power-up of a G3 board
+there is a sketch of its own, [`g3-bench/`](g3-bench/).
+
 - `gen1_nano`
 - `gen2_nano`
 - `gen1_nanoevery`
@@ -324,7 +328,8 @@ A trip latches. It is cleared only by:
 
 `BREAD_OP_SET_WATCHDOG` and the serial `WDOG=<ms>` command set the timeout
 (`0` disarms) and refresh liveness, but do not clear a trip. Any other bus
-frame or serial line (including `READ`) refreshes liveness only. Clearing
+frame or serial line (including `READ`) refreshes liveness only, and a line
+that is [too old, too long or damaged](#lines-that-do-not-count) not even that. Clearing
 leaves the timeout, the armed state and the trip count as they were.
 
 While a trip is held, commands that could make a motor move are ignored,
@@ -357,12 +362,68 @@ target is still limited to ±(2^24 − 1) counts, so once an encoder count is
 past that, position mode cannot reach the shaft until the board resets;
 keep position-mode travel inside it.
 
-Serial commands (115200 baud, newline-terminated):
+Serial commands (115200 baud, newline-terminated; [Serial Console](#serial-console)
+has `OFF`):
 
 - `WDOG=<ms>` - arm with that timeout, or disarm with `0`
 - `WDCLEAR` - clear a latched trip
 - `FAULTCLEAR` - clear latched stall faults (see Stall Faults)
 - `READ` - print state, ending `WDOG:<timeout|off>, WDTRIP:<tripped>/<trip count>, FAULT:0x<bits>`
+
+## Serial Console
+
+115200 baud, one command per line, ended with LF or CR LF. An unknown command
+prints the list of commands. The sections above and below describe each.
+
+### Stopping both motors
+
+**Send `OFF`.** It does at once what an e-stop press does, in every mode: both
+motors brake, the PWM commands and speed setpoints go to 0, both brake flags are
+set, and the position setpoints follow the encoders until the brakes are
+released. It answers `Both motors off`. The modes and gains stay, and nothing is
+latched. Without a new command nothing moves, also when the brakes are released.
+**But `OFF` does not hold off an I2C controller.** Its next setpoints are stored
+and run as soon as a brake is released, and its own `SET_BRAKE` releases the
+brakes. To keep the motors off, stop the controller too, or press the e-stop.
+`OFF` during a hold does not end it.
+
+`OFF` may be in lower case, and it takes no motor number: `OFF 1` is no command.
+It counts
+
+- **however old the line is,** also when an I2C command has come since;
+- **at the end of any line,** also behind half a cut line, in one that is too
+  long or one with a zero byte. So `MODE=OFF` brakes both motors too. With
+  anything but spaces behind it, it is no `OFF`;
+- **while input is dropped** after a full receive buffer;
+- **without its line end,** 5 s after the last byte, or when the drop after a
+  full buffer ends.
+
+`BRAKE1=1`, `M1PWM=0` and a setpoint of 0 are no `OFF`: they count only in a
+whole, new line. If the reply to an `OFF` does not come, send it again.
+
+### Lines that do not count
+
+- **Too long, or damaged:** a line over 63 characters or with a zero byte
+  answers `ERR: line too long`.
+- **Cut:** a line that stops for 5 s before its end is dropped, with
+  `ERR: line cut, send it again`. A new line that comes sooner joins the cut
+  one, and the two are refused.
+- **Old:** a line begun before an e-stop, a watchdog trip or a motor fault began
+  or ended answers `ERR: STALE, send it again`. During the hold, a command that
+  could move a motor says instead which hold it is. Lines right behind a serial
+  `WDCLEAR` or `FAULTCLEAR` do count; those from before an I2C clear do not.
+- **After a full receive buffer:** the buffer holds 63 bytes. When it has been
+  full, bytes are lost, and what is left can join up into a command that was
+  never sent. So both motors stop as with `OFF`, the board prints
+  `ERR: OVERRUN, motors off`, and it drops input until the line has been idle for
+  100 ms. If the buffer fills up again meanwhile, the motors stop again without a
+  new message. I2C commands count all along.
+
+**Wait for each reply before the next line.** The board takes one line per loop
+pass and reads nothing while it prints, nor in the first second after a reset, so
+more than 62 bytes sent ahead of it stop the motors. That includes motors that a
+controller drives over I2C. It is not told, but `GET_STATE` shows both brakes
+engaged.
 
 ## Hardware E-stop
 

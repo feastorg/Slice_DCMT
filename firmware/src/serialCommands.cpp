@@ -8,6 +8,31 @@
 // Static receive buffer — no heap allocation.
 static char cmdBuf[64];
 static uint8_t cmdIdx = 0;
+static bool cmdBad = false;    // the line is too long or has a zero byte
+static uint8_t offMatched = 0; // letters of OFF that the line ends in; 3: it is an OFF
+
+static const uint16_t RX_IDLE_MS = 100;
+static const uint16_t RX_LINE_MS = 5000; // a line that stops for that long is dropped
+static bool rxOverrun = false; // dropping input until the line is idle
+static uint8_t rxOld = 0;      // unread bytes from before the last change of a hold
+static bool rxStale = false;   // the line in hand has a byte from before it
+
+// The holds (e-stop, watchdog trip, motor fault) as checkStale() last saw them. An
+// I2C clear can end one at any time after, or before it was seen.
+static uint8_t seenOffs = 0, seenFaults = 0;
+static bool seenEstop = false, seenTripped = false;
+static bool holdChanged()
+{
+    return motorsOffCount != seenOffs || estopInput.asserted() != seenEstop ||
+           commandWatchdog.tripped() != seenTripped || motorFaults != seenFaults;
+}
+
+// OFF is no hold: the lines behind it count.
+static void serialOff()
+{
+    motorsOff();
+    seenOffs++;
+}
 
 static bool starts_with_P(const char *s, PGM_P prefix)
 {
@@ -17,6 +42,26 @@ static bool starts_with_P(const char *s, PGM_P prefix)
 static const char *after_prefix_P(const char *s, PGM_P prefix)
 {
     return s + strlen_P(prefix);
+}
+
+// What stands behind M1<name> or M2<name>, and which motor (0 or 1); nullptr if
+// cmd is neither. Both motors share their code: flash is short on some builds.
+static const char *after_motor_P(const char *cmd, PGM_P name, uint8_t &motor)
+{
+    if (cmd[0] != 'M' || (cmd[1] != '1' && cmd[1] != '2') || !starts_with_P(cmd + 2, name))
+        return nullptr;
+    motor = cmd[1] - '1';
+    return after_prefix_P(cmd + 2, name);
+}
+
+// "M1PWM-> 60"
+static void printMotor(uint8_t motor, const __FlashStringHelper *name, long v)
+{
+    Serial.print('M');
+    Serial.print(motor + 1);
+    Serial.print(name);
+    Serial.print(F("-> "));
+    Serial.println(v);
 }
 
 // Numbers are parsed strictly (#60, bread-infra spec/slice/firmware.md):
@@ -119,7 +164,9 @@ static void strupper(char *s)
         *s = toupper((unsigned char)*s);
 }
 
-static void processCommand(char *cmd)
+static void printStale() { Serial.println(F("ERR: STALE, send it again")); }
+
+static void processCommand(char *cmd, bool stale)
 {
     // Trim leading/trailing whitespace in-place.
     while (*cmd == ' ' || *cmd == '\t')
@@ -136,9 +183,13 @@ static void processCommand(char *cmd)
     // A serial operator is a live master too: feed the command watchdog,
     // unless a commands-only lease is set. Ordinary input (READ included)
     // does not clear a latched trip, so a logger polling READ cannot release
-    // a hold; only WDCLEAR does.
-    livenessStamp();
+    // a hold; only WDCLEAR does. An old line does not show that anyone is
+    // there now.
+    if (!stale)
+        livenessStamp();
 
+    uint8_t motor = 0;
+    const char *value;
     // While an e-stop or a watchdog trip is held, or a motor fault is
     // latched, commands that could make a motor move are refused, as over
     // I2C (dcmt_handlers.cpp): releasing the e-stop or clearing the trip or
@@ -146,9 +197,8 @@ static void processCommand(char *cmd)
     // tuning, WDOG=, WDCLEAR, FAULTCLEAR and READ stay available.
     if ((estopInput.asserted() || commandWatchdog.tripped() || motorFaults != 0) &&
         (starts_with_P(cmd, PSTR("MODE=")) ||
-         starts_with_P(cmd, PSTR("M1PWM=")) || starts_with_P(cmd, PSTR("M2PWM=")) ||
-         starts_with_P(cmd, PSTR("M1POS=")) || starts_with_P(cmd, PSTR("M2POS=")) ||
-         starts_with_P(cmd, PSTR("M1SPEED=")) || starts_with_P(cmd, PSTR("M2SPEED=")) ||
+         after_motor_P(cmd, PSTR("PWM="), motor) || after_motor_P(cmd, PSTR("POS="), motor) ||
+         after_motor_P(cmd, PSTR("SPEED="), motor) ||
          strcmp_P(cmd, PSTR("BRAKE1=0")) == 0 || strcmp_P(cmd, PSTR("BRAKE2=0")) == 0))
     {
         if (estopInput.asserted())
@@ -157,6 +207,13 @@ static void processCommand(char *cmd)
             Serial.println(F("Ignored: watchdog trip held; send WDCLEAR, then release the brakes"));
         else
             Serial.println(F("Ignored: motor fault latched; send FAULTCLEAR, then release the brakes"));
+        return;
+    }
+    // Asked again: an I2C clear may have ended the hold after this pass
+    // looked at it.
+    if (stale || holdChanged())
+    {
+        printStale();
         return;
     }
 
@@ -212,151 +269,89 @@ static void processCommand(char *cmd)
         printModes(Serial);
         Serial.println();
     }
-    else if (starts_with_P(cmd, PSTR("M1PWM=")))
+    else if ((value = after_motor_P(cmd, PSTR("PWM="), motor)) != nullptr)
     {
         long v;
-        if (!parse_arg(after_prefix_P(cmd, PSTR("M1PWM=")), -255, 255, v))
+        if (!parse_arg(value, -255, 255, v))
             return;
 
         // The mode check and the write share one masked window: an I2C
         // SET_MODE between them would zero the PWM, then this would store
         // one in closed loop. The I2C handlers write the same field.
         noInterrupts();
-        const bool open = slice.mode1 == OPEN_LOOP;
+        const bool open = (motor ? slice.mode2 : slice.mode1) == OPEN_LOOP;
         if (open)
-            slice.motor1PWM = (int16_t)v;
+            (motor ? slice.motor2PWM : slice.motor1PWM) = (int16_t)v;
         interrupts();
         if (!open)
         {
-            Serial.println(F("M1PWM only valid with motor 1 in OPEN mode"));
+            Serial.print('M');
+            Serial.print(motor + 1);
+            Serial.print(F("PWM only valid with motor "));
+            Serial.print(motor + 1);
+            Serial.println(F(" in OPEN mode"));
             return;
         }
-        Serial.print(F("M1PWM-> "));
-        Serial.println((int16_t)v);
-    }
-    else if (starts_with_P(cmd, PSTR("M2PWM=")))
-    {
-        long v;
-        if (!parse_arg(after_prefix_P(cmd, PSTR("M2PWM=")), -255, 255, v))
-            return;
-
-        noInterrupts();
-        const bool open = slice.mode2 == OPEN_LOOP;
-        if (open)
-            slice.motor2PWM = (int16_t)v;
-        interrupts();
-        if (!open)
-        {
-            Serial.println(F("M2PWM only valid with motor 2 in OPEN mode"));
-            return;
-        }
-        Serial.print(F("M2PWM-> "));
-        Serial.println((int16_t)v);
+        printMotor(motor, F("PWM"), v);
     }
 #if DCMT_HAS_POSITION_LOOP
-    else if (starts_with_P(cmd, PSTR("M1POS=")))
+    else if ((value = after_motor_P(cmd, PSTR("POS="), motor)) != nullptr)
     {
         // SET_SETPOINT's position range (bread-crumbs-contracts#73): where the float position
         // loop is exact.
         long v;
-        if (!parse_arg(after_prefix_P(cmd, PSTR("M1POS=")), -(long)DCMT_POSITION_TARGET_MAX,
-                       (long)DCMT_POSITION_TARGET_MAX, v))
+        if (!parse_arg(value, -(long)DCMT_POSITION_TARGET_MAX, (long)DCMT_POSITION_TARGET_MAX, v))
             return;
-        const int32_t sp = (int32_t)v;
         // A new setpoint ends this motor's post-hold follow.
         noInterrupts();
-        slice.motor1PositionSetpoint = sp;
-        holdResyncMask &= (uint8_t)~HOLD_RESYNC_M1;
+        (motor ? slice.motor2PositionSetpoint : slice.motor1PositionSetpoint) = (int32_t)v;
+        holdResyncMask &= (uint8_t)~(motor ? HOLD_RESYNC_M2 : HOLD_RESYNC_M1);
         interrupts();
-        Serial.print(F("M1POS-> "));
-        Serial.println(slice.motor1PositionSetpoint);
+        printMotor(motor, F("POS"), v);
     }
-    else if (starts_with_P(cmd, PSTR("M2POS=")))
+    else if (starts_with_P(cmd, PSTR("PIDPOS="))
+#if DCMT_ENABLE_SPEED_LOOP
+             || starts_with_P(cmd, PSTR("PIDSPEED="))
+#endif
+    )
     {
-        // SET_SETPOINT's position range (bread-crumbs-contracts#73): where the float position
-        // loop is exact.
-        long v;
-        if (!parse_arg(after_prefix_P(cmd, PSTR("M2POS=")), -(long)DCMT_POSITION_TARGET_MAX,
-                       (long)DCMT_POSITION_TARGET_MAX, v))
-            return;
-        const int32_t sp = (int32_t)v;
-        // A new setpoint ends this motor's post-hold follow.
-        noInterrupts();
-        slice.motor2PositionSetpoint = sp;
-        holdResyncMask &= (uint8_t)~HOLD_RESYNC_M2;
-        interrupts();
-        Serial.print(F("M2POS-> "));
-        Serial.println(slice.motor2PositionSetpoint);
-    }
-    else if (starts_with_P(cmd, PSTR("PIDPOS=")))
-    {
+        const bool speed = cmd[3] == 'S';
         float kp = 0.0f;
         float ki = 0.0f;
         float kd = 0.0f;
-        if (!parse_pid_triplet(after_prefix_P(cmd, PSTR("PIDPOS=")), kp, ki, kd))
+        if (!parse_pid_triplet(cmd + (speed ? 9 : 7), kp, ki, kd))
         {
-            Serial.println(F("PIDPOS format: PIDPOS=kp,ki,kd, each 0 to 65.535"));
+            const __FlashStringHelper *name = speed ? F("PIDSPEED") : F("PIDPOS");
+            Serial.print(name);
+            Serial.print(F(" format: "));
+            Serial.print(name);
+            Serial.println(F("=kp,ki,kd, each 0 to 65.535"));
             return;
         }
         // SET_PID writes these from the I2C interrupt too; mask so neither
         // motor ends up with gains from two different commands.
         noInterrupts();
-        slice.posPid1 = {kp, ki, kd};
-        slice.posPid2 = {kp, ki, kd};
+        (speed ? slice.speedPid1 : slice.posPid1) = {kp, ki, kd};
+        (speed ? slice.speedPid2 : slice.posPid2) = {kp, ki, kd};
         tuningsGen++;
         interrupts();
-        Serial.println(F("Position PID updated"));
+        Serial.print(speed ? F("Speed") : F("Position"));
+        Serial.println(F(" PID updated"));
     }
 #endif
 #if DCMT_ENABLE_SPEED_LOOP
-    else if (starts_with_P(cmd, PSTR("M1SPEED=")))
+    else if ((value = after_motor_P(cmd, PSTR("SPEED="), motor)) != nullptr)
     {
         // SET_SETPOINT's speed range (bread-crumbs-contracts#73).
         long v;
-        if (!parse_arg(after_prefix_P(cmd, PSTR("M1SPEED=")), -(long)DCMT_SPEED_TARGET_MAX,
-                       (long)DCMT_SPEED_TARGET_MAX, v))
+        if (!parse_arg(value, -(long)DCMT_SPEED_TARGET_MAX, (long)DCMT_SPEED_TARGET_MAX, v))
             return;
-        const int16_t sp = (int16_t)v;
         // A new setpoint ends this motor's post-hold follow.
         noInterrupts();
-        slice.motor1SpeedSetpoint = sp;
-        holdResyncMask &= (uint8_t)~HOLD_RESYNC_M1;
+        (motor ? slice.motor2SpeedSetpoint : slice.motor1SpeedSetpoint) = (int16_t)v;
+        holdResyncMask &= (uint8_t)~(motor ? HOLD_RESYNC_M2 : HOLD_RESYNC_M1);
         interrupts();
-        Serial.print(F("M1SPEED-> "));
-        Serial.println(slice.motor1SpeedSetpoint);
-    }
-    else if (starts_with_P(cmd, PSTR("M2SPEED=")))
-    {
-        // SET_SETPOINT's speed range (bread-crumbs-contracts#73).
-        long v;
-        if (!parse_arg(after_prefix_P(cmd, PSTR("M2SPEED=")), -(long)DCMT_SPEED_TARGET_MAX,
-                       (long)DCMT_SPEED_TARGET_MAX, v))
-            return;
-        const int16_t sp = (int16_t)v;
-        // A new setpoint ends this motor's post-hold follow.
-        noInterrupts();
-        slice.motor2SpeedSetpoint = sp;
-        holdResyncMask &= (uint8_t)~HOLD_RESYNC_M2;
-        interrupts();
-        Serial.print(F("M2SPEED-> "));
-        Serial.println(slice.motor2SpeedSetpoint);
-    }
-    else if (starts_with_P(cmd, PSTR("PIDSPEED=")))
-    {
-        float kp = 0.0f;
-        float ki = 0.0f;
-        float kd = 0.0f;
-        if (!parse_pid_triplet(after_prefix_P(cmd, PSTR("PIDSPEED=")), kp, ki, kd))
-        {
-            Serial.println(F("PIDSPEED format: PIDSPEED=kp,ki,kd, each 0 to 65.535"));
-            return;
-        }
-        noInterrupts();
-        slice.speedPid1 = {kp, ki, kd};
-        slice.speedPid2 = {kp, ki, kd};
-        tuningsGen++;
-        interrupts();
-        Serial.println(F("Speed PID updated"));
+        printMotor(motor, F("SPEED"), v);
     }
     else if (starts_with_P(cmd, PSTR("SPEEDFF=")))
     {
@@ -423,6 +418,7 @@ static void processCommand(char *cmd)
         // Serial counterpart of BREAD_OP_CLEAR_WATCHDOG_TRIP: clears the trip
         // and nothing else (timeout, armed state and trip count unchanged).
         commandWatchdog.clear();
+        seenTripped = false; // the lines behind this one count
         Serial.println(F("WDOG trip cleared"));
     }
     else if (strcmp_P(cmd, PSTR("FAULTCLEAR")) == 0)
@@ -431,6 +427,7 @@ static void processCommand(char *cmd)
         // and nothing else. The brakes stay engaged and nothing moves until
         // new commands are sent.
         motorFaults = 0;
+        seenFaults = 0; // as WDCLEAR
         Serial.println(F("Faults cleared"));
     }
     else if (strcmp_P(cmd, PSTR("READ")) == 0)
@@ -445,9 +442,9 @@ static void processCommand(char *cmd)
     {
         Serial.println(F("Invalid command."));
 #if DCMT_HAS_POSITION_LOOP
-        Serial.println(F("Open/Pos: MODE=OPEN|POS, M1PWM=, M2PWM=, M1POS=, M2POS=, PIDPOS=kp,ki,kd, BRAKE1=0/1, BRAKE2=0/1, WDOG=ms(0=off), WDCLEAR, FAULTCLEAR, READ"));
+        Serial.println(F("OFF: both motors braked. Open/Pos: MODE=OPEN|POS, M1PWM=, M2PWM=, M1POS=, M2POS=, PIDPOS=kp,ki,kd, BRAKE1=0/1, BRAKE2=0/1, WDOG=ms(0=off), WDCLEAR, FAULTCLEAR, READ"));
 #else
-        Serial.println(F("Open: MODE=OPEN, M1PWM=, M2PWM=, BRAKE1=0/1, BRAKE2=0/1, WDOG=ms(0=off), WDCLEAR, FAULTCLEAR, READ"));
+        Serial.println(F("OFF: both motors braked. Open: MODE=OPEN, M1PWM=, M2PWM=, BRAKE1=0/1, BRAKE2=0/1, WDOG=ms(0=off), WDCLEAR, FAULTCLEAR, READ"));
 #endif
 #if DCMT_ENABLE_SPEED_LOOP
         Serial.println(F("Closed-loop: MODE=POS|SPEED, M1POS=, M2POS=, M1SPEED=, M2SPEED=, PIDPOS=kp,ki,kd, PIDSPEED=kp,ki,kd"));
@@ -456,26 +453,121 @@ static void processCommand(char *cmd)
     }
 }
 
+// Adds a byte to the line in hand, and follows it for an OFF at its end, in any
+// case, whatever stands before it: the rest of a cut line, too much, a zero byte.
+static void keep(char c)
+{
+    const char up = toupper((unsigned char)c);
+    if (c == ' ' || c == '\t' || c == '\r' || c == '\0')
+        offMatched = offMatched == 3 ? 3 : 0;
+    else if (offMatched < 3 && up == (offMatched ? 'F' : 'O'))
+        offMatched++;
+    else
+        offMatched = up == 'O';
+
+    if (c == '\0' || cmdIdx == sizeof(cmdBuf) - 1)
+        cmdBad = true;
+    else
+        cmdBuf[cmdIdx++] = c;
+}
+
+// Ends the line in hand. An OFF counts however old it is: refused, it would
+// leave a motor driven. True if it was one.
+static bool endLine(bool stale)
+{
+    const bool off = offMatched == 3;
+    cmdBuf[cmdIdx] = '\0';
+    cmdIdx = 0;
+    cmdBad = false;
+    offMatched = 0;
+    rxStale = false;
+    if (off)
+    {
+        if (!stale)
+            livenessStamp();
+        serialOff();
+        Serial.println(F("Both motors off"));
+    }
+    return off;
+}
+
+// A line begun before a hold began or ended must not run after it: it would
+// release a brake, or clear a latch, without a new command. Only an OFF still
+// counts.
+static void checkStale()
+{
+    if (!holdChanged())
+        return;
+    seenOffs = motorsOffCount;
+    seenEstop = estopInput.asserted();
+    seenTripped = commandWatchdog.tripped();
+    seenFaults = motorFaults;
+    rxOld = Serial.available();
+    rxStale = cmdIdx;
+}
+
 // Handles at most one complete line per call (#49). Each reply blocks once
 // the transmit buffer fills, and the e-stop is sampled once per loop pass,
 // so draining a burst here would hold the e-stop sample for as long as the
 // burst takes to answer. The rest of the input waits for the next pass.
 void serialCommands()
 {
-    while (Serial.available())
+    checkStale();
+    // Asked once a pass: a byte that came between two questions would be read
+    // without the checks below.
+    int n = Serial.available();
+    // A full receive buffer may have lost bytes, and what is left can join up
+    // into a command that was never sent, such as a higher PWM. So only an OFF
+    // is used until the line has been idle for RX_IDLE_MS. The lost bytes may
+    // have been an OFF, so both motors go off, as on an e-stop press, and again
+    // if it fills up meanwhile. I2C commands still count, and can drive them.
+    if (n >= SERIAL_RX_BUFFER_SIZE - 1)
     {
-        char c = (char)Serial.read();
-        if (c == '\n')
+        serialOff();
+        if (!rxOverrun)
+            Serial.println(F("ERR: OVERRUN, motors off"));
+        rxOverrun = true;
+    }
+    // Half a line would wait for ever: its rest, or just a line end, would run it
+    // hours later. So it is dropped once it has waited for RX_LINE_MS. Only an OFF
+    // at its end counts. 16 bits are enough: it is never older than RX_LINE_MS.
+    static uint16_t lastByte = 0;
+    const uint16_t now = millis();
+    const bool quiet = !n && (uint16_t)(now - lastByte) >= (rxOverrun ? RX_IDLE_MS : RX_LINE_MS);
+    if (n || quiet)
+        lastByte = now;
+    if (quiet)
+    {
+        if ((cmdIdx || cmdBad) && !endLine(true) && !rxOverrun)
+            Serial.println(F("ERR: line cut, send it again"));
+        rxOverrun = false;
+        return;
+    }
+    while (n--)
+    {
+        const char c = (char)Serial.read();
+        if (rxOld)
         {
-            cmdBuf[cmdIdx] = '\0';
-            processCommand(cmdBuf);
-            cmdIdx = 0;
+            rxOld--;
+            rxStale = true;
+        }
+        if (c != '\n')
+        {
+            keep(c);
+            continue;
+        }
+        const bool bad = cmdBad;
+        const bool stale = rxOverrun || rxStale;
+        if (endLine(stale))
             return;
-        }
-        else if (cmdIdx < sizeof(cmdBuf) - 1)
-        {
-            cmdBuf[cmdIdx++] = c;
-        }
-        // else: silently discard overflow characters until newline.
+        if (rxOverrun)
+            continue;
+        if (!bad)
+            processCommand(cmdBuf, stale);
+        else if (stale)
+            printStale();
+        else
+            Serial.println(F("ERR: line too long"));
+        return;
     }
 }
