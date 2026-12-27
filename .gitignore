@@ -1,45 +1,75 @@
-# Ignore KiCad backup and swap files
+# .gitignore of a BREAD board repo: copy it, and put a repo's own lines, each with its reason, under
+# "This repo" at the end. validate_board.py warns if a line of the template is missing, or if the repo
+# tracks a file that it ignores. To track one on purpose, add `!path` under "This repo".
+
+# ── KiCad 10 local history ───────────────────────────────────────────────────
+# KiCad 10 added a Local History feature (common/local_history.cpp). On first
+# save it creates <project>/.history/ and runs git_repository_init() on it — so
+# it is a NESTED GIT REPOSITORY holding KiCad's own undo history.
+#
+# KiCad writes a .gitignore *inside* .history/, but that governs what KiCad's
+# history repo snapshots. It does nothing for the board repo, which sees
+# .history/ as an embedded repository and reports it untracked. Committing it
+# would put a broken gitlink in the repo.
+#
+# It is machine-local scratch state. Never commit it.
+.history/
+
+# ── KiCad backup and swap files ──────────────────────────────────────────────
 *.bak
 *.bck
-*.kicad_pcb-bak
-*.sch-bak
-*.kicad_sch-bak
+# .kicad_sch-bak, .kicad_pcb-bak, .kicad_pro-bak, .sch-bak
+*-bak
 *~
+*-backups/
 
-# Ignore KiCad autosave files
+# ── KiCad autosave, lock and cache files ─────────────────────────────────────
+_autosave-*
 *.tmp
 *.sav
+# Written while a project is open (~<project>.kicad_pro.lck).
+*.lck
+*-cache.lib
 
-# Ignore project specific configuration
+# ── Machine-local KiCad configuration ────────────────────────────────────────
+# Library tables hold absolute paths, so they differ per machine and must not be
+# committed. CI generates them from KiCad-Master-Lib's committed tables via
+# scripts/write_project_lib_tables.py; do the same locally.
 fp-info-cache
 sym-lib-table
 fp-lib-table
-# KiCad 10 adds design blocks; like the other lib tables it holds absolute
-# paths, so it is machine-local and generated, never committed.
 design-block-lib-table
 
-# KiCad's project lock file, written while a project is open (~<prj>.kicad_pro.lck)
-*.lck
-
-# Ignore other temporary files
-*.tmp
-*.log
-*.bak
-*.swp
-
-*-backups/
-
-working/
-
-# KiCad 10 local history: a nested git repo (git_repository_init on
-# <project>/.history). The .gitignore KiCad writes inside it governs
-# KiCad's history repo, not this one. Committing it adds a broken gitlink.
-.history/
-
-# KiCad rewrites .kicad_prl on every project open (open sheet, zoom, selection
-# filter). Per-developer local state, not design intent -- tracking it dirties
-# the working tree every time anyone opens the board.
+# Project-LOCAL settings: KiCad rewrites this on every open (open sheet, zoom,
+# selection filter, ...). It is per-developer scratch, not design intent, and
+# tracking it means the working tree goes dirty every time anyone opens the
+# board. If it is already tracked: git rm --cached hardware/*.kicad_prl
 *.kicad_prl
 
-# Local gate outputs (DRC, ERC, plots)
+# ── Fabrication outputs ──────────────────────────────────────────────────────
+# The release build makes them from the board. An old set in the repo can be ordered by mistake.
+Generated/
+*.gbr
+*.gbrjob
+*.drl
+outputs.zip
+
+# ── Builds and checks ────────────────────────────────────────────────────────
+# PlatformIO, the firmware's host tests (test/host/build), hardware/sim/check.py (build/),
+# and reports of local checks (_gate_out/).
+.pio/
+build/
 _gate_out/
+__pycache__/
+.ipynb_checkpoints/
+
+# ── Editors and operating systems ────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+.obsidian/
+
+# ── Misc ─────────────────────────────────────────────────────────────────────
+*.log
+*.swp
+working/
