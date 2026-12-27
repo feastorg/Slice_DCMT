@@ -75,8 +75,9 @@ R10 (100k) to GND. U4's output, ESTOP_OK, gates both PWM lines in U5
 (SN74LVC2G08): an open, low or unwired line holds both drivers' PWM
 inputs low, and firmware cannot override the gate. **The hardware does not
 remember a stop:** when the line goes high again, a motor whose PWM line is still
-high runs at once. Firmware must hold PWM low until a new command comes. JP1 (`BENCH`) ties
-the line high for bench use; the silkscreen reads `JP1 OPEN IN LOAF`.
+high and whose BRAKE is low runs at once. Firmware must hold PWM low until a new
+command comes. JP1 (`BENCH`) ties the line high for bench use; the silkscreen reads
+`JP1 OPEN IN LOAF`.
 
 What the motor does in a stop depends on BRAKE. With BRAKE low the driver shorts
 the motor, which brakes it. With BRAKE high, or when +5V is lost or the Nano
@@ -106,7 +107,8 @@ someone, cut the motor supply as well.
 
 Firmware: [`firmware/`](firmware/README.md) in this repo (PlatformIO),
 with build environments for G1 and G2 boards. It has no G3 environment
-yet (#18).
+yet (#18). **Do not load a `gen1` or `gen2` build onto a G3 board.** Its pins are other ones, and
+its `brake()` lets a G3 motor coast.
 
 ### USB and an unpowered Loaf
 
