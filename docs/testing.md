@@ -39,7 +39,8 @@ records](bench/README.md); their pins and their e-stop jumper on D2 are not G3's
 - **Where to clip.** "+5V" and GND are J2's `5V` and `0V`. They sit side by side: with everything off, screw
   a short wire into each, and clip only to the wires' far ends. Keep those ends apart, so that they cannot
   touch. The motor supplies' minus is `-` at J4 and J6. Oscilloscope ground only on one of these. The motor
-  nearer the LED's end is "MOT 1" (J5, supply J4, S1, F1), the other "MOT 2" (J7, J6, S2, F2).
+  nearer the LED's end is "MOT 1" (J5, supply J4, S1, F1), the other "MOT 2" (J7, J6, S2, F2). With a fuse
+  in, its inner and outer contact are the two test points on its top, inner toward J1.
 
 ## Before power
 
@@ -63,6 +64,9 @@ records](bench/README.md); their pins and their e-stop jumper on D2 are not G3's
    The switches, on both channels: on `EXT`, F1's outer contact reads under 1 Ω to J4 `+` and open to pin 2
    of J1. On `BUS` it is the other way round. If they are swapped, the switch is not what the label says:
    stop, and do not use the board. Back to `EXT`, and fit F1 and F2, 5 A.
+
+   Then measure J4 `+` to `-`, and J6 `+` to `-`: each climbs above 1 kΩ. Near 0: take that fuse out, and
+   look under its holder. Open: the fuse is blown or not seated.
 
 ## First power
 
@@ -219,6 +223,7 @@ PWM, 1.5 A from `BUS`, a motor on more than 12 V, or running unattended.
 | --- | --- | --- | --- |
 | Board number, sketch commit, instruments | | | |
 | 2: S1 and S2, contacts | as the label says | | |
+| 2: J4 and J6, `+` to `-`, fuses in | climbs above 1 kΩ | | |
 | 3: +5V comes, reads, goes | 7.2 to 8.1 V, 4.9 to 5.1 V, 6.0 to 7.4 V | | |
 | 5 to 8: `M+` to `M-`, stop closed / open | ±11.6 to 12.1 V / 0 V | | |
 | 9: J1 pin 2 on USB alone, 1 kΩ, S1 and S2 on `BUS` | under 0.5 V | | |

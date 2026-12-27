@@ -171,6 +171,12 @@ This project did not use formal release tags through most of its history, so thi
 
 ### Fixed
 
+- **No foreign copper under the fuse holders on G3.** The fuses' blades are
+  7.5 mm long and the holders 7.37 mm high, so the tips can touch the board,
+  and `GNDPWR` lay beside them under the solder mask: a short there would be
+  ahead of the fuse. Each blade now has only its own net under it on the top
+  layer, and rule areas keep the rest out. `slice.yaml` gives F1 and F2 their
+  height with a fuse in, 16.3 mm.
 - **USB no longer feeds the 12 V bus on G3.** With USB in and the 12 V gone,
   the 5 V buck's upper body diode put about 4 V on +12V (calculated), and on
   the drivers with S1 or S2 on `BUS`. D22, a B340A in front of the buck,
