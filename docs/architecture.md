@@ -52,6 +52,7 @@ is `firmware/include/config_hardware.h`.
 
 - Logic power (5 V): on G1, the Nano's own regulator, fed +12V on VIN. On G2
   and G3, an AP63205 buck converter from +12V; the Nano's VIN is unconnected.
+  On G3 a diode (D22) in front of it keeps USB power off +12V.
   The encoder headers, the status LED and the Qwiic connector take this rail.
 - High-current domain: each motor's driver is fed from that motor's selector,
   either backplane +12V or a separate supply input, on G3 through a 5 A

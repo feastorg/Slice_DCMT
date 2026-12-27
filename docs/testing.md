@@ -21,12 +21,14 @@ records](bench/README.md); their pins and their e-stop jumper on D2 are not G3's
   under 1 A unloaded. Step 16 needs a Loaf with its e-stop chain, which takes its own 5 V: a Pi, or a third
   output at 5.0 V, limit 20 mA.
 - **What can hurt:** when the stop is **released**, the motor runs again at once if its PWM line is still
-  high and its BRAKE is low. The hardware does not remember a stop. Clamp the motor, put nothing on its
-  shaft, and keep hands, hair and sleeves away. Nothing protects J1, J4 or J6 against reversed polarity: C5
-  and C10 can then burst. Take rings and watches off, and wear safety glasses. The resistors get hot.
-- **USB alone keeps a motor on J4 or J6 running,** as it feeds +5V. With a switch on `BUS` it also puts
-  about 4 V on the drivers. They shut off somewhere between 4.7 and 3.3 V, so a motor may still creep, and
-  it runs on at once when the 12 V returns. So switching A off is no stop, and USB is never the only supply.
+  high and its BRAKE is low. The hardware does not remember a stop. **With USB in, a motor on `BUS` also runs
+  again by itself when the 12 V returns.** Clamp the motor, put nothing on its shaft, and keep hands, hair
+  and sleeves away. Nothing protects the motor supplies against reversed polarity, at J4, J6 or, on `BUS`,
+  J1: C5 and C10 can then burst. A reversed J1 is not safe on `EXT` either: U1's enable pin has no
+  protection. Take rings and watches off, and wear safety glasses. The resistors get hot.
+- **USB alone keeps a motor on J4 or J6 running,** as it feeds +5V. With a switch on `BUS` the motor
+  coasts when A goes off, but the sketch goes on. So switching A off is no stop, and USB is never the only
+  supply.
 - **"Switch on"** means: the stop lead open, B, then A, then USB. **"Switch off"** means: open the stop
   lead, B off, USB out, A off. Then clip the 47 Ω across B's two wires at the supply's end until J4 or J6
   reads under 1 V: C5 and C10 stay charged for a minute or more. Take it off again.
@@ -51,7 +53,8 @@ records](bench/README.md); their pins and their e-stop jumper on D2 are not G3's
 
    | Red lead | Black lead | Good | If not |
    | --- | --- | --- | --- |
-   | J1 pin 2 (12V) | J1 pin 1 (GND) | climbs above 10 kΩ | near 0: a short near U1 or C1 |
+   | J1 pin 2 (12V) | J1 pin 1 (GND) | climbs above 10 kΩ | near 0: a short at J1, S1 or S2. Under 10 kΩ, but not near 0: a short behind D22, see the next row |
+   | the banded end of D22 (back) | J1 pin 1 (GND) | climbs above 10 kΩ | near 0: a short near U1 or C1 |
    | J2 `5V` | J2 `0V` | climbs above 1 kΩ | near 0: a short near U1 or D1 |
    | U1 pin 1 (back, at `*`), on the pin itself | J2 `5V` | under 1 Ω | open: solder it. Without it +5V follows the 12 V and destroys the logic and the Nano |
    | F1's inner contact, then F2's | `-` at J4 | climbs above 1 kΩ | near 0: C5, C10, D20, D21 or a driver is shorted or turned round |
@@ -69,7 +72,8 @@ records](bench/README.md); their pins and their e-stop jumper on D2 are not G3's
    Raise it slowly to 12 V: +5V comes at 7.2 to 8.1 V and reads 4.9 to 5.1 V, and under 0.05 A flows. Lower
    it: +5V goes at 6.0 to 7.4 V.
    - +5V above 5.2 V: A off at once, then check U1's pin 1. A at its limit: back to step 2.
-   - +5V missing, or at other voltages: check R28, R29, U1 and L1.
+   - +5V missing, or at other voltages: check D22 (its band points to the regulator), R28, R29, U1 and
+     L1.
 4. **The motor supplies.** Switch off. B: minus to J4 `-` first, then plus to `+`, 12 V, **limit 0.1 A**,
    polarity checked at the wire ends. B on, then A: B charges C5 within a second, then shows under 0.02 A,
    and F1's inner contact reads 12 V. Switch off, and the same at J6, C10 and F2. If B stays at its limit: B
@@ -110,8 +114,17 @@ the two.
 ## USB and 12 V together
 
 9. All wires are out of the socket, and B's are off. Fit the Nano with the empty sketch, its USB socket
-   toward the LED's end. A's limit 0.5 A, A off, USB in: +5V reads 4.3 to 4.9 V, and A's plus lead about 4 V
-   or less (both calculated). If +5V is outside 4 to 5.3 V: USB out, back to step 2.
+   toward the LED's end. A off, USB in: +5V reads 4.3 to 4.9 V (calculated). If it is outside 4 to 5.3 V: USB
+   out, back to step 2.
+   - **USB stays off the bus.** USB out, S1 and S2 to `BUS`, both of A's wires off at the supply, still in
+     J1. Clip the stop lead, closed, between their free ends. USB in, at room temperature: after 10 s the
+     1 kΩ reads under 0.5 V, and +5V as before. Without the 1 kΩ more than 0.5 V is no fault: it is leakage.
+   - In between: D22 is warm or leaks too much. Let it cool, and measure again.
+   - About 4 V: USB out, wait 10 s with the 1 kΩ still on, both switches to `EXT`, USB in, and measure
+     again. Still about 4 V: D22 is shorted or bridged. Under 0.5 V now: U2, U3, U7, U8, U13 or U14 passes
+     USB power on. Repair it before the board goes into a Loaf.
+   - USB out, both switches back to `EXT`, the stop lead off, A's wires back on the supply, polarity
+     checked, limit 0.5 A. USB in. Step 10 then shows that the wires still have contact in J1.
 10. Oscilloscope on +5V, single shot, trigger at 5.3 V. Switch A on with USB in: the peak stays under 5.5 V,
     and +5V then reads 4.9 to 5.1 V. This once: normally the 12 V comes first. Switch A off, wait 10 s, and
     repeat with the trigger halfway between the two readings of +5V: it must fire, or the first result
@@ -208,6 +221,7 @@ PWM, 1.5 A from `BUS`, a motor on more than 12 V, or running unattended.
 | 2: S1 and S2, contacts | as the label says | | |
 | 3: +5V comes, reads, goes | 7.2 to 8.1 V, 4.9 to 5.1 V, 6.0 to 7.4 V | | |
 | 5 to 8: `M+` to `M-`, stop closed / open | ±11.6 to 12.1 V / 0 V | | |
+| 9: J1 pin 2 on USB alone, 1 kΩ, S1 and S2 on `BUS` | under 0.5 V | | |
 | 10: peak on +5V | under 5.5 V | | |
 | 12: 0 / 25 / 50 %, both directions | 0 / 2.8 to 3.1 / 5.8 to 6.1 V | | |
 | 14: J4 while the motor stops | under 13 V | | |
