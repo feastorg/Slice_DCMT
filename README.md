@@ -113,8 +113,17 @@ its `brake()` lets a G3 motor coast.
 ### USB and an unpowered Loaf
 
 The 5 V buck starts at about 7.6 V on the bus (8.1 V at most) and stops at about 6.7 V (7.4 V at most), so it
-stays off while only USB feeds the Slice. USB still puts about 4 V on the bus of an unpowered Loaf: do not plug
-USB into a Slice there. Unplug it before you switch the Loaf off: other Slices may lack this protection.
+stays off while only USB feeds the Slice. D22, a diode in front of the buck, keeps USB off the 12 V: on USB
+alone this Slice puts only leakage on the bus, under 0.5 V across 1 kΩ. Still do not plug USB into a Slice in an
+unpowered Loaf, and unplug it before you switch the Loaf off: other Slices may lack this diode, and then put
+about 4 V there.
+
+**If the 12 V fails while USB is in, the Nano goes on.** A motor on `EXT` keeps running from J4 or J6 as long
+as the stop line is fed. If the controller that feeds the line goes off too, the motor stops, and runs again by
+itself when the line comes back, if its PWM is still on. A motor on `BUS` loses its supply and coasts, and runs
+again by itself when the 12 V returns, if its PWM is still on. Take USB out before you switch the 12 V on again.
+A motor on `EXT` then coasts, and a held load drops. Pressing the stop is not enough: the hardware does not
+remember it.
 
 ## Ratings (G3 r1)
 

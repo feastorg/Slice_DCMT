@@ -171,6 +171,11 @@ This project did not use formal release tags through most of its history, so thi
 
 ### Fixed
 
+- **USB no longer feeds the 12 V bus on G3.** With USB in and the 12 V gone,
+  the 5 V buck's upper body diode put about 4 V on +12V (calculated), and on
+  the drivers with S1 or S2 on `BUS`. D22, a B340A in front of the buck,
+  blocks it. A motor on `BUS` still runs again when the 12 V returns, if its
+  PWM is on.
 - **The command watchdog no longer trips while it is being fed**
   (bread-slice-core 0.2.1, feastorg/bread-slice-core#6). The watchdog check read
   `millis()` before masking interrupts, so an I2C stamp landing in between,
