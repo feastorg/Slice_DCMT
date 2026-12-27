@@ -246,7 +246,23 @@ G1, G2 and G3.
 ## Fuses
 
 F1 and F2 are 5 A, 32 V mini blade fuses (Littelfuse 0297005.WXNV) in Keystone
-3568 holders, one per motor supply. They hold 3 A continuous.
+3568 holders, one per motor supply. WXNV is the pack of 3000: for a few, buy the same
+fuse as 0297005.L (50) or 0297005.H (100). These figures are from Littelfuse's MINI 32 V
+data sheet (revised 2024-09-27):
+
+- **They hold 3 A continuous.** The sheet allows a 5 A fuse 4.0 A at 40 °C and 3.7 A at
+  60 °C.
+- **They do not cut at 5 A.** At 6.75 A one may take 10 minutes to open, and 6 A is all
+  that S1 and S2 are rated for. Set the supply's current limit, if it has one, to what
+  the motor needs.
+- **They break up to 1000 A at 32 V DC.** A 5 A fuse has 17.75 mΩ cold (typical), so at
+  26.4 V only a battery with under about 9 mΩ, its leads included, can pass more through
+  it. A large lead-acid or lithium battery on short leads can. It needs a fuse at its own
+  terminal that breaks its full short-circuit current.
+
+The blades are 7.5 mm long and the holder is 7.37 mm high, so their tips can touch the
+board. On the top layer there is therefore no copper under the holders but that of the
+blade above it. Keep it so in a new layout.
 
 Under PWM the supply current is lower than the motor current, so a motor stalled
 at part duty can draw more than 5 A without blowing the fuse.

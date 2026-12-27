@@ -6,3 +6,11 @@
 	(constraint silk_clearance)
 	(severity ignore)
 	(condition "A.memberOfFootprint('Connector_PinSocket_2.54mm:PinSocket_1x10_P2.54mm_Horizontal') && B.Layer == 'Edge.Cuts'"))
+
+# Under each fuse holder only the blades' own nets: the blade tips can touch the board.
+(rule "F1 holder: own pours only"
+	(constraint disallow zone)
+	(condition "A.insideArea('F1 holder: own pours only') && A.NetName != 'Net-(F1-Pad1)' && A.NetName != 'Net-(U13-+)'"))
+(rule "F2 holder: own pours only"
+	(constraint disallow zone)
+	(condition "A.insideArea('F2 holder: own pours only') && A.NetName != 'Net-(F2-Pad1)' && A.NetName != 'Net-(U14-+)'"))
