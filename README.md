@@ -73,8 +73,11 @@ G3 (r1, 11-2026). G1 and G2 use other pins; see
 **E-stop.** Bus pin 6 reaches U4 (SN74LVC1G17) through R9 (1k), with
 R10 (100k) to GND. U4's output, ESTOP_OK, gates both PWM lines in U5
 (SN74LVC2G08): an open, low or unwired line holds both drivers' PWM
-inputs low, and firmware cannot override the gate. JP1 (`BENCH`) ties
-the line high for bench use; the silkscreen reads `JP1 OPEN IN LOAF`.
+inputs low, and firmware cannot override the gate. **The hardware does not
+remember a stop:** when the line goes high again, a motor whose PWM line is still
+high and whose BRAKE is low runs at once. Firmware must hold PWM low until a new
+command comes. JP1 (`BENCH`) ties the line high for bench use; the silkscreen reads
+`JP1 OPEN IN LOAF`.
 
 What the motor does in a stop depends on BRAKE. With BRAKE low the driver shorts
 the motor, which brakes it. With BRAKE high, or when +5V is lost or the Nano
@@ -93,7 +96,8 @@ someone, cut the motor supply as well.
   well under solder's melting point, and solder the tab from above with hot air. Solder them before the
   through-hole parts.
 - Tested: the [bench records](docs/bench/README.md) cover the firmware on
-  G1 and G2 boards; none covers G3.
+  G1 and G2 boards; none covers G3. Do the [first power-up](docs/testing.md) before you
+  connect a motor to a G3 board.
 - Known issues: G3 has no firmware profile yet
   ([#18](https://github.com/feastorg/Slice_DCMT/issues/18)), and `brake()`
   does not brake on G3 ([#141](https://github.com/feastorg/Slice_DCMT/issues/141)).
@@ -103,7 +107,8 @@ someone, cut the motor supply as well.
 
 Firmware: [`firmware/`](firmware/README.md) in this repo (PlatformIO),
 with build environments for G1 and G2 boards. It has no G3 environment
-yet (#18).
+yet (#18). **Do not load a `gen1` or `gen2` build onto a G3 board.** Its pins are other ones, and
+its `brake()` lets a G3 motor coast.
 
 ### USB and an unpowered Loaf
 
