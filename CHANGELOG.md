@@ -8,6 +8,10 @@ This project did not use formal release tags through most of its history, so thi
 
 ### Added
 
+- **A bench test sketch for G3**, `firmware/g3-bench/`, a PlatformIO project of its own
+  for steps 11 to 16 of the first power-up (`docs/testing.md`). It is not the G3
+  firmware (#18), and it has not run on a board. No existing environment changes.
+
 - **Per-motor control modes (module major 5, bread-crumbs-contracts 0.15.0,
   bread-crumbs-contracts#88).** Breaking: a controller built for major 4 refuses this
   firmware.

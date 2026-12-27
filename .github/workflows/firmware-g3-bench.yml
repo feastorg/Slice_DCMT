@@ -1,0 +1,44 @@
+name: G3 Bench Sketch
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "firmware/g3-bench/**"
+      - ".github/workflows/firmware-g3-bench.yml"
+  pull_request:
+    paths:
+      - "firmware/g3-bench/**"
+      - ".github/workflows/firmware-g3-bench.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    name: build and host tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-g3-bench-${{ hashFiles('firmware/g3-bench/platformio.ini') }}
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Build
+        working-directory: firmware/g3-bench
+        run: pio run -e nano
+
+      - name: Run host tests
+        working-directory: firmware/g3-bench
+        run: make -C test/host

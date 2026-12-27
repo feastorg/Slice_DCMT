@@ -108,7 +108,9 @@ someone, cut the motor supply as well.
 Firmware: [`firmware/`](firmware/README.md) in this repo (PlatformIO),
 with build environments for G1 and G2 boards. It has no G3 environment
 yet (#18). **Do not load a `gen1` or `gen2` build onto a G3 board.** Its pins are other ones, and
-its `brake()` lets a G3 motor coast.
+its `brake()` lets a G3 motor coast. `firmware/g3-bench/` is a sketch for the
+[first power-up](docs/testing.md) of a G3 board, one motor at a time up to 50 %. It is not
+the G3 firmware, and it has not run on a board.
 
 ### USB and an unpowered Loaf
 
