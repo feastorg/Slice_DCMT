@@ -40,6 +40,7 @@ inline T constrain(T x, L lo, H hi) { return x < lo ? lo : (x > hi ? hi : x); }
 #define PSTR(s) (s)
 #define PROGMEM
 typedef const char *PGM_P;
+typedef char __FlashStringHelper;
 #define strncmp_P strncmp
 #define strlen_P strlen
 #define strcmp_P strcmp
@@ -53,6 +54,7 @@ class Print
 public:
     std::string out;
     void print(const char *s) { out += s; }
+    void print(char c) { out += c; }
     void println(const char *s) { out += s; out += "\n"; }
     void println() { out += "\n"; }
     template <typename T> void print(T v) { out += std::to_string(v); }
@@ -76,13 +78,23 @@ public:
     friend String operator+(String a, const String &b) { return a += b; }
 };
 
-// Bytes a test appends to in are what the firmware reads.
+// Bytes a test appends to in are what the firmware reads. The board's buffer
+// holds 63 bytes; in is not limited.
+#define SERIAL_RX_BUFFER_SIZE 64
 class HardwareSerial : public Print
 {
 public:
     std::string in;
     void begin(unsigned long) {}
-    int available() { return (int)in.size(); }
+    // A byte can come right after the firmware asked: onAvailable may add it.
+    void (*onAvailable)() = nullptr;
+    int available()
+    {
+        const int n = (int)in.size();
+        if (onAvailable)
+            onAvailable();
+        return n;
+    }
     int read()
     {
         if (in.empty())

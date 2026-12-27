@@ -122,6 +122,8 @@ void setupSlice();
 void setupDCMT();
 void updateStatusLed();
 void processEStop(bsc::EStop::Event e);
+void motorsOff();
+extern uint8_t motorsOffCount; // how often: a hold that began since the last look shows
 void watchdogLogic();
 void motorControlLogic();
 void checkMotorFaults();

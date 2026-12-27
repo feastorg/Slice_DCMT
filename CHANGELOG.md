@@ -12,6 +12,11 @@ This project did not use formal release tags through most of its history, so thi
   for steps 11 to 16 of the first power-up (`docs/testing.md`). It is not the G3
   firmware (#18), and it has not run on a board. No existing environment changes.
 
+- **Serial `OFF` brakes both motors in every mode**, as an e-stop press does, and
+  counts at the end of any line, however old or damaged. It follows the serial
+  rules of bread-infra's `spec/slice/firmware.md`. The brakes stay engaged until
+  they are released.
+
 - **Per-motor control modes (module major 5, bread-crumbs-contracts 0.15.0,
   bread-crumbs-contracts#88).** Breaking: a controller built for major 4 refuses this
   firmware.
@@ -175,6 +180,14 @@ This project did not use formal release tags through most of its history, so thi
 
 ### Fixed
 
+- **Serial lines that are not whole or not new no longer run.** A line begun
+  before an e-stop, a watchdog trip or a motor fault ended ran after it, so half a
+  `BRAKE1=` and a `0` after the release let a brake go. Such a line now answers
+  `ERR: STALE, send it again`. A line over 63 characters ran its first 63 and one
+  with a zero byte the part before it: both now answer `ERR: line too long`. Half
+  a line waited for its end for ever: it is dropped after 5 s. A full receive
+  buffer went unnoticed: both motors now brake, and input is dropped until the
+  line has been idle for 100 ms. Whole, new lines answer as before.
 - **No foreign copper under the fuse holders on G3.** The fuses' blades are
   7.5 mm long and the holders 7.37 mm high, so the tips can touch the board,
   and `GNDPWR` lay beside them under the solder mask: a short there would be
