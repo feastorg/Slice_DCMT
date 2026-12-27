@@ -35,9 +35,9 @@ records](bench/README.md); their pins and their e-stop jumper on D2 are not G3's
 - **Move S1 and S2 only with everything off** and C5 and C10 under 1 V, as the
   [README](../README.md#connections) says.
 - **Where to clip.** "+5V" and GND are J2's `5V` and `0V`. They sit side by side: with everything off, screw
-  a short wire into each, and clip only to the wires' far ends. The motor supplies' minus is `-` at J4 and
-  J6. Oscilloscope ground only on one of these. The motor nearer the LED's end is "MOT 1" (J5, supply J4,
-  S1, F1), the other "MOT 2" (J7, J6, S2, F2).
+  a short wire into each, and clip only to the wires' far ends. Keep those ends apart, so that they cannot
+  touch. The motor supplies' minus is `-` at J4 and J6. Oscilloscope ground only on one of these. The motor
+  nearer the LED's end is "MOT 1" (J5, supply J4, S1, F1), the other "MOT 2" (J7, J6, S2, F2).
 
 ## Before power
 
@@ -105,7 +105,7 @@ the two.
    wires as in step 5. A's limit 0.6 A. Switch on, close the stop lead: the same voltage as in step 5, now
    from A, and J4 `+` reads 0 V. Switch off; here the 47 Ω goes across A's wires, until F1's inner contact
    reads under 1 V. S1 back to `EXT`. The same with S2 on MOT 2. Then switch off, both on `EXT`, and take
-   all wires, the stop lead and the resistors off.
+   the wires out of the socket, and the stop lead and the resistors off. **A's wires and J2's two stay.**
 
 ## USB and 12 V together
 
@@ -150,7 +150,7 @@ the two.
     and wait 10 s: **it stays at 0 V** until a new command. Press the Nano's reset button at 50 %: 0 V, and
     it stays there. Send the command that hangs the sketch at 50 %: 0 V within two seconds, and it stays
     there. If the voltage comes back by itself, or stays: change the sketch, and connect no motor. Steps 12
-    and 13 again on MOT 2, with B on J6.
+    and 13 again on MOT 2, with B on J6, minus first, polarity checked again.
 14. **A motor.** Switch off, and take the resistors off. Clamp the motor, nothing on its shaft, and connect
     it to MOT 1. B on J4, minus first, polarity checked again, limit 2 A. Oscilloscope on J4, `+` and `-`.
     - Switch on with the stop lead **open**, then close it: the motor stands still. If it moves: B off.
@@ -159,23 +159,26 @@ the two.
       other way, from standstill.
 15. **Stop the motor.** At 50 %, open the stop lead: it brakes and stands. Close it: it stays still. At 50 %
     again, take USB out: it keeps turning, as A feeds the Nano. Now A off: it coasts, as the Nano is gone. A
-    on again: it stays still. If it ever starts by itself: B off, and do not use the sketch. Then MOT 2.
+    on again: it stays still. If it ever starts by itself: B off, and do not use the sketch. Then MOT 2,
+    with B on J6, minus first, polarity checked again.
 16. **On a Loaf** with its
     [e-stop](https://github.com/feastorg/Loaf_x004/blob/main/docs/controller-wiring/index.md#e-stop) wired
-    and no other Slice in it. Switch off, S1 and S2 on `EXT`, take A's wires and the stop lead off. JP1 is
-    open. B stays on J4, and its minus goes nowhere else: joined to the Loaf's, the bus ground carries motor
-    current. Seat the Slice with the Loaf off and its stop pressed. B on, Loaf on: the motor stands still.
-    Release the stop: still. USB in, command 25 %, press the stop: it brakes. Release it: it stays still. If
-    it turns with the stop pressed: B off, and look at JP1. In both cases B off, USB out, Loaf off.
+    and no other Slice in it. Switch off, S1 and S2 on `EXT`, take A's wires, the stop lead **and J2's two
+    wires** off. JP1 is open. B stays on J6, or on J4 if the motor is on MOT 1, and its minus goes nowhere
+    else: joined to the Loaf's, the bus ground carries motor current. Seat the Slice with the Loaf off and
+    its stop pressed. B on, Loaf on: the motor stands still. Release the stop: still. USB in, command 25 %,
+    press the stop: it brakes. Release it: it stays still. If it turns with the stop pressed: B off, and
+    look at JP1. In both cases B off, USB out, Loaf off.
 
 ## At its limits
 
 Switch off. Take the motor and the Nano out, and go back to A on J1, polarity checked again, and the strips,
 wires and stop lead of step 5.
 
-17. **3 A.** Two of the 8.2 Ω **in parallel**, 4.1 Ω, on MOT 1. B on J4, limit 3.5 A. Switch on, close the
-    stop lead: B shows 2.7 to 3.1 A, and the socket's hole A7 reads 1.3 to 1.6 V. `M+` to `M-` reads at most
-    0.5 V less than J4 `+` to `-` (calculated). The two resistors take 17 W each.
+17. **3 A.** Two of the 8.2 Ω **in parallel**, 4.1 Ω, on MOT 1. B on J4, minus first, polarity checked
+    again, limit 3.5 A. Switch on, close the stop lead: B shows 2.7 to 3.1 A, and the socket's hole A7 reads
+    1.3 to 1.6 V. `M+` to `M-` reads at most 0.5 V less than J4 `+` to `-` (calculated). The two resistors
+    take 17 W each.
     - 30 minutes, and stay beside it. **Write the room temperature down.** Read S1, F1, U2, U7 and R1 after
       5, 15 and 30 minutes. **Open the stop lead at 65 °C on S1,** the most its maker allows, or at 85 °C on
       anything else, my own limit. Then check that part's joints.
@@ -183,11 +186,11 @@ wires and stop lead of step 5.
       on `BUS` open to J4 `+`. If it is not open: replace it. Back to `EXT`. Then MOT 2 on J6, with S2, F2,
       U3, U8 and R2.
 18. **24 V.** Switch off, and **take the two resistors off: at 24 V they would take 6 A.** B's wires off J4.
-    Set B to 24.0 V on the meter, limit 1 A, output off. Never above 26 V: D20 and D21 conduct from about
-    29 V. The four resistors **in series**, 32.8 Ω, on MOT 1. S1 stays on `EXT`. B back on J4, minus first.
-    Switch on: 0 V. Close the stop lead: 23.3 to 24.2 V, B shows 0.69 to 0.78 A, and A7 reads 0.33 to
-    0.41 V. Open it: 0 V at once. Five minutes, then switch off. The same on MOT 2. Then take everything
-    off, J2's two wires too, and set B back to 12 V before anything else is connected.
+    Set B to 24.0 V on the meter, limit 1 A, output off. Never above 26 V: D20 and D21 conduct from about 29
+    V. The four resistors **in series**, 32.8 Ω, on MOT 1. S1 stays on `EXT`. B back on J4, minus first.
+    Switch on: 0 V. Close the stop lead: 23.3 to 24.2 V, B shows 0.69 to 0.78 A, and A7 reads 0.33 to 0.41
+    V. Open it: 0 V at once. Five minutes, then switch off. The same on MOT 2. Then take everything off, and
+    set B back to 12 V before anything else is connected.
 
 **If you have an electronic load** for 50 W or more, it can replace the two resistors in step 17, in
 constant current: connect it with everything off, plus to `M+`, minus to `M-`, and leave D11 on GND. Set 0 A
@@ -209,7 +212,7 @@ PWM, 1.5 A from `BUS`, a motor on more than 12 V, or running unattended.
 | 12: 0 / 25 / 50 %, both directions | 0 / 2.8 to 3.1 / 5.8 to 6.1 V | | |
 | 14: J4 while the motor stops | under 13 V | | |
 | 17: S1 / S2 / hottest other part at 3 A, and the room | below 65 °C / 65 °C / 85 °C | | |
-| 4, 6, 7, 11, 13, 15, 16 and 18: as written | yes | | |
+| 4, 5, 6, 7, 9, 11, 13, 15, 16 and 18: as written | yes | | |
 
 Write a [bench record](bench/README.md) of the session as well.
 
